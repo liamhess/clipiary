@@ -63,6 +63,14 @@ export function footerStatus(
   const monitoring = s?.clipboardMonitoringEnabled ?? true;
   const cos = s?.copyOnSelectEnabled ?? false;
   const ax = p?.accessibility ?? true;
+  if (p?.otherInstance)
+    return {
+      text: "Another Clipiary Is Running",
+      ok: false,
+      tip: p.hotKeysYielded
+        ? "Another Clipiary (version 1, or another build) started first: this one's global shortcuts are off until it quits, as both would answer them"
+        : "Another Clipiary (version 1, or another build) is running: both answer the same global shortcuts, so quit one of them",
+    };
   if (!monitoring && !cos) return { text: "Clipboard Monitoring Disabled", ok: false };
   if (cos && s?.copyOnSelectSmartPasteEnabled && !(p?.inputMonitoring ?? true))
     return {

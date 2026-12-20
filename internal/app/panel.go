@@ -1,11 +1,15 @@
 package app
 
 import (
+	"fmt"
 	"sync"
 
 	"github.com/liamhess/clipiary/internal/bridge"
 	"github.com/liamhess/clipiary/internal/settings"
 )
+
+// Debug, when set, logs the panel's decisions (CLIPIARY_DEBUG).
+var Debug func(string)
 
 // PanelEvent tells the frontend the panel opened or closed (it resets its
 // state on opening: History tab, first item, empty search, focus in search).
@@ -132,6 +136,9 @@ func (p *Panel) Show() {
 	p.opened++
 	st := PanelState{Open: true, Opened: p.opened}
 	p.mu.Unlock()
+	if Debug != nil {
+		Debug("panel shows")
+	}
 	p.win.ShowPanel(s.PanelWidth, s.PanelHeight)
 	p.emit.Emit(PanelEvent, st)
 }
@@ -146,6 +153,9 @@ func (p *Panel) Hide() {
 	if !was {
 		return
 	}
+	if Debug != nil {
+		Debug("panel hides")
+	}
 	p.ClosePreview()
 	p.win.HidePanel()
 	p.emit.Emit(PanelEvent, st)
@@ -156,6 +166,9 @@ func (p *Panel) Hide() {
 func (p *Panel) LostFocus() {
 	p.mu.Lock()
 	keep := len(p.keepOpen) > 0
+	if Debug != nil {
+		Debug(fmt.Sprintf("lost focus, kept open by %v", p.keepOpen))
+	}
 	p.mu.Unlock()
 	if !keep {
 		p.Hide()

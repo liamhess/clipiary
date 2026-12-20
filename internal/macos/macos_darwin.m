@@ -49,11 +49,11 @@ static BOOL mouseOverStatusItem(void) {
 	if (NSPointInRect([NSEvent mouseLocation], NSInsetRect(panel.frame, -6, -6)) || mouseOverStatusItem()) {
 		return;
 	}
-	goPanelLostFocus();
+	goPanelLostFocus(1);
 }
 - (void)appResignedActive:(NSNotification *)n {
 	if (panel.isVisible && !mouseOverStatusItem()) {
-		goPanelLostFocus();
+		goPanelLostFocus(2);
 	}
 }
 - (void)panelEndedResize:(NSNotification *)n {

@@ -83,3 +83,31 @@ CLSysBytes clLocale(void) {
 		return sysBytes([s dataUsingEncoding:NSUTF8StringEncoding]);
 	}
 }
+
+// clOtherInstances: how many other apps with Clipiary's bundle ID run (v1, another v2 build); older: how many
+// of them started before this one.
+int clOtherInstances(int *older) {
+	__block int n = 0, o = 0;
+	dispatch_block_t b = ^{
+		NSString *bid = [[NSBundle mainBundle] bundleIdentifier];
+		if (bid == nil) {
+			return;
+		}
+		NSRunningApplication *me = [NSRunningApplication currentApplication];
+		for (NSRunningApplication *a in [NSRunningApplication runningApplicationsWithBundleIdentifier:bid]) {
+			if (a.processIdentifier != me.processIdentifier && !a.terminated) {
+				n++;
+				if (a.launchDate && me.launchDate && [a.launchDate compare:me.launchDate] == NSOrderedAscending) {
+					o++;
+				}
+			}
+		}
+	};
+	if ([NSThread isMainThread]) {
+		b();
+	} else {
+		dispatch_sync(dispatch_get_main_queue(), b);
+	}
+	*older = o;
+	return n;
+}

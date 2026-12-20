@@ -1,4 +1,5 @@
 import { HistoryTab } from "../api";
+import { count } from "../format";
 import { tabMenu } from "../menus";
 import { setOverlay, setTab, useApp } from "../store/store";
 
@@ -17,6 +18,7 @@ export function Header() {
 /** History and the favorite tabs, each with how many items match the search. */
 function TabBar() {
   const tabs = useApp((s) => s.view?.tabs) ?? [{ name: "History", count: 0 }];
+  const locale = useApp((s) => s.info?.locale);
   const selected = useApp((s) => s.tab);
   return (
     <div className="cl-tabbar flex gap-1.5 p-1" role="tablist">
@@ -37,15 +39,10 @@ function TabBar() {
             }}
           >
             <span className="truncate">{t.name}</span>
-            <span className={on ? "text-fg/70" : "text-fg-muted"}>{formatCount(t.count)}</span>
+            <span className={on ? "text-fg/70" : "text-fg-muted"}>{count(t.count, locale)}</span>
           </button>
         );
       })}
     </div>
   );
-}
-
-/** A count in the user's format (v1: 2.500 with a German region). */
-export function formatCount(n: number): string {
-  return new Intl.NumberFormat().format(n);
 }

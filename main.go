@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -62,6 +63,7 @@ func (system) Locale() app.Locale             { return app.Locale(macos.CurrentL
 func (system) InputMonitoringTrusted() bool   { return macos.InputMonitoringTrusted() }
 func (system) RequestInputMonitoring()        { macos.RequestInputMonitoring() }
 func (system) OpenURL(u string)               { macos.OpenURL(u) }
+func (system) OtherInstances() (int, int)     { return macos.OtherInstances() }
 
 // hotKeys are the global hotkeys (package macos).
 type hotKeys struct{}
@@ -105,6 +107,7 @@ func startCopyOnSelect(ctx context.Context, c *capture.Capture, panel *app.Panel
 	macos.SetAXHandlers(macos.AXHandlers{
 		FrontmostChanged: func() {
 			if bundleID, _ := macos.FrontmostApp(); bundleID != BundleID {
+				debugf("another app came to the front: %s", bundleID)
 				panel.OtherAppActivated()
 			}
 			cos.FrontmostChanged()
@@ -185,6 +188,9 @@ func main() {
 		return
 	}
 
+	if debug {
+		app.Debug = func(m string) { debugf("%s", m) }
+	}
 	emit := &wailsEmitter{}
 	api := app.Build(app.Options{DataDir: *dataDir, Window: nativeWindow{}, Emit: emit, Pasteboard: pasteboard{}, Frontmost: macos.FrontmostApp, System: system{}, HotKeys: hotKeys{}})
 	capture.RTFRuns = rtfRuns
@@ -215,8 +221,11 @@ func main() {
 		// the last half second of changes, which the debounced write would lose
 		OnShutdown: func() { _ = api.History.Flush() },
 		SingleInstance: &application.SingleInstanceOptions{
-			UniqueID:               instanceID(*dataDir, defaultData),
-			OnSecondInstanceLaunch: func(application.SecondInstanceData) { panel.Toggle() },
+			UniqueID: instanceID(*dataDir, defaultData),
+			OnSecondInstanceLaunch: func(application.SecondInstanceData) {
+				debugf("launched again: toggling the panel")
+				panel.Toggle()
+			},
 		},
 	})
 	emit.app = a
@@ -311,8 +320,11 @@ func main() {
 				a.Quit()
 			}
 		},
-		PanelLostFocus: panel.LostFocus,
-		PanelResized:   panel.Resized,
+		PanelLostFocus: func(why string) {
+			debugf("panel lost focus: %s", why)
+			panel.LostFocus()
+		},
+		PanelResized: panel.Resized,
 	})
 	a.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
 		macos.SetupPanel(win.NativeWindow(), settings.PanelMinWidth, settings.PanelMinHeight, settings.PanelMaxWidth)
@@ -329,11 +341,30 @@ func main() {
 	go api.WatchPermissions(ctx.Done())
 	a.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
 		startCopyOnSelect(ctx, api.Capture, panel)
-		macos.SetHotKeyHandler(api.HotKey)
+		macos.SetHotKeyHandler(func(id int) {
+			debugf("hotkey %d pressed", id)
+			api.HotKey(id)
+		})
 		api.RegisterHotKeys()
+		// diagnosing: the open hotkey's handler, as if pressed, after CLIPIARY_DEBUG_HOTKEY seconds
+		if secs, err := strconv.Atoi(os.Getenv("CLIPIARY_DEBUG_HOTKEY")); err == nil {
+			time.AfterFunc(time.Duration(secs)*time.Second, func() {
+				debugf("simulated open hotkey")
+				api.HotKey(1)
+			})
+		}
 	})
 	if err := a.Run(); err != nil {
 		log.Fatal(err)
+	}
+}
+
+// debug: CLIPIARY_DEBUG=1 logs why the panel shows and hides (diagnosing focus handling).
+var debug = os.Getenv("CLIPIARY_DEBUG") != ""
+
+func debugf(format string, args ...any) {
+	if debug {
+		log.Printf("debug: "+format, args...)
 	}
 }
 

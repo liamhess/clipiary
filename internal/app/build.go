@@ -120,6 +120,8 @@ type FakeSystem struct {
 	Untrusted bool
 	// Waited: the keys WaitKeyUp waited for.
 	Waited []int
+	// Others: other Clipiarys running; Older: of them, started before this one.
+	Others, Older int
 }
 
 // AXTrusted implements System.
@@ -149,6 +151,13 @@ func (f *FakeSystem) RequestInputMonitoring() {}
 
 // OpenURL implements System.
 func (f *FakeSystem) OpenURL(string) {}
+
+// OtherInstances implements System.
+func (f *FakeSystem) OtherInstances() (all, older int) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.Others, f.Older
+}
 
 // Locale implements System: a German region in English, as the developer's.
 func (f *FakeSystem) Locale() Locale {

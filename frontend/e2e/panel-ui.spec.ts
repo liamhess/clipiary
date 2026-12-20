@@ -169,3 +169,20 @@ test.describe("focus", () => {
     await expect(search).toHaveValue("he");
   });
 });
+
+test.describe("scrolling", () => {
+  test("first and last keep the list's padding around the selected row", async ({ page }) => {
+    await page.setViewportSize({ width: 376, height: 330 }); // the list scrolls
+    await open(page);
+    const gap = () =>
+      page.evaluate(() => {
+        const list = document.querySelector("[data-list-scroll]")!.getBoundingClientRect();
+        const row = document.querySelector('[role="option"][aria-selected="true"]')!.getBoundingClientRect();
+        return { top: row.top - list.top, bottom: list.bottom - row.bottom };
+      });
+    await page.keyboard.press("End");
+    await expect.poll(async () => (await gap()).bottom).toBeGreaterThanOrEqual(7.5);
+    await page.keyboard.press("Home");
+    await expect.poll(async () => (await gap()).top).toBeGreaterThanOrEqual(7.5);
+  });
+});

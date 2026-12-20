@@ -54,3 +54,11 @@ func CurrentLocale() Locale {
 	id, _, _ := strings.Cut(f[0], "@") // en_DE@rg=dezzzz → en_DE
 	return Locale{ID: strings.ReplaceAll(id, "_", "-"), Grouping: f[1], Decimal: f[2], Hour24: f[3] == "1"}
 }
+
+// OtherInstances is how many other Clipiarys run (the same bundle ID: v1, another v2 build), and how many
+// of them started before this one.
+func OtherInstances() (all, older int) {
+	var o C.int
+	n := C.clOtherInstances(&o)
+	return int(n), int(o)
+}

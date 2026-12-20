@@ -32,8 +32,8 @@ type Handlers struct {
 	StatusItemClicked func(right bool)
 	MenuItemChosen    func(MenuItem)
 	// PanelLostFocus: the panel resigned key or the app went to the background, not by a click on the
-	// status item or the panel's edge.
-	PanelLostFocus func()
+	// status item or the panel's edge; why says which ("resigned key", "app resigned active").
+	PanelLostFocus func(why string)
 	// PanelResized: the user resized the panel to width×height.
 	PanelResized func(width, height int)
 }
@@ -71,9 +71,13 @@ func goMenuItemChosen(tag C.int) {
 }
 
 //export goPanelLostFocus
-func goPanelLostFocus() {
+func goPanelLostFocus(why C.int) {
 	if f := current().PanelLostFocus; f != nil {
-		go f()
+		reason := "resigned key"
+		if why == 2 {
+			reason = "app resigned active"
+		}
+		go f(reason)
 	}
 }
 

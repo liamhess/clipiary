@@ -475,3 +475,26 @@ func TestOtherAppClosesPanel(t *testing.T) {
 		t.Fatal("closed with the update overlay")
 	}
 }
+
+func TestNoHotKeysBesideAnotherClipiary(t *testing.T) {
+	a, _, _ := newTestApp()
+	hk := a.hotKeys.reg.(*FakeHotKeys)
+	sys := a.System.(*FakeSystem)
+	// a newer one beside: this one keeps its hotkeys (the newer gives way)
+	sys.Others = 1
+	a.RegisterHotKeys()
+	if len(hk.Registered()) != 3 || !a.Permissions().OtherInstance || a.Permissions().HotKeysYielded {
+		t.Fatal(hk.Registered())
+	}
+	// an older one: this one gives way
+	sys.Older = 1
+	a.RegisterHotKeys()
+	if len(hk.Registered()) != 0 || !a.Permissions().HotKeysYielded {
+		t.Fatal(hk.Registered())
+	}
+	sys.Others, sys.Older = 0, 0
+	a.RegisterHotKeys()
+	if len(hk.Registered()) != 3 {
+		t.Fatal(hk.Registered())
+	}
+}

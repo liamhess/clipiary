@@ -13,5 +13,6 @@ describe("footerStatus", () => {
     expect(footerStatus(s({}), p({ accessibility: false })).tip).toBe("Accessibility permissions needed for direct paste of history elements");
     expect(footerStatus(s({ copyOnSelectEnabled: true }), p({})).text).toBe("Copy-on-select ready");
     expect(footerStatus(s({}), p({})).text).toBe("Clipboard Monitoring");
+    expect(footerStatus(s({ clipboardMonitoringEnabled: false }), p({ otherInstance: true })).text).toBe("Another Clipiary Is Running");
   });
 });

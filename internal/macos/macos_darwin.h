@@ -18,7 +18,7 @@ void clActivate(void);
 // implemented in Go (macos_darwin.go)
 extern void goStatusItemClicked(int right);
 extern void goMenuItemChosen(int tag);
-extern void goPanelLostFocus(void);
+extern void goPanelLostFocus(int why); // 1: resigned key, 2: the app resigned active
 extern void goPanelResized(int width, int height);
 
 #endif

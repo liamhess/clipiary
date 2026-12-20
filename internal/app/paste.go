@@ -31,6 +31,9 @@ type System interface {
 	RequestInputMonitoring()
 	// OpenURL opens a URL with its app (System Settings' panes).
 	OpenURL(url string)
+	// OtherInstances is how many other Clipiarys run (v1, another v2 build), and how many started before
+	// this one: they'd answer the same hotkeys.
+	OtherInstances() (all, older int)
 }
 
 // Locale is how the user's region writes numbers and times.
@@ -48,6 +51,10 @@ const PermissionsEvent = "cl:permissions"
 type Permissions struct {
 	Accessibility   bool `json:"accessibility"`
 	InputMonitoring bool `json:"inputMonitoring"`
+	// OtherInstance: another Clipiary runs (both would open on ⌃V, each closing when the other takes the focus).
+	OtherInstance bool `json:"otherInstance,omitempty"`
+	// HotKeysYielded: one of them started first, so this one's global hotkeys are off.
+	HotKeysYielded bool `json:"hotKeysYielded,omitempty"`
 }
 
 // pasteDelay: the app the user came from is active again before ⌘V arrives (v1: 0.2s).
@@ -131,7 +138,8 @@ func (a *App) Permissions() Permissions {
 	if a.System == nil {
 		return Permissions{}
 	}
-	return Permissions{Accessibility: a.System.AXTrusted(), InputMonitoring: a.System.InputMonitoringTrusted()}
+	all, older := a.System.OtherInstances()
+	return Permissions{Accessibility: a.System.AXTrusted(), InputMonitoring: a.System.InputMonitoringTrusted(), OtherInstance: all > 0, HotKeysYielded: older > 0}
 }
 
 // AccessibilitySettings is System Settings' Accessibility pane (v1's "Grant Accessibility Access").
@@ -163,6 +171,9 @@ func (a *App) WatchPermissions(stop <-chan struct{}) {
 			return
 		case <-t.C:
 			if p := a.Permissions(); p != last {
+				if p.HotKeysYielded != last.HotKeysYielded {
+					a.RegisterHotKeys() // off while an older one runs, on once it quit
+				}
 				last = p
 				a.Emit.Emit(PermissionsEvent, p)
 			}

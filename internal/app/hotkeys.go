@@ -81,6 +81,14 @@ func (a *App) RegisterHotKeys() {
 	if len(h.recording) > 0 {
 		return
 	}
+	// a Clipiary started before this one answers them: both panels would open and close each other.
+	// The newer one gives way (two that each gave way would leave none).
+	if a.System != nil {
+		if _, older := a.System.OtherInstances(); older > 0 {
+			log.Printf("another Clipiary started before this one: global hotkeys are off until it quits")
+			return
+		}
+	}
 	s := a.Settings.Get()
 	reg := func(id int, sc settings.Shortcut, what string) {
 		if sc.Modifiers&settings.AllModifiers == 0 {

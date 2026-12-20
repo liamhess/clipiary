@@ -56,6 +56,10 @@ export interface Info {
 export interface Permissions {
   accessibility: boolean;
   inputMonitoring: boolean;
+  /** another Clipiary runs (v1, another build) */
+  otherInstance?: boolean;
+  /** one of them started first: this one's global hotkeys are off */
+  hotKeysYielded?: boolean;
 }
 
 /** internal/app.Preview */

@@ -11,5 +11,6 @@ void clPostPaste(void);
 void clWaitKeyUp(int keyCode, int timeoutMs);
 CLSysBytes clAppIcon(const char *bundleID, int px);
 CLSysBytes clLocale(void);
+int clOtherInstances(int *older);
 
 #endif

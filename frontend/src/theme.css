@@ -92,8 +92,9 @@ body,
   color: var(--color-fg);
 }
 
+/* v1 filled the search field like the content area (black 76%), with the same inner shadow */
 .cl-search {
-  background: rgb(0 0 0 / 0.25);
+  background: rgb(0 0 0 / 0.76);
   border-radius: var(--radius-search);
   box-shadow: inset 3px 1px 3px rgb(0 0 0 / 0.8);
 }
@@ -185,12 +186,14 @@ body,
   backdrop-filter: blur(1px);
 }
 
+/* scrolling areas: macOS' own overlay scrollbars (shown while scrolling, as v1's), light on the dark skin */
 .cl-scroll {
   overflow-y: auto;
-  scrollbar-width: none;
 }
-.cl-scroll::-webkit-scrollbar {
-  display: none;
+
+/* a row scrolled into view (first, last, the keys) keeps the list's padding around it, as in v1 */
+[data-list-scroll] {
+  scroll-padding: var(--content-padding);
 }
 
 button {

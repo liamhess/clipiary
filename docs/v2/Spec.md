@@ -201,7 +201,7 @@ referenceURL?, isSeparator, rtf?, html?`.
   (confirm), "Quit".
 - Empty states: History "No clipboard history yet" / "Copy something, or enable copy-on-select to capture highlighted
   text."; Favorites "No favorites yet" / "Mark items as <name> so they stay separate from the stream."
-- List keeps the selection visible, centres it on tab switch, hidden scroll indicators; page size from row height.
+- List keeps the selection visible, centres it on tab switch, macOS overlay scrollbars; page size from row height.
 - Update UI is an in-panel overlay above the footer; the panel stays open while it's shown.
 
 ## 6. Keyboard
@@ -214,6 +214,8 @@ referenceURL?, isSeparator, rtf?, html?`.
 | Global alt paste | ⌃⌥⌘V | most recent non-separator, non-image item, format opposite to `richTextPasteDefault` |
 | Per-item | user | §3.5 |
 All global hotkeys are suspended while any shortcut is being recorded.
+**New in v2:** while a Clipiary started earlier runs (v1, another build), the global hotkeys are off (the newer one
+gives way; checked every 2s); the footer says "Another Clipiary Is Running" whenever another one runs.
 **Fixed in v2:** a global paste types ⌘V only once the hotkey's key is released (≤1s): macOS drops a key-down of a key
 still held, so ⌃⌥⌘V (V in the hotkey) never pasted in v1.
 
