@@ -214,6 +214,3 @@ func rawSource(it *history.Item) string {
 	}
 	return it.Text
 }
-
-// MarkdownOf converts the item's rich text (phase 6 ports v1's MarkdownSerializer; until then the text).
-func MarkdownOf(it *history.Item) string { return it.Text }

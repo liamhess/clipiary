@@ -162,6 +162,12 @@ func (p *Panel) LostFocus() {
 	}
 }
 
+// OtherAppActivated: another app came to the front (⌘Tab, a click in its
+// window, the Dock). The panel closes then, as when it loses the focus. This
+// doesn't rely on Clipiary having been the active app: macOS may decline an
+// app's own activation, and then no "resigned active" comes.
+func (p *Panel) OtherAppActivated() { p.LostFocus() }
+
 // KeepOpen keeps the panel open on focus loss while reason is on.
 func (p *Panel) KeepOpen(reason string, on bool) {
 	p.mu.Lock()

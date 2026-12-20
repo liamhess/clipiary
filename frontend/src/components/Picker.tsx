@@ -26,6 +26,12 @@ export function Picker({ id }: { id: string }) {
   useEffect(() => {
     void api.itemDetails(id).then(setD, close);
   }, [id, generation]);
+  // while recording, the global hotkeys are off: pressing one records it instead of running it
+  useEffect(() => {
+    if (!recording) return;
+    void api.setRecording("item", true);
+    return () => void api.setRecording("item", false);
+  }, [recording]);
 
   // beside the selected row: below if it fits, else above, else where there's more room (v1)
   useLayoutEffect(() => {

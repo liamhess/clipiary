@@ -191,9 +191,7 @@ func (a *App) SetItemShortcut(id string, sc *settings.Shortcut) error {
 		it.ShortcutKeyCode, it.ShortcutModifiers = &k, &m
 		return true
 	})
-	if a.OnShortcuts != nil {
-		a.OnShortcuts()
-	}
+	a.RegisterHotKeys()
 	return nil
 }
 

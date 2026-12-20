@@ -19,6 +19,9 @@ func AXTrusted() bool { return C.clAXTrusted() != 0 }
 // PostPaste types ⌘V into the app in front.
 func PostPaste() { C.clPostPaste() }
 
+// WaitKeyUp waits (at most timeout ms) until keyCode and ⌃⌥⇧ are released.
+func WaitKeyUp(keyCode, timeoutMs int) { C.clWaitKeyUp(C.int(keyCode), C.int(timeoutMs)) }
+
 // AppIcon is the app's icon as a px×px PNG, nil if there's no app with bundleID.
 func AppIcon(bundleID string, px int) []byte {
 	b := C.CString(bundleID)

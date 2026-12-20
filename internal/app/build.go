@@ -23,6 +23,8 @@ type Options struct {
 	Pasteboard capture.Pasteboard
 	Frontmost  func() (bundleID, name string)
 	System     System
+	// HotKeys registers the global hotkeys (nil: none, headless).
+	HotKeys HotKeys
 }
 
 // Build opens the stores in DataDir and wires them: history changes go to the frontend as HistoryEvent.
@@ -36,7 +38,13 @@ func Build(o Options) *App {
 		System:  o.System,
 		Capture: &capture.Capture{Pasteboard: o.Pasteboard, Frontmost: o.Frontmost, History: h, Settings: st},
 	}
-	h.OnChange = func(gen uint64) { o.Emit.Emit(HistoryEvent, gen) }
+	h.OnChange = func(gen uint64) {
+		o.Emit.Emit(HistoryEvent, gen)
+		if o.HotKeys != nil {
+			go a.syncHotKeys()
+		}
+	}
+	a.hotKeys.reg = o.HotKeys
 	return a
 }
 
@@ -110,6 +118,8 @@ type FakeSystem struct {
 	Pastes int
 	// Untrusted: Accessibility not granted.
 	Untrusted bool
+	// Waited: the keys WaitKeyUp waited for.
+	Waited []int
 }
 
 // AXTrusted implements System.
@@ -124,6 +134,13 @@ func (f *FakeSystem) PasteCount() int { f.mu.Lock(); defer f.mu.Unlock(); return
 // AppIcon implements System.
 func (f *FakeSystem) AppIcon(string) []byte { return nil }
 
+// WaitKeyUp implements System: records the key.
+func (f *FakeSystem) WaitKeyUp(keyCode int, _ time.Duration) {
+	f.mu.Lock()
+	f.Waited = append(f.Waited, keyCode)
+	f.mu.Unlock()
+}
+
 // InputMonitoringTrusted implements System.
 func (f *FakeSystem) InputMonitoringTrusted() bool { return true }
 
@@ -136,4 +153,35 @@ func (f *FakeSystem) OpenURL(string) {}
 // Locale implements System: a German region in English, as the developer's.
 func (f *FakeSystem) Locale() Locale {
 	return Locale{ID: "en-DE", Grouping: ".", Decimal: ",", Hour24: true}
+}
+
+// FakeHotKeys records registrations (tests).
+type FakeHotKeys struct {
+	mu  sync.Mutex
+	Reg map[int]settings.Shortcut
+}
+
+// Register implements HotKeys.
+func (f *FakeHotKeys) Register(id, keyCode, modifiers int) bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.Reg == nil {
+		f.Reg = map[int]settings.Shortcut{}
+	}
+	f.Reg[id] = settings.Shortcut{KeyCode: keyCode, Modifiers: modifiers}
+	return true
+}
+
+// UnregisterAll implements HotKeys.
+func (f *FakeHotKeys) UnregisterAll() { f.mu.Lock(); f.Reg = nil; f.mu.Unlock() }
+
+// Registered returns a copy of the registrations.
+func (f *FakeHotKeys) Registered() map[int]settings.Shortcut {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	out := map[int]settings.Shortcut{}
+	for k, v := range f.Reg {
+		out[k] = v
+	}
+	return out
 }

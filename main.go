@@ -52,13 +52,33 @@ func (e *wailsEmitter) Emit(name string, data any) {
 // system is macOS (package macos) for the app.
 type system struct{}
 
-func (system) AXTrusted() bool                { return macos.AXTrusted() }
-func (system) PostPaste()                     { macos.PostPaste() }
+func (system) AXTrusted() bool { return macos.AXTrusted() }
+func (system) PostPaste()      { macos.PostPaste() }
+func (system) WaitKeyUp(key int, d time.Duration) {
+	macos.WaitKeyUp(key, int(d/time.Millisecond))
+}
 func (system) AppIcon(bundleID string) []byte { return macos.AppIcon(bundleID, 64) }
 func (system) Locale() app.Locale             { return app.Locale(macos.CurrentLocale()) }
 func (system) InputMonitoringTrusted() bool   { return macos.InputMonitoringTrusted() }
 func (system) RequestInputMonitoring()        { macos.RequestInputMonitoring() }
 func (system) OpenURL(u string)               { macos.OpenURL(u) }
+
+// hotKeys are the global hotkeys (package macos).
+type hotKeys struct{}
+
+func (hotKeys) Register(id, keyCode, modifiers int) bool {
+	return macos.RegisterHotKey(id, keyCode, modifiers)
+}
+func (hotKeys) UnregisterAll() { macos.UnregisterAllHotKeys() }
+
+// rtfRuns decodes RTF for the Markdown conversion (package macos).
+func rtfRuns(rtf []byte) []capture.Run {
+	var out []capture.Run
+	for _, r := range macos.RTFRuns(rtf) {
+		out = append(out, capture.Run(r))
+	}
+	return out
+}
 
 // accessibility is copy-on-select's macOS side (package macos).
 type accessibility struct{}
@@ -79,12 +99,17 @@ func (accessibility) PostCopy() { macos.PostCopy() }
 
 // startCopyOnSelect starts copy-on-select and the ⌘V watch (smart paste, paste counting): the event tap
 // as soon as macOS allows it (retried every 2s, v1), a key monitor until then.
-func startCopyOnSelect(ctx context.Context, c *capture.Capture) {
+func startCopyOnSelect(ctx context.Context, c *capture.Capture, panel *app.Panel) {
 	cos := &capture.CopyOnSelect{Capture: c, AX: accessibility{}, Self: BundleID}
 	ax := accessibility{}
 	macos.SetAXHandlers(macos.AXHandlers{
-		FrontmostChanged: cos.FrontmostChanged,
-		SelectionEvent:   cos.SelectionEvent,
+		FrontmostChanged: func() {
+			if bundleID, _ := macos.FrontmostApp(); bundleID != BundleID {
+				panel.OtherAppActivated()
+			}
+			cos.FrontmostChanged()
+		},
+		SelectionEvent: cos.SelectionEvent,
 		CommandV: func(early bool) {
 			// in Clipiary itself, ⌘V pastes into its own fields
 			if bundleID, _ := macos.FrontmostApp(); bundleID == BundleID {
@@ -161,7 +186,8 @@ func main() {
 	}
 
 	emit := &wailsEmitter{}
-	api := app.Build(app.Options{DataDir: *dataDir, Window: nativeWindow{}, Emit: emit, Pasteboard: pasteboard{}, Frontmost: macos.FrontmostApp, System: system{}})
+	api := app.Build(app.Options{DataDir: *dataDir, Window: nativeWindow{}, Emit: emit, Pasteboard: pasteboard{}, Frontmost: macos.FrontmostApp, System: system{}, HotKeys: hotKeys{}})
+	capture.RTFRuns = rtfRuns
 	app.ImportV1(api, *dataDir, *v1Dir, func() map[string]any { return macos.Defaults(BundleID) })
 	app.Seed(api)
 	st, panel := api.Settings, api.Panel
@@ -270,7 +296,11 @@ func main() {
 	api.StartUpdater(ctx)
 	go api.Capture.Run(ctx)
 	go api.WatchPermissions(ctx.Done())
-	a.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) { startCopyOnSelect(ctx, api.Capture) })
+	a.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
+		startCopyOnSelect(ctx, api.Capture, panel)
+		macos.SetHotKeyHandler(api.HotKey)
+		api.RegisterHotKeys()
+	})
 	if err := a.Run(); err != nil {
 		log.Fatal(err)
 	}

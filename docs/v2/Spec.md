@@ -85,7 +85,8 @@ The behaviour v2 must keep from v1 (Swift, ≤ 1.11.x). v1 source references are
   entities `&nbsp; &amp; &lt; &gt; &quot; &apos; &#39;`; collapse whitespace outside pre; ≥3 newlines → 2; trim.
 - RTF→Markdown: per paragraph, joined by blank lines; link → `[t](url)`; fixed-pitch → `` `t` ``; bold+italic `***`,
   bold `**`, italic `*`; heading by largest font size: ≥28 `#`, 24–28 `##`, 20–24 `###`, 17–20 `####`, 14–17 `#####`.
-  Port the existing v1 tests as fixtures.
+  (v1 had no tests for it; v2's are in internal/capture/markdown_test.go.) **Fixed in v2:** whitespace-only formatted
+  RTF runs get no markers (v1 made `*  *` paragraphs of them).
 
 ## 2. History
 
@@ -213,6 +214,8 @@ referenceURL?, isSeparator, rtf?, html?`.
 | Global alt paste | ⌃⌥⌘V | most recent non-separator, non-image item, format opposite to `richTextPasteDefault` |
 | Per-item | user | §3.5 |
 All global hotkeys are suspended while any shortcut is being recorded.
+**Fixed in v2:** a global paste types ⌘V only once the hotkey's key is released (≤1s): macOS drops a key-down of a key
+still held, so ⌃⌥⌘V (V in the hotkey) never pasted in v1.
 
 ### 6.2 In-panel keys
 - Recording mode first: Esc cancels, any valid combination saves.

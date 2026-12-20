@@ -2,6 +2,25 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## v2 (branch `v2`): the rewrite in Go + Wails + React
+
+On the `v2` branch, Clipiary is being rewritten (see `docs/v2/Plan.md`, `docs/v2/Spec.md`, `docs/v2/Development.md`).
+The Swift sections below describe v1, which stays the reference for behavior until v2 replaces it.
+
+Running commands there:
+
+- Run each of these as a command of its own: no `&&`, `;`, pipes (`| grep`, `| tail`) or `cd …` before it. The
+  permission rules match the whole command, and a compound command needs every part allowed, so it prompts.
+- `make e2e` (optionally `make e2e GREP='…'`, `make e2e FAILED=1`, `make e2e ARGS='…'`): runs outside the sandbox by
+  itself (Chromium needs Mach ports). Don't set `dangerouslyDisableSandbox`.
+- `scripts/smoke.sh [seconds] [-- app flags]`: starts the built `bin/Clipiary.app` against a temp data directory and
+  prints its log. WebKit doesn't load inside the sandbox, so run it with `dangerouslyDisableSandbox: true` (the
+  permission rules allow that for this command). Run `make app` before it, as a command of its own.
+- `pgrep -fl Clipiary`: the sandbox hides processes it didn't start; this one is allowed outside it.
+- Everything else (`make test`, `make app`, `go test`, `tsc`, `vitest`) runs inside the sandbox; Go needs
+  `. .cache/env.sh` first when called directly.
+- Commits are signed with a key that needs a passphrase: leave committing to the user.
+
 ## Project Overview
 
 Clipiary is a macOS clipboard manager with an opt-in global copy-on-select mode. It is a native Swift menu bar application (accessory app) targeting macOS 14+, built with SwiftUI and AppKit. The only external dependency is `swift-snapshot-testing` (Point-Free) for snapshot tests.

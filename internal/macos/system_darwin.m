@@ -21,6 +21,20 @@ void clPostPaste(void) {
 	}
 }
 
+// clWaitKeyUp waits (≤ timeoutMs) until the key and ⌃⌥⇧ aren't held any more: a hotkey's paste
+// types ⌘V only then, as a key-down of a key still held down (⌃⌥⌘V's V) doesn't arrive.
+void clWaitKeyUp(int keyCode, int timeoutMs) {
+	for (int waited = 0; waited < timeoutMs; waited += 10) {
+		CGEventFlags f = CGEventSourceFlagsState(kCGEventSourceStateHIDSystemState);
+		BOOL held = CGEventSourceKeyState(kCGEventSourceStateHIDSystemState, (CGKeyCode)keyCode) ||
+			(f & (kCGEventFlagMaskControl | kCGEventFlagMaskAlternate | kCGEventFlagMaskShift));
+		if (!held) {
+			return;
+		}
+		usleep(10000);
+	}
+}
+
 static CLSysBytes sysBytes(NSData *d) {
 	CLSysBytes out = {NULL, 0};
 	if (d.length > 0) {

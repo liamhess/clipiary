@@ -8,6 +8,7 @@ typedef struct {
 
 int clAXTrusted(void);
 void clPostPaste(void);
+void clWaitKeyUp(int keyCode, int timeoutMs);
 CLSysBytes clAppIcon(const char *bundleID, int px);
 CLSysBytes clLocale(void);
 

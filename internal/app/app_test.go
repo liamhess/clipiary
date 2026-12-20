@@ -49,7 +49,7 @@ func (e *events) Emit(name string, data any) {
 func newTestApp() (*App, *fakeWindow, *events) {
 	ev := &events{}
 	win := &fakeWindow{}
-	a := Build(Options{Window: win, Emit: ev, Pasteboard: &FakePasteboard{}, System: &FakeSystem{}, Frontmost: func() (string, string) { return "com.apple.Terminal", "Terminal" }})
+	a := Build(Options{Window: win, Emit: ev, Pasteboard: &FakePasteboard{}, System: &FakeSystem{}, HotKeys: &FakeHotKeys{}, Frontmost: func() (string, string) { return "com.apple.Terminal", "Terminal" }})
 	a.Capture.Start()
 	return a, win, ev
 }
@@ -120,7 +120,7 @@ func TestOpenURLOnlyWeb(t *testing.T) {
 // something only Wails would pass.
 func TestEveryMethodDispatches(t *testing.T) {
 	a, _, _ := newTestApp()
-	skip := map[string]bool{"StartUpdater": true, "WatchPermissions": true, "Assets": true}
+	skip := map[string]bool{"StartUpdater": true, "WatchPermissions": true, "Assets": true, "HotKey": true, "RegisterHotKeys": true}
 	typ := reflect.TypeOf(a)
 	for i := range typ.NumMethod() {
 		m := typ.Method(i)
@@ -372,5 +372,106 @@ func TestItemEditsAndShortcuts(t *testing.T) {
 	a.SetItemShortcut(second, nil)
 	if d, _ := a.ItemDetails(second); d.Shortcut != nil {
 		t.Fatal("not removed")
+	}
+}
+
+func TestHotKeys(t *testing.T) {
+	a, _, _ := newTestApp()
+	hk := a.hotKeys.reg.(*FakeHotKeys)
+	sys := a.System.(*FakeSystem)
+	pb := a.Capture.Pasteboard.(*FakePasteboard)
+	a.RegisterHotKeys()
+	s := a.GetSettings()
+	if r := hk.Registered(); r[hotKeyOpen] != s.GlobalHotKey || r[hotKeyQuick] != s.QuickPasteHotKey || r[hotKeyAltPaste] != s.GlobalAltPasteHotKey || len(r) != 3 {
+		t.Fatal(r)
+	}
+	copyIn(a, "oldest", "previous", "newest")
+	ids := map[string]string{}
+	for _, r := range a.View(HistoryTab, "", 10).Rows {
+		ids[r.Text] = r.ID
+	}
+	sc := settings.Shortcut{KeyCode: 0, Modifiers: settings.Command | settings.Option}
+	if err := a.SetItemShortcut(ids["oldest"], &sc); err != nil {
+		t.Fatal(err)
+	}
+	if r := hk.Registered(); r[itemHotKeysBase] != sc {
+		t.Fatal(r)
+	}
+	// recording: none registered; after it, all again
+	a.SetRecording("picker", true)
+	if len(hk.Registered()) != 0 {
+		t.Fatal("registered while recording")
+	}
+	a.SetRecording("picker", false)
+	if len(hk.Registered()) != 4 {
+		t.Fatal(hk.Registered())
+	}
+
+	// quick paste: the one before the newest, in the default format (rich), moved to the top
+	a.HotKey(hotKeyQuick)
+	if c := pb.Contents(); c.Text != "previous" || c.RTF == nil {
+		t.Fatalf("%+v", c)
+	}
+	time.Sleep(globalPasteDelay + 50*time.Millisecond)
+	if sys.PasteCount() != 1 || a.View(HistoryTab, "", 1).Rows[0].Text != "previous" {
+		t.Fatal("quick paste")
+	}
+	// the global alternate paste: the newest, plain (the default is rich); ⌘V once V is released
+	a.HotKey(hotKeyAltPaste)
+	if c := pb.Contents(); c.Text != "previous" || c.RTF != nil {
+		t.Fatalf("%+v", c)
+	}
+	time.Sleep(globalPasteDelay + 50*time.Millisecond)
+	if sys.PasteCount() != 2 || !slices.Contains(sys.Waited, settings.KeyV) || !slices.Contains(sys.Waited, settings.KeyP) {
+		t.Fatal(sys.PasteCount(), sys.Waited)
+	}
+	// an item's shortcut: that item, default format (v1 always pasted rich)
+	s.RichTextPasteDefault = false
+	a.SetSettings(s)
+	a.HotKey(itemHotKeysBase)
+	if c := pb.Contents(); c.Text != "oldest" || c.RTF != nil {
+		t.Fatalf("%+v", c)
+	}
+	// deleting the item takes its hotkey away
+	a.Delete(ids["oldest"])
+	deadline := time.Now().Add(time.Second)
+	for len(hk.Registered()) != 3 && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	if len(hk.Registered()) != 3 {
+		t.Fatal(hk.Registered())
+	}
+	// a changed open shortcut registers again
+	s.GlobalHotKey = settings.Shortcut{KeyCode: 49, Modifiers: settings.Option}
+	a.SetSettings(s)
+	if hk.Registered()[hotKeyOpen].KeyCode != 49 {
+		t.Fatal(hk.Registered())
+	}
+}
+
+func TestQuickPasteSkipsSeparators(t *testing.T) {
+	a, _, _ := newTestApp()
+	pb := a.Capture.Pasteboard.(*FakePasteboard)
+	copyIn(a, "previous", "newest")
+	a.History.InsertSeparator(a.View(HistoryTab, "", 1).Rows[0].ID, "Favorites") // the newest item now
+	a.HotKey(hotKeyQuick)
+	if c := pb.Contents(); c.Text != "previous" {
+		t.Fatalf("%+v", c)
+	}
+}
+
+func TestOtherAppClosesPanel(t *testing.T) {
+	a, win, _ := newTestApp()
+	a.Panel.Show()
+	a.Panel.OtherAppActivated()
+	if a.Panel.State().Open || win.calls[len(win.calls)-1] != "hide" {
+		t.Fatal(win.calls)
+	}
+	// the update overlay keeps it open
+	a.Panel.Show()
+	a.KeepPanelOpen("update", true)
+	a.Panel.OtherAppActivated()
+	if !a.Panel.State().Open {
+		t.Fatal("closed with the update overlay")
 	}
 }

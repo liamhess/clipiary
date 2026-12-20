@@ -33,8 +33,7 @@ type App struct {
 	Emit      bridge.Emitter
 	// OnSettings runs after the settings changed (the status item's look).
 	OnSettings func(settings.Settings)
-	// OnShortcuts runs after an item's shortcut changed (registering the hotkeys again).
-	OnShortcuts func()
+	hotKeys    hotKeys
 	// Updater checks for and installs new versions; nil = none (tests).
 	Updater *update.Updater
 	// OpenURLFn opens a link in the browser; nil = links aren't opened (headless: the page opens them).
@@ -69,6 +68,9 @@ func (a *App) SetSettings(s settings.Settings) (settings.Settings, error) {
 	saved, err := a.Settings.Set(s)
 	if saved.HistoryLimit != before.HistoryLimit {
 		a.History.Trim(saved.HistoryLimit)
+	}
+	if saved.GlobalHotKey != before.GlobalHotKey || saved.QuickPasteHotKey != before.QuickPasteHotKey || saved.GlobalAltPasteHotKey != before.GlobalAltPasteHotKey {
+		a.RegisterHotKeys()
 	}
 	if a.OnSettings != nil {
 		a.OnSettings(saved)

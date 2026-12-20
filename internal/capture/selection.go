@@ -81,9 +81,15 @@ func (c *CopyOnSelect) Run(ctx context.Context) {
 	}
 }
 
-// FrontmostChanged: another app came to the front.
+// FrontmostChanged: another app came to the front. Clipiary itself isn't
+// watched: asking its own accessibility tree from its main thread waits for
+// that thread to answer, until Accessibility gives up (seconds of beachball).
 func (c *CopyOnSelect) FrontmostChanged() {
 	app := c.AX.Frontmost()
+	if c.Self != "" && app.BundleID == c.Self {
+		c.AX.Attach(0)
+		return
+	}
 	c.AX.Attach(app.PID)
 	if c.AX.Trusted() {
 		c.AX.ActivateThirdParty(app.PID)

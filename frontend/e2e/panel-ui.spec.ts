@@ -65,6 +65,14 @@ test.describe("keyboard", () => {
     await expect(items(page).first().getByLabel(/x pasted/)).toHaveAttribute("aria-label", /^[0-9]+x pasted$/);
   });
 
+  test("⌥Return pastes rich text as Markdown", async ({ page, request }, info) => {
+    await open(page);
+    await page.keyboard.type("Hello from Safari");
+    await expect(items(page)).toHaveCount(1);
+    await page.keyboard.press("Alt+Enter");
+    await expect.poll(async () => (await (await request.get(`${backendURL(info.parallelIndex)}/fake-clipboard`)).json()).Text).toBe("**Hello** from Safari");
+  });
+
   test("⌫ with an empty search deletes and selects the next item", async ({ page, request }, info) => {
     await open(page);
     const url = backendURL(info.parallelIndex);

@@ -20,6 +20,8 @@ type System interface {
 	AXTrusted() bool
 	// PostPaste types ⌘V into the app in front.
 	PostPaste()
+	// WaitKeyUp waits until keyCode and ⌃⌥⇧ are released (at most timeout).
+	WaitKeyUp(keyCode int, timeout time.Duration)
 	// AppIcon is an app's icon as a PNG (nil: unknown app).
 	AppIcon(bundleID string) []byte
 	Locale() Locale

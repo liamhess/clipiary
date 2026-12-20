@@ -220,6 +220,8 @@ export const api = {
   insertSeparator: (after: string, tab: string) => call<string>("InsertSeparator", after, tab),
   renameSeparator: (id: string, name: string) => call<void>("RenameSeparator", id, name),
   moveItem: (id: string, tab: string, to: number) => call<void>("MoveItem", id, tab, to),
+  /** a shortcut is being recorded: the global hotkeys are off meanwhile */
+  setRecording: (reason: string, on: boolean) => call<void>("SetRecording", reason, on),
   delete: (id: string) => call<void>("Delete", id),
   clearHistory: () => call<void>("ClearHistory"),
   hidePanel: () => call<void>("HidePanel"),

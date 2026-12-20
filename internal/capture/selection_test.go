@@ -210,3 +210,13 @@ func TestAnkiFallback(t *testing.T) {
 		t.Fatalf("%+v", got)
 	}
 }
+
+func TestClipiaryItselfIsNotWatched(t *testing.T) {
+	e := newCOS(t)
+	e.c.FrontmostChanged()
+	e.ax.app = App{PID: 7, BundleID: "dev.liamhess.clipiary", Name: "Clipiary"}
+	e.c.FrontmostChanged()
+	if !slices.Equal(e.ax.attached, []int{42, 0}) {
+		t.Fatal(e.ax.attached)
+	}
+}
