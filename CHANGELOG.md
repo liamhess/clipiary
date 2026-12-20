@@ -1,5 +1,7 @@
 # Changelog
 ## [Unreleased]
+
+## [1.11.0] - 2026-12-20
 ### Changed
 - Much faster search filtering on large histories, especially when entries contain very long text
 
