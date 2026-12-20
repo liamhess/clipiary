@@ -1,10 +1,10 @@
 import { expect, test, type Page } from "./fixtures";
 
-type State = { query: string; overlay?: { kind: string }; settings?: { alwaysShowSearch: boolean } };
-const state = (page: Page) => page.evaluate(() => (window as unknown as { __cl: { state: () => State } }).__cl.state());
+export type State = { query: string; overlay?: { kind: string }; settings?: { alwaysShowSearch: boolean } };
+export const state = (page: Page) => page.evaluate(() => (window as unknown as { __cl: { state: () => State } }).__cl.state());
 
 /** Calls the backend like the frontend does (resetting what earlier tests left on this worker's backend). */
-async function backend(page: Page, method: string, ...args: unknown[]) {
+export async function backend(page: Page, method: string, ...args: unknown[]) {
   return page.evaluate(
     ([m, a]) => new Promise((resolve, reject) => {
       const ws = new WebSocket(`ws://${location.host}/cl-ws`);
@@ -22,11 +22,11 @@ async function backend(page: Page, method: string, ...args: unknown[]) {
 }
 
 test.describe("panel", () => {
-  test("shows the header, an empty history and the footer", async ({ page }) => {
+  test("shows the header, the history and the footer", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByText("Clipiary", { exact: true })).toBeVisible();
     await expect(page.getByRole("tab", { name: /History/ })).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByText("No clipboard history yet")).toBeVisible();
+    await expect(page.getByRole("listbox", { name: "Items" })).toBeVisible();
     await expect(page.getByLabel("Status")).toHaveText("Clipboard Monitoring");
     for (const b of ["Updates", "Settings", "Keyboard", "Clear", "Quit"]) await expect(page.getByRole("button", { name: b })).toBeVisible();
   });

@@ -97,9 +97,10 @@ referenceURL?, isSeparator, rtf?, html?`.
 - Search corpus: text, app name, bundle ID, description (lowercased).
 
 ### 2.2 Storage (v2)
-- Folder `~/Library/Application Support/Clipiary/`. v2 writes its own files there (e.g. `history-v2.json`, settings) and
-  shares `images/`.
-- **First launch import** from v1: `history.json` (incl. legacy `isFavorite` → tab "Favorites", missing fields default),
+- v2's files are in `~/Library/Application Support/Clipiary/v2/`: `history.json` (v1's item JSON), `images/`,
+  `favorites.json` (v1's `config.json` form), `settings.json`, `update.json`. v1's files one level up stay untouched;
+  v2's images are hard links of v1's, so trimming in v2 doesn't delete v1's.
+- **First launch import** (when `v2/history.json` doesn't exist) from v1: `history.json` (incl. legacy `isFavorite` → tab "Favorites", missing fields default),
   `config.json` (favorite tabs + seeded entries), and the `dev.liamhess.clipiary` UserDefaults (settings in §10).
   v1 files are left untouched, so downgrading still works.
 - Writes debounced 0.5 s, atomic. **Fixed in v2:** flush on quit; an undecodable history file is moved aside (backup)

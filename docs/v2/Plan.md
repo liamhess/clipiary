@@ -12,7 +12,7 @@ the theme system and Theme Builder are removed, "Mine" is the hard-coded skin.
 1. ✅ **Skeleton** (CI and the release pipeline moved to phase 8): Go module, Makefile (tag version, ldflags, `MACOS_MIN := 14.0`), `build/darwin/Info.plist`
    (`LSUIElement`, bundle ID `dev.liamhess.clipiary`), status item, borderless floating panel window, transport
    (Wails `Call.ByName` + WebSocket/headless), settings storage, updater (`internal/update` from kubewing, adapted), CI.
-2. **Capture & history**: pasteboard poll + types (cgo), history store (dedup, limit, images, debounced atomic writes,
+2. ✅ **Capture & history** (the list shows basic rows; phase 3 completes them): pasteboard poll + types (cgo), history store (dedup, limit, images, debounced atomic writes,
    flush on quit), first-launch import of v1 history/config/UserDefaults.
 3. **Panel UI**: list, rows, search + highlighting, keyboard navigation, preview, footer, empty states, Mine skin.
 4. **Favorites**: tabs, picker, separators, drag reorder, seeded config entries, move-to-top rules.

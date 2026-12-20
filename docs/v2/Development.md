@@ -9,6 +9,11 @@ Tailwind 4 + zustand in `frontend/`. The layout:
 - `internal/macos`: AppKit glue in Objective-C (`macos_darwin.m`): status item, panel placement and focus loss,
   handing the focus back. Its functions are safe from any goroutine; its callbacks arrive on goroutines.
 - `internal/settings`: preferences (`settings.json`, v1's UserDefaults names).
+- `internal/history`: the items (v1's JSON), adding/dedup/trim/move-to-top, debounced atomic writes, flush on quit.
+- `internal/favorites`: the favorite tabs and their seeded entries (`favorites.json`).
+- `internal/capture`: polls the pasteboard (0.4s), skips concealed types and ignored apps, writes items back
+  (skipping its own write by change count).
+- `internal/v1import`: the one-time import of v1's data.
 - `internal/update`: the updater (from kubewing), plus a check that a new bundle is signed like the running one.
 - `internal/bridge`: dispatch by method name and the WebSocket hub of the headless backend.
 - `frontend/src/transport`: Wails IPC in the app, WebSocket in the browser; `api.ts` types the calls.
@@ -24,7 +29,13 @@ Tailwind 4 + zustand in `frontend/`. The layout:
 | `make test` | gofmt, go vet, Go tests (race), tsc, vitest |
 | `make e2e` | Playwright against the headless backend; outside the sandbox (Chromium needs Mach ports) |
 
-Run the app with `-data <dir>` to keep it away from `~/Library/Application Support/Clipiary`.
+Data: v2's files are in `~/Library/Application Support/Clipiary/v2`; on its first start v2 imports v1's (one level
+up: history, images as hard links, tabs, UserDefaults settings). `-data <dir>` uses another directory (and runs as an
+instance of its own beside the installed Clipiary); `-v1 <dir>` imports from another v1 directory. So
+`Clipiary -data /tmp/cl-try` tries the import of your real v1 data without touching anything.
+
+Headless (E2E): `-v1 testdata/v1 -v1-defaults testdata/v1/defaults.json` imports the fixture; the clipboard is in
+memory: `POST /fake-copy` (a capture.Clip as JSON) is another app copying, `GET /fake-clipboard` what's on it.
 
 ## Toolchain caches
 

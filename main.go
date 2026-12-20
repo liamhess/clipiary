@@ -3,7 +3,10 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
 	"embed"
+	"encoding/hex"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"log"
@@ -16,10 +19,19 @@ import (
 
 	"github.com/liamhess/clipiary/internal/app"
 	"github.com/liamhess/clipiary/internal/bridge"
+	"github.com/liamhess/clipiary/internal/capture"
 	"github.com/liamhess/clipiary/internal/macos"
 	"github.com/liamhess/clipiary/internal/settings"
 	"github.com/liamhess/clipiary/internal/update"
 )
+
+// pasteboard adapts package macos's pasteboard to capture's.
+type pasteboard struct{ macos.Pasteboard }
+
+func (p pasteboard) Read(rich bool) capture.Clip {
+	c := p.Pasteboard.Read(rich)
+	return capture.Clip{ChangeCount: c.ChangeCount, Types: c.Types, HasText: c.HasText, Text: c.Text, RTF: c.RTF, HTML: c.HTML, PNG: c.PNG}
+}
 
 //go:embed all:frontend/dist
 var assets embed.FS
@@ -29,7 +41,12 @@ const BundleID = "dev.liamhess.clipiary"
 
 type wailsEmitter struct{ app *application.App }
 
-func (e *wailsEmitter) Emit(name string, data any) { e.app.Event.Emit(name, data) }
+// Emit sends an event to the frontend; before the app exists (the v1 import at start) there is no one to tell.
+func (e *wailsEmitter) Emit(name string, data any) {
+	if e.app != nil {
+		e.app.Event.Emit(name, data)
+	}
+}
 
 // nativeWindow is the panel and the menu bar item (package macos).
 type nativeWindow struct{}
@@ -48,7 +65,9 @@ type headlessWindow struct{}
 
 func main() {
 	headless := flag.String("headless", "", "serve the frontend's API over WebSocket on this address instead of running the app (e.g. 127.0.0.1:7788)")
-	dataDir := flag.String("data", "", "the data directory (default: ~/Library/Application Support/Clipiary; headless: none, in memory)")
+	dataDir := flag.String("data", "", "v2's data directory (default: ~/Library/Application Support/Clipiary/v2; headless: none, in memory)")
+	v1Dir := flag.String("v1", "", "v1's data directory, imported on the first start (default: ~/Library/Application Support/Clipiary; headless: none)")
+	v1Defaults := flag.String("v1-defaults", "", "headless only: v1's UserDefaults as a JSON file, for the import (default: none)")
 	releases := flag.String("releases", "", "try the updates: the update check reads this file (GitHub's release list as JSON, e.g. testdata/releases.json) instead of GitHub; installs are only pretended")
 	releasesCurrent := flag.String("releases-current", "", "with -releases: the version the update check takes as running (default: this build's)")
 	version := flag.Bool("version", false, "print the version and exit")
@@ -57,26 +76,36 @@ func main() {
 		fmt.Println(app.Version)
 		return
 	}
-	if *dataDir == "" && *headless == "" {
+	var defaultData string
+	if *headless == "" {
 		dir, err := os.UserConfigDir() // ~/Library/Application Support
 		if err != nil {
 			log.Fatal(err)
 		}
-		*dataDir = filepath.Join(dir, "Clipiary")
+		defaultData = filepath.Join(dir, "Clipiary", "v2")
+		if *dataDir == "" {
+			*dataDir = defaultData
+		}
+		if *v1Dir == "" {
+			*v1Dir = filepath.Join(dir, "Clipiary")
+		}
 	}
 	current := *releasesCurrent
 	if current == "" {
 		current = app.Version
 	}
 	if *headless != "" {
-		runHeadless(*headless, *dataDir, *releases, current)
+		runHeadless(*headless, *dataDir, *v1Dir, *v1Defaults, *releases, current)
 		return
 	}
 
 	emit := &wailsEmitter{}
-	st := settings.Open(*dataDir)
-	panel := app.NewPanel(nativeWindow{}, st, emit)
-	api := &app.App{Settings: st, Panel: panel, Emit: emit}
+	api := app.Build(app.Options{DataDir: *dataDir, Window: nativeWindow{}, Emit: emit, Pasteboard: pasteboard{}, Frontmost: macos.FrontmostApp})
+	app.ImportV1(api, *dataDir, *v1Dir, func() map[string]any { return macos.Defaults(BundleID) })
+	st, panel := api.Settings, api.Panel
+	api.OnSettings = func(s settings.Settings) {
+		macos.SetStatusItemState(panel.State().Open, !s.ClipboardMonitoringEnabled && !s.CopyOnSelectEnabled)
+	}
 	installer := &update.Installer{Bundle: update.RunningBundle(), PublicKey: update.PublicKey}
 	if *releases != "" {
 		// trying the update UI: a fake feed, a pretend install, nothing remembered
@@ -95,8 +124,10 @@ func main() {
 			ApplicationShouldTerminateAfterLastWindowClosed: false,
 		},
 		// launching Clipiary again (Finder, Spotlight) toggles the panel of the one running, as in v1
+		// the last half second of changes, which the debounced write would lose
+		OnShutdown: func() { _ = api.History.Flush() },
 		SingleInstance: &application.SingleInstanceOptions{
-			UniqueID:               BundleID,
+			UniqueID:               instanceID(*dataDir, defaultData),
 			OnSecondInstanceLaunch: func(application.SecondInstanceData) { panel.Toggle() },
 		},
 	})
@@ -156,9 +187,19 @@ func main() {
 	ctx, stop := context.WithCancel(context.Background())
 	defer stop()
 	api.StartUpdater(ctx)
+	go api.Capture.Run(ctx)
 	if err := a.Run(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// instanceID: one Clipiary per data directory (a development run with -data beside the installed one).
+func instanceID(dataDir, defaultData string) string {
+	if dataDir == defaultData {
+		return BundleID
+	}
+	sum := sha256.Sum256([]byte(dataDir))
+	return BundleID + "." + hex.EncodeToString(sum[:8])
 }
 
 // mainMenu is never shown (Clipiary has no menu bar of its own), but its key
@@ -175,16 +216,39 @@ func mainMenu() *application.Menu {
 }
 
 // runHeadless serves the API over WebSocket (browser development, E2E).
-func runHeadless(addr, dataDir, releases, current string) {
+func runHeadless(addr, dataDir, v1Dir, v1Defaults, releases, current string) {
 	hub := bridge.NewHub()
-	st := settings.Open(dataDir)
-	api := &app.App{Settings: st, Panel: app.NewPanel(headlessWindow{}, st, hub), Emit: hub}
+	pb := &app.FakePasteboard{}
+	api := app.Build(app.Options{DataDir: dataDir, Window: headlessWindow{}, Emit: hub, Pasteboard: pb, Frontmost: func() (string, string) { return "com.apple.Terminal", "Terminal" }})
+	if v1Dir != "" {
+		app.ImportV1(api, dataDir, v1Dir, func() map[string]any {
+			d := map[string]any{}
+			if b, err := os.ReadFile(v1Defaults); err == nil {
+				_ = json.Unmarshal(b, &d)
+			}
+			return d
+		})
+	}
+	go api.Capture.Run(context.Background())
 	if releases != "" {
 		// tests: a fake feed, checked on request only, never installed (no Installer)
 		api.Updater = update.New(update.Options{Current: current, Feed: update.File(releases), StateDir: dataDir, Emit: hub.Emit})
 	}
 	mux := http.NewServeMux()
 	mux.Handle("/cl-ws", hub.Handler(api))
+	// tests: another app copying (the fake pasteboard), as JSON {"Text": …, "HasText": true, …}
+	mux.HandleFunc("POST /fake-copy", func(w http.ResponseWriter, r *http.Request) {
+		var c capture.Clip
+		if err := json.NewDecoder(r.Body).Decode(&c); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		pb.Copy(c)
+		w.WriteHeader(http.StatusNoContent)
+	})
+	mux.HandleFunc("GET /fake-clipboard", func(w http.ResponseWriter, _ *http.Request) {
+		_ = json.NewEncoder(w).Encode(pb.Contents())
+	})
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) })
 	log.Printf("Clipiary headless backend on ws://%s/cl-ws", addr)
 	log.Fatal(http.ListenAndServe(addr, mux))

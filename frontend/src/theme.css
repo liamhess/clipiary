@@ -10,9 +10,10 @@
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
   --color-panel: #5e5e5e;
-  --color-fg: #ededed;
-  --color-fg-muted: #a3a3a3;
-  --color-fg-dim: #7a7a7a;
+  /* Mine sets no text colors: macOS' dark label colors (label, secondary, tertiary) */
+  --color-fg: rgb(255 255 255 / 0.85);
+  --color-fg-muted: rgb(255 255 255 / 0.55);
+  --color-fg-dim: rgb(255 255 255 / 0.25);
   --color-accent: #007aff;
   --color-star: #3b82f6;
   --color-image: #ff9500;
@@ -115,8 +116,9 @@ body,
 }
 
 /*
- * Rows. v1 drew a glow as an outer shadow (color, radius, opacity), an inner shadow (innerRadius,
- * innerOpacity) and a blurred overlay of the inner color at a quarter of its opacity.
+ * Rows. v1's glows were shadows of the row's fill, which Mine leaves transparent: they never showed.
+ * What did is a blurred overlay of the inner glow color at a quarter of its opacity, screen-blended
+ * onto the content area; over its black 76% these flat tints come out the same.
  */
 .cl-row {
   position: relative;
@@ -126,16 +128,10 @@ body,
 
 .cl-row[data-hovered]:not([data-selected]) {
   background: rgb(192 192 192 / 0.09);
-  box-shadow:
-    0 0 8px rgb(192 192 192 / 0.05),
-    inset 0 0 2px rgb(192 192 192 / 0.37);
 }
 
 .cl-row[data-selected] {
-  background: rgb(0 150 255 / 0.21);
-  box-shadow:
-    0 0 10px rgb(0 150 255 / 0.4),
-    inset 0 0 3px rgb(0 150 255 / 0.85);
+  background: rgb(0 150 255 / 0.19);
 }
 
 /* the selected row's border: white 40%, dashed 6/1, flashing bright for 0.6s when selected */
@@ -171,7 +167,7 @@ body,
   height: var(--separator-height);
   margin: 0 var(--separator-inset);
   border-radius: 6px;
-  background: rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.11);
   box-shadow:
     0 0 2px rgb(238 238 255 / 0.05),
     inset 0 0 1px rgb(238 238 255 / 0.1);

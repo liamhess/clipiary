@@ -7,20 +7,31 @@ import (
 	"context"
 	"errors"
 	"net/url"
+	"os"
 
 	"github.com/liamhess/clipiary/internal/bridge"
+	"github.com/liamhess/clipiary/internal/capture"
+	"github.com/liamhess/clipiary/internal/favorites"
+	"github.com/liamhess/clipiary/internal/history"
 	"github.com/liamhess/clipiary/internal/settings"
 	"github.com/liamhess/clipiary/internal/update"
 )
+
+var errNoItem = errors.New("no such item (deleted?)")
 
 // SettingsEvent carries the settings to the frontend after every change.
 const SettingsEvent = "cl:settings"
 
 // App is bound to the frontend.
 type App struct {
-	Settings *settings.Store
-	Panel    *Panel
-	Emit     bridge.Emitter
+	Settings  *settings.Store
+	History   *history.Store
+	Favorites *favorites.Store
+	Capture   *capture.Capture
+	Panel     *Panel
+	Emit      bridge.Emitter
+	// OnSettings runs after the settings changed (the status item's look).
+	OnSettings func(settings.Settings)
 	// Updater checks for and installs new versions; nil = none (tests).
 	Updater *update.Updater
 	// OpenURLFn opens a link in the browser; nil = links aren't opened (headless: the page opens them).
@@ -44,9 +55,24 @@ func (a *App) GetSettings() settings.Settings { return a.Settings.Get() }
 
 // SetSettings saves s (normalized) and tells every window.
 func (a *App) SetSettings(s settings.Settings) (settings.Settings, error) {
+	before := a.Settings.Get()
 	saved, err := a.Settings.Set(s)
+	if saved.HistoryLimit != before.HistoryLimit {
+		a.History.Trim(saved.HistoryLimit)
+	}
+	if a.OnSettings != nil {
+		a.OnSettings(saved)
+	}
 	a.Emit.Emit(SettingsEvent, saved)
 	return saved, err
+}
+
+func (a *App) readImage(name string) ([]byte, error) {
+	p := a.History.ImagePath(name)
+	if p == "" {
+		return nil, errors.New("no image file")
+	}
+	return os.ReadFile(p)
 }
 
 // PanelState is whether the panel is open.

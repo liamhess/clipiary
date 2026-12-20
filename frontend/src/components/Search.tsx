@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useApp } from "../store/store";
+import { setQuery, useApp } from "../store/store";
 import { Magnifier, XCircleFill } from "./icons";
 
 /**
@@ -25,14 +25,14 @@ export function Search() {
         placeholder="Search clipboard history"
         className="min-w-0 flex-1 bg-transparent text-[13px] text-fg outline-none placeholder:text-fg-dim"
         value={query}
-        onChange={(e) => useApp.setState({ query: e.target.value })}
+        onChange={(e) => setQuery(e.target.value)}
       />
       {query !== "" && (
         <button
           aria-label="Clear search"
           className="text-fg-muted"
           onClick={() => {
-            useApp.setState({ query: "" });
+            setQuery("");
             input.current?.focus();
           }}
         >

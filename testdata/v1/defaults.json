@@ -1,0 +1,8 @@
+{
+ "historyLimit": 2500,
+ "alwaysShowSearch": true,
+ "showItemDetails": true,
+ "itemLineLimit": 2,
+ "globalHotKeyKeyCode": 9,
+ "globalHotKeyModifiers": 262144
+}

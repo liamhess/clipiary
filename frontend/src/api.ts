@@ -82,8 +82,45 @@ export interface UpdateStatus {
   progress?: number;
 }
 
+/** internal/app.Row: an item as the list shows it. */
+export interface Row {
+  id: string;
+  /** the first 300 characters, on one line */
+  text: string;
+  source: "clipboard" | "copyOnSelect" | "restored";
+  appName: string;
+  bundleID?: string;
+  createdAt: string;
+  tabs: string[];
+  monospace?: boolean;
+  image?: boolean;
+  format?: "rtf" | "html";
+  chars: number;
+  pasteCount: number;
+  wasPasted?: boolean;
+  shortcut?: Shortcut;
+  description?: string;
+  referenceURL?: string;
+  separator?: boolean;
+}
+
+/** internal/app.View */
+export interface View {
+  generation: number;
+  tab: string;
+  query: string;
+  total: number;
+  rows: Row[];
+  tabs: { name: string; count: number }[];
+  maxPasteCount: number;
+}
+
+/** The History tab's name in View(); favorite tabs go by their names. */
+export const HistoryTab = "";
+
 /** Event names (internal/app, internal/update). */
 export const Events = {
+  history: "cl:history",
   settings: "cl:settings",
   panel: "cl:panel",
   update: "cl:update",
@@ -108,6 +145,10 @@ export const api = {
   getSettings: () => call<Settings>("GetSettings"),
   setSettings: (s: Settings) => call<Settings>("SetSettings", s),
   panelState: () => call<PanelState>("PanelState"),
+  view: (tab: string, query: string, limit: number) => call<View>("View", tab, query, limit),
+  copy: (id: string, plain: boolean) => call<void>("Copy", id, plain),
+  delete: (id: string) => call<void>("Delete", id),
+  clearHistory: () => call<void>("ClearHistory"),
   hidePanel: () => call<void>("HidePanel"),
   keepPanelOpen: (reason: string, on: boolean) => call<void>("KeepPanelOpen", reason, on),
   quit: () => call<void>("Quit"),

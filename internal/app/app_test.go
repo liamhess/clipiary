@@ -9,7 +9,8 @@ import (
 	"testing"
 
 	"github.com/liamhess/clipiary/internal/bridge"
-	"github.com/liamhess/clipiary/internal/settings"
+	"github.com/liamhess/clipiary/internal/capture"
+	"github.com/liamhess/clipiary/internal/favorites"
 )
 
 type fakeWindow struct {
@@ -40,10 +41,11 @@ func (e *events) Emit(name string, data any) {
 }
 
 func newTestApp() (*App, *fakeWindow, *events) {
-	st := settings.Open("")
 	ev := &events{}
 	win := &fakeWindow{}
-	return &App{Settings: st, Panel: NewPanel(win, st, ev), Emit: ev}, win, ev
+	a := Build(Options{Window: win, Emit: ev, Pasteboard: &FakePasteboard{}, Frontmost: func() (string, string) { return "com.apple.Terminal", "Terminal" }})
+	a.Capture.Start()
+	return a, win, ev
 }
 
 func TestPanelToggleAndFocus(t *testing.T) {
@@ -135,5 +137,53 @@ func TestEveryMethodDispatches(t *testing.T) {
 }
 
 func expectedErr(name string) bool {
-	return slices.Contains([]string{"CheckUpdate", "InstallUpdate", "OpenURL"}, name)
+	return slices.Contains([]string{"CheckUpdate", "InstallUpdate", "OpenURL", "Copy"}, name)
+}
+
+func TestViewAndCopy(t *testing.T) {
+	a, _, ev := newTestApp()
+	pb := a.Capture.Pasteboard.(*FakePasteboard)
+	for _, txt := range []string{"kubectl get pods", "hello world", "kubectl annotate"} {
+		pb.Copy(capture.Clip{HasText: true, Text: txt})
+		a.Capture.Poll()
+	}
+	if err := a.Favorites.Set([]favorites.Tab{{Name: "Snippets"}}); err != nil {
+		t.Fatal(err)
+	}
+	v := a.View(HistoryTab, "kube", 1)
+	if v.Total != 2 || len(v.Rows) != 1 || v.Rows[0].Text != "kubectl annotate" || !v.Rows[0].Monospace {
+		t.Fatalf("%+v", v)
+	}
+	if !slices.Equal(v.Tabs, []TabCount{{"History", 2}, {"Snippets", 0}}) {
+		t.Fatalf("%+v", v.Tabs)
+	}
+	if err := a.Copy(v.Rows[0].ID, true); err != nil || pb.Contents().Text != "kubectl annotate" {
+		t.Fatal(err)
+	}
+	a.Capture.Poll() // its own write: no new item
+	if a.History.Len() != 3 {
+		t.Fatal(a.History.Len())
+	}
+	if !slices.ContainsFunc(ev.got, func(e string) bool { return len(e) > len(HistoryEvent) && e[:len(HistoryEvent)] == HistoryEvent }) {
+		t.Fatal("no history event")
+	}
+	a.ClearHistory()
+	if a.View(HistoryTab, "", 10).Total != 0 {
+		t.Fatal("not cleared")
+	}
+}
+
+func TestLimitChangeTrims(t *testing.T) {
+	a, _, _ := newTestApp()
+	pb := a.Capture.Pasteboard.(*FakePasteboard)
+	for i := range 60 {
+		pb.Copy(capture.Clip{HasText: true, Text: itoa(i)})
+		a.Capture.Poll()
+	}
+	s := a.GetSettings()
+	s.HistoryLimit = 50
+	a.SetSettings(s)
+	if a.History.Len() != 50 {
+		t.Fatal(a.History.Len())
+	}
 }

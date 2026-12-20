@@ -26,7 +26,8 @@ for ((i = 0; i < workers; i++)); do
   dir="$tmp/$i"
   port=$((7788 + i))
   mkdir "$dir"
-  "$tmp/backend" -headless "127.0.0.1:$port" -data "$dir" -releases testdata/releases.json -releases-current 2.0.0 &
+  "$tmp/backend" -headless "127.0.0.1:$port" -data "$dir" -v1 testdata/v1 -v1-defaults testdata/v1/defaults.json \
+    -releases testdata/releases.json -releases-current 2.0.0 &
   pid=$!
   pids="$pids $pid"
   # Playwright polls only the last backend: wait for each earlier one here

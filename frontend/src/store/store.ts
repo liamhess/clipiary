@@ -3,7 +3,7 @@
  * panel's own UI state. connect() wires the transport's events into it.
  */
 import { create } from "zustand";
-import { api, Events, setTransport, type Info, type PanelState, type Settings, type UpdateStatus } from "../api";
+import { api, Events, HistoryTab, setTransport, type Info, type PanelState, type Settings, type UpdateStatus, type View } from "../api";
 import type { Transport } from "../transport";
 
 /** An overlay over the list; at most one at a time. */
@@ -18,13 +18,65 @@ export interface AppState {
   query: string;
   /** Counts requests to focus the search field (the panel opened, ⌘F). */
   focusSearch: number;
+  /** The selected tab: HistoryTab or a favorite tab's name. */
+  tab: string;
+  view?: View;
+  /** How many rows to ask for: grows as the list scrolls down. */
+  limit: number;
+  selected?: string;
 }
 
-export const useApp = create<AppState>(() => ({ panel: { open: false, opened: 0 }, query: "", focusSearch: 0 }));
+/** Rows asked for at first, and added when the list nears its end. */
+export const PAGE = 200;
 
-/** The panel opened: back to the start, as v1 did on every opening. */
+export const useApp = create<AppState>(() => ({ panel: { open: false, opened: 0 }, query: "", focusSearch: 0, tab: HistoryTab, limit: PAGE }));
+
+/** The panel opened: back to the start, as v1 did on every opening (History, first item, no search). */
 export function panelOpened() {
-  useApp.setState((s) => ({ query: "", overlay: s.overlay?.kind === "update" ? s.overlay : undefined, focusSearch: s.focusSearch + 1 }));
+  useApp.setState((s) => ({
+    query: "",
+    tab: HistoryTab,
+    limit: PAGE,
+    selected: undefined,
+    overlay: s.overlay?.kind === "update" ? s.overlay : undefined,
+    focusSearch: s.focusSearch + 1,
+  }));
+  void refresh();
+}
+
+let asked = 0;
+
+/** Fetches the view for the current tab, search and limit; a newer request wins. */
+export async function refresh() {
+  const { tab, query, limit } = useApp.getState();
+  const n = ++asked;
+  const view = await api.view(tab, query, limit);
+  if (n !== asked) return;
+  useApp.setState((s) => ({ view, selected: keepSelection(s.selected, view) }));
+}
+
+/** The selection stays on its item while it's visible, else the first row (no separators). */
+function keepSelection(id: string | undefined, v: View): string | undefined {
+  if (id && v.rows.some((r) => r.id === id && !r.separator)) return id;
+  return v.rows.find((r) => !r.separator)?.id;
+}
+
+export function setQuery(query: string) {
+  useApp.setState({ query, limit: PAGE });
+  void refresh();
+}
+
+export function setTab(tab: string) {
+  useApp.setState((s) => ({ tab, limit: PAGE, selected: undefined, focusSearch: s.focusSearch + 1 }));
+  void refresh();
+}
+
+/** The list scrolled near its end: more rows, if there are. */
+export function more() {
+  const { view, limit } = useApp.getState();
+  if (!view || view.total <= limit) return;
+  useApp.setState({ limit: limit + PAGE });
+  void refresh();
 }
 
 export function setOverlay(overlay: Overlay | undefined) {
@@ -39,6 +91,7 @@ export function setOverlay(overlay: Overlay | undefined) {
 export async function connect(t: Transport) {
   setTransport(t);
   t.on<Settings>(Events.settings, (settings) => useApp.setState({ settings }));
+  t.on<number>(Events.history, () => void refresh());
   t.on<UpdateStatus>(Events.update, (update) => useApp.setState({ update }));
   t.on<PanelState>(Events.panel, (panel) => {
     const prev = useApp.getState().panel;
