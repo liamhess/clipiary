@@ -13,6 +13,7 @@ int clPanelVisible(void);
 void clSetupPreview(void *window);
 void clShowPreview(double rx, double ry, double rw, double rh, int width, int height);
 void clHidePreview(void);
+void clActivate(void);
 
 // implemented in Go (macos_darwin.go)
 extern void goStatusItemClicked(int right);

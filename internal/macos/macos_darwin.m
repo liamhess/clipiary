@@ -236,3 +236,10 @@ void clHidePreview(void) {
 		[preview orderOut:nil];
 	});
 }
+
+// clActivate brings Clipiary to the front (its settings window takes the keys then).
+void clActivate(void) {
+	onMain(^{
+		[NSApp activateIgnoringOtherApps:YES];
+	});
+}

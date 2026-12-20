@@ -4,6 +4,7 @@ import "./theme.css";
 import { App } from "./App";
 import { api, setTransport } from "./api";
 import { PreviewWindow } from "./components/PreviewWindow";
+import { SettingsWindow } from "./settings/Settings";
 import { createTransport } from "./transport";
 import { connect, useApp } from "./store/store";
 
@@ -18,6 +19,11 @@ void (async () => {
     return;
   }
   await connect(await createTransport());
+  // the settings window: the same frontend, only the settings
+  if (new URLSearchParams(location.search).get("window") === "settings") {
+    root.render(<SettingsWindow />);
+    return;
+  }
   // tests and development: the state, to assert on meaning rather than pixels
   if (import.meta.env.MODE !== "production") {
     (window as unknown as { __cl: unknown }).__cl = { state: () => useApp.getState() };

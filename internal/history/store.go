@@ -65,6 +65,18 @@ func Open(dir string) *Store {
 	return s
 }
 
+// FileSize is the history file's size in bytes (0 without one).
+func (s *Store) FileSize() int64 {
+	if s.dir == "" {
+		return 0
+	}
+	fi, err := os.Stat(filepath.Join(s.dir, File))
+	if err != nil {
+		return 0
+	}
+	return fi.Size()
+}
+
 // Exists reports whether dir has a history file (else: a first launch).
 func Exists(dir string) bool {
 	_, err := os.Stat(filepath.Join(dir, File))

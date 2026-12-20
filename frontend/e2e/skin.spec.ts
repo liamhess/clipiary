@@ -37,3 +37,10 @@ test("picker and menu screenshots", async ({ page }, info) => {
   await page.getByRole("menu").waitFor();
   await page.screenshot({ path: info.outputPath("menu.png") });
 });
+
+test("settings screenshot", async ({ page }, info) => {
+  await page.setViewportSize({ width: 760, height: 720 });
+  await page.goto("/?window=settings");
+  await page.getByRole("region", { name: "Shortcuts" }).waitFor();
+  await page.screenshot({ path: info.outputPath("settings.png") });
+});

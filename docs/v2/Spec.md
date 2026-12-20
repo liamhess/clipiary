@@ -330,7 +330,8 @@ Settings UI (sections; dependent options dimmed and indented; "?" help popovers)
   (bundle-ID list).
 - **Shortcuts**: Record/Cancel rows ("Press keys...") for Open Clipiary, Quick paste previous, Alt paste (global), Alt
   paste (in panel), Paste raw source (in panel), Paste as Markdown (in panel), Context menu (in panel).
-- **Fixed in v2:** recording works without the panel being open.
+- **Fixed in v2:** recording works without the panel being open; the window shows changes at once (saved behind),
+  Esc closes it.
 
 ## 11. Permissions
 - Accessibility: poll `AXIsProcessTrusted()` every 2 s; grant opens

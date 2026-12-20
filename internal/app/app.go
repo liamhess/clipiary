@@ -40,6 +40,8 @@ type App struct {
 	OpenURLFn func(string) error
 	// QuitFn ends the app; nil = nothing (headless).
 	QuitFn func()
+	// SettingsWindow shows (true) or hides the settings window; nil = none (headless: the page is opened directly).
+	SettingsWindow func(show bool)
 }
 
 // Info is what the frontend needs once at start.
@@ -108,6 +110,31 @@ func (a *App) HidePanel() { a.Panel.Hide() }
 // KeepPanelOpen keeps the panel open when it loses focus while reason is on
 // (the update overlay).
 func (a *App) KeepPanelOpen(reason string, on bool) { a.Panel.KeepOpen(reason, on) }
+
+// OpenSettings shows the settings window (⌘,); the panel stays open meanwhile.
+func (a *App) OpenSettings() {
+	a.Panel.KeepOpen("settings", true)
+	if a.SettingsWindow != nil {
+		a.SettingsWindow(true)
+	}
+}
+
+// CloseSettings hides the settings window (Esc in it).
+func (a *App) CloseSettings() {
+	if a.SettingsWindow != nil {
+		a.SettingsWindow(false)
+	}
+	a.SettingsClosed()
+}
+
+// SettingsClosed: the settings window was closed (it's hidden, kept for the next time).
+func (a *App) SettingsClosed() {
+	a.Panel.KeepOpen("settings", false)
+	a.SetRecording("settings", false)
+}
+
+// HistoryFileSize is the size of the history file in bytes (the history limit's help).
+func (a *App) HistoryFileSize() int64 { return a.History.FileSize() }
 
 // Quit ends Clipiary.
 func (a *App) Quit() {

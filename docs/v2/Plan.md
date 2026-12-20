@@ -20,7 +20,7 @@ the theme system and Theme Builder are removed, "Mine" is the hard-coded skin.
 5. ✅ **Copy-on-select**: AX observer + selection reader, Electron activation, Anki fallback, event tap, smart paste,
    paste counting, permissions UI.
 6. ✅ **Hotkeys & Markdown**: Carbon hotkeys (open, quick, global alt, per item), v1's HTML/RTF → Markdown serializer.
-7. **Settings UI** and cheatsheet.
+7. ✅ **Settings UI** (its own window, v1's cards and texts) and cheatsheet.
 8. **Handoff release 2.0.0** (below), Homebrew cask update, docs.
 
 ## v1 → v2 handoff

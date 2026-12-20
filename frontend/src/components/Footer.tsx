@@ -37,7 +37,7 @@ export function Footer() {
             if (!offer) void api.checkUpdate().catch(() => {});
           }}
         />
-        <FooterButton icon={<Gear />} label="Settings" title="Settings (⌘,)" onClick={() => {}} />
+        <FooterButton icon={<Gear />} label="Settings" title="Settings (⌘,)" onClick={() => void api.openSettings()} />
         <FooterButton icon={<Question />} label="Keyboard" title="Keyboard shortcuts" onClick={() => toggle("keyboard")} />
         <FooterButton icon={<Trash />} label="Clear" title="Clear all History items (except favorites)" onClick={confirmClear} />
         <FooterButton icon={<XCircle />} label="Quit" title="Quit Clipiary" onClick={() => void api.quit()} />

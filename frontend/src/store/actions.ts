@@ -100,7 +100,7 @@ export async function run(a: Action) {
       return;
     }
     case "settings":
-      return; // phase 7
+      return void api.openSettings();
   }
 }
 
@@ -155,8 +155,8 @@ export function onMouseUp(e: MouseEvent) {
 export function onKeyDown(e: KeyboardEvent) {
   const s = useApp.getState();
   if (e.isComposing) return;
-  // menus, the picker and dialogs have their own keys (Esc too); the update overlay only Esc
-  if (s.overlay && (s.overlay.kind !== "update" || e.code !== "Escape")) return;
+  // menus, the picker and dialogs have their own keys (Esc too); the update overlay and the cheatsheet only Esc
+  if (s.overlay && ((s.overlay.kind !== "update" && s.overlay.kind !== "keyboard") || e.code !== "Escape")) return;
   // a field other than the search (naming a separator) keeps its keys
   const t = e.target as HTMLElement | null;
   if (t && t !== document.body && (t.tagName === "INPUT" || t.tagName === "TEXTAREA") && t.getAttribute("aria-label") !== "Search clipboard history") return;

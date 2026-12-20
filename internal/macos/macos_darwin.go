@@ -126,3 +126,6 @@ func ShowPreview(x, y, w, h float64, width, height int) {
 
 // HidePreview hides the preview.
 func HidePreview() { C.clHidePreview() }
+
+// Activate brings Clipiary to the front.
+func Activate() { C.clActivate() }

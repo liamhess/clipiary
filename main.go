@@ -261,6 +261,37 @@ func main() {
 		URL: "/?window=preview",
 	})
 
+	// the settings (⌘,): a window of its own above the panel (v1's), hidden when closed, kept for the next time
+	settingsWin := a.Window.NewWithOptions(application.WebviewWindowOptions{
+		Name:      "settings",
+		Title:     "Clipiary Settings",
+		Width:     760,
+		Height:    720,
+		MinWidth:  540,
+		MinHeight: 340,
+		Hidden:    true,
+		Mac: application.MacWindow{
+			Appearance:  application.NSAppearanceNameDarkAqua,
+			WindowLevel: application.MacWindowLevelModalPanel,
+		},
+		BackgroundColour: application.NewRGB(0x5e, 0x5e, 0x5e),
+		URL:              "/?window=settings",
+	})
+	settingsWin.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
+		e.Cancel()
+		settingsWin.Hide()
+		api.SettingsClosed()
+	})
+	api.SettingsWindow = func(show bool) {
+		if show {
+			settingsWin.Show()
+			settingsWin.Focus()
+			macos.Activate()
+		} else {
+			settingsWin.Hide()
+		}
+	}
+
 	macos.SetHandlers(macos.Handlers{
 		StatusItemClicked: func(right bool) {
 			if right {

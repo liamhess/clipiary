@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { setOverlay, useApp, type MenuItem, type Overlay } from "../store/store";
+import { Cheatsheet } from "./Cheatsheet";
 import { Picker } from "./Picker";
 
 /** The overlay in front of the panel, if any (the update overlay sits above the footer instead). */
@@ -15,6 +16,8 @@ export function Overlays() {
       return <Prompt o={o} />;
     case "picker":
       return <Picker id={o.id} />;
+    case "keyboard":
+      return <Cheatsheet />;
     default:
       return null;
   }
