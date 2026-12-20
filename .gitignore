@@ -7,3 +7,12 @@ dist/
 .env
 Resources/AppIcon.iconset/
 __pycache__/
+
+# v2 (Go + Wails): repo-local toolchain caches and build output
+/.cache/
+/bin/
+node_modules/
+/frontend/dist/
+/frontend/tsconfig.tsbuildinfo
+/frontend/test-results/
+/frontend/playwright-report/

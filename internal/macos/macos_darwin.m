@@ -1,0 +1,195 @@
+// AppKit glue for the menu bar item and the panel window (see macos_darwin.go).
+// Every exported function is safe to call from any thread: it runs on the main
+// thread, inline when already there.
+#import <Cocoa/Cocoa.h>
+#include "macos_darwin.h"
+
+static void onMain(dispatch_block_t b) {
+	if ([NSThread isMainThread]) {
+		b();
+	} else {
+		dispatch_sync(dispatch_get_main_queue(), b);
+	}
+}
+
+static NSStatusItem *statusItem;
+static NSWindow *panel;
+static NSRunningApplication *previousApp;
+static BOOL placing; // our own setFrame: not a user resize
+
+// The status item's frame on screen (NSZeroRect without one).
+static NSRect statusItemRect(void) {
+	NSStatusBarButton *b = statusItem.button;
+	if (b == nil || b.window == nil) {
+		return NSZeroRect;
+	}
+	return [b.window convertRectToScreen:[b convertRect:b.bounds toView:nil]];
+}
+
+static BOOL mouseOverStatusItem(void) {
+	return NSPointInRect([NSEvent mouseLocation], statusItemRect());
+}
+
+@interface CLTarget : NSObject
+@end
+
+@implementation CLTarget
+- (void)statusItemClicked:(id)sender {
+	NSEvent *e = [NSApp currentEvent];
+	BOOL right = e.type == NSEventTypeRightMouseUp || (e.modifierFlags & NSEventModifierFlagControl) != 0;
+	goStatusItemClicked(right ? 1 : 0);
+}
+- (void)menuItemChosen:(NSMenuItem *)item {
+	goMenuItemChosen((int)item.tag);
+}
+- (void)panelResignedKey:(NSNotification *)n {
+	// resizing (the frame's edge) or a click on the status item, whose own toggle closes the panel:
+	// closing here would make that click reopen it
+	if (NSPointInRect([NSEvent mouseLocation], NSInsetRect(panel.frame, -6, -6)) || mouseOverStatusItem()) {
+		return;
+	}
+	goPanelLostFocus();
+}
+- (void)appResignedActive:(NSNotification *)n {
+	if (panel.isVisible && !mouseOverStatusItem()) {
+		goPanelLostFocus();
+	}
+}
+- (void)panelEndedResize:(NSNotification *)n {
+	if (!placing) {
+		goPanelResized((int)panel.frame.size.width, (int)panel.frame.size.height);
+	}
+}
+@end
+
+static CLTarget *target;
+
+void clCreateStatusItem(void) {
+	onMain(^{
+		target = [CLTarget new];
+		statusItem = [[NSStatusBar systemStatusBar] statusItemWithLength:NSVariableStatusItemLength];
+		statusItem.behavior = NSStatusItemBehaviorRemovalAllowed;
+		NSImage *img = [NSImage imageWithSystemSymbolName:@"doc.on.clipboard" accessibilityDescription:@"Clipiary"];
+		img.template = YES;
+		statusItem.button.image = img;
+		statusItem.button.imagePosition = NSImageLeft;
+		statusItem.button.target = target;
+		statusItem.button.action = @selector(statusItemClicked:);
+		[statusItem.button sendActionOn:NSEventMaskLeftMouseUp | NSEventMaskRightMouseUp];
+	});
+}
+
+void clSetStatusItemState(int highlighted, int disabled) {
+	onMain(^{
+		statusItem.button.highlighted = highlighted != 0;
+		statusItem.button.appearsDisabled = disabled != 0;
+	});
+}
+
+void clShowStatusMenu(int withUpdates) {
+	// async: the menu tracks (blocks) until it closes, and the caller may be waiting
+	dispatch_async(dispatch_get_main_queue(), ^{
+		NSMenu *m = [NSMenu new];
+		NSMenuItem *show = [[NSMenuItem alloc] initWithTitle:@"Show Clipiary" action:@selector(menuItemChosen:) keyEquivalent:@""];
+		show.target = target;
+		show.tag = CL_MENU_SHOW;
+		[m addItem:show];
+		if (withUpdates) {
+			NSMenuItem *upd = [[NSMenuItem alloc] initWithTitle:@"Check for Updates…" action:@selector(menuItemChosen:) keyEquivalent:@""];
+			upd.target = target;
+			upd.tag = CL_MENU_UPDATES;
+			[m addItem:upd];
+		}
+		[m addItem:[NSMenuItem separatorItem]];
+		NSMenuItem *quit = [[NSMenuItem alloc] initWithTitle:@"Quit Clipiary" action:@selector(menuItemChosen:) keyEquivalent:@""];
+		quit.target = target;
+		quit.tag = CL_MENU_QUIT;
+		[m addItem:quit];
+		statusItem.menu = m;
+		[statusItem.button performClick:nil];
+		statusItem.menu = nil;
+	});
+}
+
+void clSetupPanel(void *window, int minW, int minH, int maxW) {
+	onMain(^{
+		panel = (__bridge NSWindow *)window;
+		panel.styleMask |= NSWindowStyleMaskResizable;
+		panel.minSize = NSMakeSize(minW, minH);
+		panel.maxSize = NSMakeSize(maxW, CGFLOAT_MAX);
+		panel.hidesOnDeactivate = NO;
+		panel.restorable = NO;
+		// v1's: over full-screen apps, on the active Space, not in ⌘` cycling
+		panel.level = NSFloatingWindowLevel;
+		panel.collectionBehavior = NSWindowCollectionBehaviorAuxiliary | NSWindowCollectionBehaviorStationary |
+			NSWindowCollectionBehaviorMoveToActiveSpace | NSWindowCollectionBehaviorFullScreenAuxiliary;
+		NSNotificationCenter *nc = [NSNotificationCenter defaultCenter];
+		[nc addObserver:target selector:@selector(panelResignedKey:) name:NSWindowDidResignKeyNotification object:panel];
+		[nc addObserver:target selector:@selector(panelEndedResize:) name:NSWindowDidEndLiveResizeNotification object:panel];
+		[nc addObserver:target selector:@selector(appResignedActive:) name:NSApplicationDidResignActiveNotification object:nil];
+	});
+}
+
+// clShowPanel remembers the app in front, activates Clipiary and shows the panel below the status item
+// (v1's FloatingPanel.open): left edge at the item, kept on screen, at most as tall as the space below it.
+void clShowPanel(int width, int height) {
+	onMain(^{
+		NSRunningApplication *front = [[NSWorkspace sharedWorkspace] frontmostApplication];
+		if (![front isEqual:[NSRunningApplication currentApplication]]) {
+			previousApp = front;
+		}
+		NSScreen *screen = [NSScreen mainScreen];
+		NSRect item = statusItemRect();
+		if (!NSIsEmptyRect(item)) {
+			for (NSScreen *s in [NSScreen screens]) {
+				if (NSPointInRect(NSMakePoint(NSMidX(item), NSMidY(item)), s.frame)) {
+					screen = s;
+				}
+			}
+		}
+		NSSize size = NSMakeSize(width, height);
+		NSPoint origin;
+		if (screen == nil) {
+			origin = panel.frame.origin;
+		} else if (!NSIsEmptyRect(item)) {
+			NSRect vis = screen.visibleFrame;
+			size.width = MIN(size.width, vis.size.width);
+			size.height = MIN(size.height, NSMinY(item) - NSMinY(vis));
+			origin = NSMakePoint(MIN(NSMinX(item), NSMaxX(vis) - size.width), NSMinY(item) - size.height);
+		} else {
+			NSRect vis = screen.visibleFrame;
+			size.width = MIN(size.width, vis.size.width);
+			size.height = MIN(size.height, vis.size.height);
+			origin = NSMakePoint(NSMidX(vis) - size.width / 2, NSMidY(vis) - size.height / 2);
+		}
+		placing = YES;
+		[panel setFrame:NSMakeRect(origin.x, origin.y, size.width, size.height) display:YES];
+		placing = NO;
+		[NSApp activateIgnoringOtherApps:YES];
+		[panel orderFrontRegardless];
+		[panel makeKeyWindow];
+		[panel invalidateShadow];
+		statusItem.button.highlighted = YES;
+	});
+}
+
+void clHidePanel(void) {
+	onMain(^{
+		[panel orderOut:nil];
+		statusItem.button.highlighted = NO;
+		// back to where the user was, unless they already went elsewhere (⌘-Tab)
+		NSRunningApplication *prev = previousApp;
+		previousApp = nil;
+		if ([[[NSWorkspace sharedWorkspace] frontmostApplication] isEqual:[NSRunningApplication currentApplication]]) {
+			[prev activateWithOptions:0];
+		}
+	});
+}
+
+int clPanelVisible(void) {
+	__block int v = 0;
+	onMain(^{
+		v = panel.isVisible ? 1 : 0;
+	});
+	return v;
+}

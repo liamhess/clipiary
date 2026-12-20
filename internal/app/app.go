@@ -1,0 +1,129 @@
+// Package app is the object bound to the frontend (by Wails, and by the
+// headless backend's WebSocket): every exported method of App is callable by
+// name from the frontend's transport.
+package app
+
+import (
+	"context"
+	"errors"
+	"net/url"
+
+	"github.com/liamhess/clipiary/internal/bridge"
+	"github.com/liamhess/clipiary/internal/settings"
+	"github.com/liamhess/clipiary/internal/update"
+)
+
+// SettingsEvent carries the settings to the frontend after every change.
+const SettingsEvent = "cl:settings"
+
+// App is bound to the frontend.
+type App struct {
+	Settings *settings.Store
+	Panel    *Panel
+	Emit     bridge.Emitter
+	// Updater checks for and installs new versions; nil = none (tests).
+	Updater *update.Updater
+	// OpenURLFn opens a link in the browser; nil = links aren't opened (headless: the page opens them).
+	OpenURLFn func(string) error
+	// QuitFn ends the app; nil = nothing (headless).
+	QuitFn func()
+}
+
+// Info is what the frontend needs once at start.
+type Info struct {
+	Version string `json:"version"`
+	// Headless: no native window (browser development, E2E).
+	Headless bool `json:"headless"`
+}
+
+// Info returns the app's static facts.
+func (a *App) Info() Info { return Info{Version: Version, Headless: a.QuitFn == nil} }
+
+// GetSettings returns the current settings.
+func (a *App) GetSettings() settings.Settings { return a.Settings.Get() }
+
+// SetSettings saves s (normalized) and tells every window.
+func (a *App) SetSettings(s settings.Settings) (settings.Settings, error) {
+	saved, err := a.Settings.Set(s)
+	a.Emit.Emit(SettingsEvent, saved)
+	return saved, err
+}
+
+// PanelState is whether the panel is open.
+func (a *App) PanelState() PanelState { return a.Panel.State() }
+
+// HidePanel closes the panel (Esc, after a paste).
+func (a *App) HidePanel() { a.Panel.Hide() }
+
+// KeepPanelOpen keeps the panel open when it loses focus while reason is on
+// (the update overlay).
+func (a *App) KeepPanelOpen(reason string, on bool) { a.Panel.KeepOpen(reason, on) }
+
+// Quit ends Clipiary.
+func (a *App) Quit() {
+	if a.QuitFn != nil {
+		a.QuitFn()
+	}
+}
+
+// StartUpdater runs the updater's schedule (daily) until ctx ends.
+func (a *App) StartUpdater(ctx context.Context) {
+	if a.Updater != nil {
+		go a.Updater.Run(ctx)
+	}
+}
+
+// UpdateStatus is the update state (also pushed as update.Event on every change).
+func (a *App) UpdateStatus() update.Status {
+	if a.Updater == nil {
+		return update.Status{Current: Version, Released: update.Released(Version), CannotInstall: "updates are off in this build"}
+	}
+	return a.Updater.Status()
+}
+
+// CheckUpdate checks the releases now.
+func (a *App) CheckUpdate() (update.Status, error) {
+	if a.Updater == nil {
+		return a.UpdateStatus(), errors.New("updates are off in this build")
+	}
+	return a.Updater.Check(context.Background())
+}
+
+// SkipUpdate hides the hint for version until a newer one is out ("" = undo).
+func (a *App) SkipUpdate(version string) update.Status {
+	if a.Updater == nil {
+		return a.UpdateStatus()
+	}
+	return a.Updater.Skip(version)
+}
+
+// AnnounceUpdate claims the update overlay's one opening by itself for
+// version: true the first time (the frontend opens it), false after.
+func (a *App) AnnounceUpdate(version string) bool {
+	if a.Updater == nil {
+		return false
+	}
+	return a.Updater.Announce(version)
+}
+
+// InstallUpdate downloads and installs the offered version, then restarts
+// Clipiary. Progress and failures arrive as update.Event.
+func (a *App) InstallUpdate() error {
+	if a.Updater == nil {
+		return errors.New("updates are off in this build")
+	}
+	return a.Updater.Install(context.Background())
+}
+
+// OpenURL opens an http(s) link in the default browser (the webview itself
+// must never navigate away from the app).
+func (a *App) OpenURL(link string) error {
+	u, err := url.Parse(link)
+	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" {
+		return errors.New("not a web link: " + link)
+	}
+	if a.OpenURLFn == nil {
+		return errors.New("no browser to open " + link)
+	}
+	return a.OpenURLFn(u.String())
+}

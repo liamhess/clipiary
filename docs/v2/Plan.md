@@ -1,0 +1,45 @@
+# Clipiary v2 — Plan
+
+Rewrite from Swift to the kubewing stack: Go + Wails v3 (plain `go build` + Vite, no wails3 CLI), React 19 + TS +
+Vite + Tailwind 4 + zustand, vitest, Playwright against a headless Go backend over WebSocket. Native macOS parts as
+inline cgo/Objective-C in Go files (`*_darwin.go` + `*_other.go` stubs). The feature target is `docs/v2/Spec.md`.
+
+Decisions: arm64 only · fix v1's obvious bugs (marked in the spec) · v2 uses its own files and imports v1 data once ·
+the theme system and Theme Builder are removed, "Mine" is the hard-coded skin.
+
+## Phases
+
+1. ✅ **Skeleton** (CI and the release pipeline moved to phase 8): Go module, Makefile (tag version, ldflags, `MACOS_MIN := 14.0`), `build/darwin/Info.plist`
+   (`LSUIElement`, bundle ID `dev.liamhess.clipiary`), status item, borderless floating panel window, transport
+   (Wails `Call.ByName` + WebSocket/headless), settings storage, updater (`internal/update` from kubewing, adapted), CI.
+2. **Capture & history**: pasteboard poll + types (cgo), history store (dedup, limit, images, debounced atomic writes,
+   flush on quit), first-launch import of v1 history/config/UserDefaults.
+3. **Panel UI**: list, rows, search + highlighting, keyboard navigation, preview, footer, empty states, Mine skin.
+4. **Favorites**: tabs, picker, separators, drag reorder, seeded config entries, move-to-top rules.
+5. **Copy-on-select**: AX observer + selection reader, Electron activation, Anki fallback, event tap, smart paste,
+   paste counting, permissions UI.
+6. **Hotkeys & paste-back**: Carbon hotkeys (open, quick, global alt, per item), synthetic ⌘V, previous-app
+   reactivation, format variants (rich/plain/raw/Markdown), context menus.
+7. **Settings UI** and cheatsheet.
+8. **Handoff release 2.0.0** (below), Homebrew cask update, docs.
+
+## v1 → v2 handoff
+
+v1 updates through Sparkle from `appcast.xml` on `main` (raw.githubusercontent.com). So:
+
+- 2.0.0 is published like a v2 release **and** added to `appcast.xml` once, with:
+  - an EdDSA `edSignature` made with the existing `SPARKLE_PRIVATE_KEY` (Sparkle's `sign_update`),
+  - `sparkle:hardwareRequirements="arm64"`, so Intel Macs stay on 1.11,
+  - `sparkle:minimumSystemVersion` 14.0.
+- The 2.0.0 bundle keeps bundle ID `dev.liamhess.clipiary`, a higher `CFBundleVersion`, and the same signing identity as
+  v1 ("Clipiary Release Signing", p12 from the existing secrets). Sparkle checks it, and keeping it preserves the
+  Accessibility and Input Monitoring grants.
+- After that, `appcast.xml` is frozen at 2.0.0. Users still on v1 land on 2.0.0, which then self-updates via
+  `releases.json`.
+- Before publishing: test the real path locally, i.e. a 1.11 install updating to a locally served 2.0.0 appcast.
+  Check the TCC grants survive and v1 data is imported.
+
+## Open
+
+- Visual reference: a screenshot of v1 with the "Mine" skin → `docs/v2/mine-reference.png`.
+- Launch at login (not in v1): optional, `SMAppService`.

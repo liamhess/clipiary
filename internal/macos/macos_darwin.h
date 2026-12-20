@@ -1,0 +1,20 @@
+#ifndef CL_MACOS_H
+#define CL_MACOS_H
+
+enum { CL_MENU_SHOW = 1, CL_MENU_UPDATES = 2, CL_MENU_QUIT = 3 };
+
+void clCreateStatusItem(void);
+void clSetStatusItemState(int highlighted, int disabled);
+void clShowStatusMenu(int withUpdates);
+void clSetupPanel(void *window, int minW, int minH, int maxW);
+void clShowPanel(int width, int height);
+void clHidePanel(void);
+int clPanelVisible(void);
+
+// implemented in Go (macos_darwin.go)
+extern void goStatusItemClicked(int right);
+extern void goMenuItemChosen(int tag);
+extern void goPanelLostFocus(void);
+extern void goPanelResized(int width, int height);
+
+#endif
