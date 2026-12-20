@@ -36,8 +36,11 @@ DIST := bin/Clipiary-$(VERSION)-macos-arm64.zip
 # macOS keeps the Accessibility and Input Monitoring grants across builds; "-" (ad-hoc) without one.
 SIGN_IDENTITY ?= $(shell . ./.env 2>/dev/null; echo "$${CLIPIARY_CODESIGN_IDENTITY:--}")
 ENTITLEMENTS := build/darwin/Clipiary.entitlements
+# v1's Sparkle public key (.env's or CI's CLIPIARY_SPARKLE_PUBLIC_KEY): the 2.0.0 bundle that v1 installs through
+# Sparkle carries it, as Sparkle checks the new bundle against it. v2 itself doesn't use it.
+SPARKLE_PUBLIC_KEY ?= $(shell . ./.env 2>/dev/null; echo "$${CLIPIARY_SPARKLE_PUBLIC_KEY}")
 
-.PHONY: deps frontend build app dist sign run try-update headless dev test test-go test-fe e2e lint
+.PHONY: deps frontend build app dist sign release run try-update headless dev test test-go test-fe e2e lint
 
 deps:
 	GOPROXY=$${GOPROXY:-https://proxy.golang.org,direct} go mod download
@@ -58,6 +61,7 @@ app: build
 	cp build/darwin/Info.plist $(APP)/Contents/
 	plutil -replace CFBundleShortVersionString -string '$(SHORT_VERSION)' $(APP)/Contents/Info.plist
 	plutil -replace CFBundleVersion -string '$(SHORT_VERSION)' $(APP)/Contents/Info.plist
+	$(if $(SPARKLE_PUBLIC_KEY),plutil -insert SUPublicEDKey -string '$(SPARKLE_PUBLIC_KEY)' $(APP)/Contents/Info.plist)
 	cp build/darwin/AppIcon.icns $(APP)/Contents/Resources/
 	rm -f $(APP)/Contents/MacOS/Clipiary
 	cp bin/Clipiary $(APP)/Contents/MacOS/
@@ -74,6 +78,12 @@ dist: app
 # Signs the release zip for the updater ($(DIST).sig); the key is the CLIPIARY_SIGNING_KEY secret.
 sign:
 	go run ./internal/update/cmd/releasesign $(DIST)
+
+# Tags the next release locally (notes from CHANGELOG.md's [Unreleased]; a final commits its stamped
+# changelog first); pushing is yours, and the tag's push makes the GitHub release (.github/workflows/release.yml).
+# BUMP=patch|minor|major, RC=1 for a release candidate, DRY=1 to only show, SKIP_TESTS=1.
+release:
+	BUMP='$(BUMP)' RC='$(RC)' DRY='$(DRY)' SKIP_TESTS='$(SKIP_TESTS)' scripts/release.sh
 
 # Runs the bundle in this terminal (its log here). Quit the installed Clipiary first: one runs at a time.
 run: app

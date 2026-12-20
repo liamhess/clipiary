@@ -21,7 +21,8 @@ the theme system and Theme Builder are removed, "Mine" is the hard-coded skin.
    paste counting, permissions UI.
 6. ✅ **Hotkeys & Markdown**: Carbon hotkeys (open, quick, global alt, per item), v1's HTML/RTF → Markdown serializer.
 7. ✅ **Settings UI** (its own window, v1's cards and texts) and cheatsheet.
-8. **Handoff release 2.0.0** (below), Homebrew cask update, docs.
+8. ✅ **Release pipeline and handoff** (prepared: release.yml, release.sh, the appcast tool, docs); the release itself
+   and the steps below are left.
 
 ## v1 → v2 handoff
 
@@ -36,8 +37,16 @@ v1 updates through Sparkle from `appcast.xml` on `main` (raw.githubusercontent.c
   Accessibility and Input Monitoring grants.
 - After that, `appcast.xml` is frozen at 2.0.0. Users still on v1 land on 2.0.0, which then self-updates via
   `releases.json`.
-- Before publishing: test the real path locally, i.e. a 1.11 install updating to a locally served 2.0.0 appcast.
-  Check the TCC grants survive and v1 data is imported.
+- Before publishing: test the real path locally (`scripts/handoff-test.sh`, docs/v2/Development.md "Trying the
+  handoff"). Check the TCC grants survive and v1 data is imported.
+
+## Left before 2.0.0
+
+- `go run ./internal/update/cmd/releasesign -keygen`: the secret `CLIPIARY_SIGNING_KEY`, `build/release-key.pub`.
+- The local handoff test.
+- Remove v1's Swift code and tooling (Sources/, Tests/, Package.*, tools/, Resources/, THEMES.md, the old DEVELOPMENT.md)
+  and the Swift parts of CLAUDE.md; keep `appcast.xml`.
+- Merge v2 into main, `make release BUMP=major`.
 
 ## Open
 

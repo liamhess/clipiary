@@ -60,3 +60,45 @@ doesn't let anything write.
 - Local builds use `.env`'s identity, so a dev build has a TCC entry of its own.
 - The updater's ed25519 key: `go run ./internal/update/cmd/releasesign -keygen`; the public half goes in
   `build/release-key.pub`, the private one in the `CLIPIARY_SIGNING_KEY` secret.
+
+## Releases
+
+The release tag is the only place the version lives. `make release BUMP=patch|minor|major` (RC=1 for a release
+candidate, DRY=1 to only show) checks main is clean and pushed, runs the tests, stamps CHANGELOG.md's `[Unreleased]`
+with the version (a commit of its own) and makes the annotated tag with those notes; pushing is yours
+(`git push --atomic origin main vX.Y.Z`). The push runs `.github/workflows/release.yml`:
+
+1. **build** (macOS): tests; builds and signs `Clipiary.app` with the stable identity (the p12 secrets; a release
+   never signed ad hoc), hardened runtime; notarizes and staples when the notary secrets are there; for the
+   handoff version only, Sparkle's EdDSA signature (Sparkle 2.9.0's `sign_update`, pinned by its sha256).
+2. **publish** (Linux): the updater's signature (`<zip>.sig`, `CLIPIARY_SIGNING_KEY`), the GitHub release with the
+   tag's notes; for the handoff version, `appcast.xml` on main (the signature checked against v1's public key
+   first); the Homebrew cask (`HOMEBREW_TAP_DEPLOY_KEY`).
+3. **list**: `releases.json` on the latest release (what v2's updater reads; `release-list.yml`).
+
+### Secrets
+
+v1's stay: `CLIPIARY_CODESIGN_IDENTITY`, `CLIPIARY_CODESIGN_P12_BASE64`, `CLIPIARY_CODESIGN_P12_PASSWORD`,
+`CLIPIARY_KEYCHAIN_PASSWORD`, the `CLIPIARY_NOTARY_*` (optional), `SPARKLE_PRIVATE_KEY`, `CLIPIARY_SPARKLE_PUBLIC_KEY`,
+`HOMEBREW_TAP_DEPLOY_KEY`. New: `CLIPIARY_SIGNING_KEY`, the updater's key —
+`go run ./internal/update/cmd/releasesign -keygen` prints a pair: the private half goes into that secret, the public
+half into `build/release-key.pub` (committed; builds without it check for updates but don't install them).
+
+### The v1 → v2 handoff
+
+v1 updates through Sparkle from `appcast.xml` on main. 2.0.0 (`SPARKLE_HANDOFF_VERSION` in release.yml) is put there
+once: Apple silicon only (`sparkle:hardwareRequirements`, which v1's Sparkle 2.9.0 knows), macOS 14+, signed with v1's
+Sparkle key, the bundle signed like v1 and carrying v1's `SUPublicEDKey`. After that `appcast.xml` stays as it is:
+whoever is still on v1 gets 2.0.0, and v2's updater does the rest.
+
+### Trying the handoff
+
+Before tagging 2.0.0, on this Mac:
+
+1. `scripts/handoff-test.sh` builds 2.0.0 with `.env`'s identity and serves it with an appcast on
+   http://127.0.0.1:8765/ (Sparkle's key from the login keychain, or `SPARKLE_PRIVATE_KEY`).
+2. In a checkout of main (v1), with the same identity:
+   `CLIPIARY_APPCAST_URL=http://127.0.0.1:8765/appcast.xml python3 tools/clipiary.py build`, start
+   `dist/Clipiary.app`, "Check for Updates…".
+3. It offers 2.0.0 and installs it; Clipiary 2 starts with v1's history and settings, Accessibility and Input
+   Monitoring still granted.
