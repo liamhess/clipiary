@@ -1,6 +1,7 @@
 import { api } from "../api";
 import { setOverlay, useApp } from "../store/store";
 import { hint } from "../update/update";
+import { confirmClear } from "../menus";
 import { ArrowDownCircle, Gear, Question, Trash, XCircle } from "./icons";
 
 /** The capture status and the panel's buttons. */
@@ -23,7 +24,7 @@ export function Footer() {
             tip: copyOnSelect ? "Accessibility permissions needed for copy-on-select and direct paste of history elements" : "Accessibility permissions needed for direct paste of history elements",
           }
         : { text: copyOnSelect ? "Copy-on-select ready" : "Clipboard Monitoring", ok: true };
-  const toggle = (kind: "update" | "keyboard" | "confirmClear") => setOverlay(overlay?.kind === kind ? undefined : { kind });
+  const toggle = (kind: "keyboard") => setOverlay(overlay?.kind === kind ? undefined : { kind });
   return (
     <div className="flex items-center gap-3 px-0.5 text-[11px] font-medium text-fg-muted">
       <div className="flex min-w-0 items-center gap-1.5" aria-label="Status" title={"tip" in status ? status.tip : undefined}>
@@ -44,7 +45,7 @@ export function Footer() {
         />
         <FooterButton icon={<Gear />} label="Settings" title="Settings (⌘,)" onClick={() => {}} />
         <FooterButton icon={<Question />} label="Keyboard" title="Keyboard shortcuts" onClick={() => toggle("keyboard")} />
-        <FooterButton icon={<Trash />} label="Clear" title="Clear all History items (except favorites)" onClick={() => toggle("confirmClear")} />
+        <FooterButton icon={<Trash />} label="Clear" title="Clear all History items (except favorites)" onClick={confirmClear} />
         <FooterButton icon={<XCircle />} label="Quit" title="Quit Clipiary" onClick={() => void api.quit()} />
       </div>
     </div>

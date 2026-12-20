@@ -110,6 +110,7 @@ func main() {
 	emit := &wailsEmitter{}
 	api := app.Build(app.Options{DataDir: *dataDir, Window: nativeWindow{}, Emit: emit, Pasteboard: pasteboard{}, Frontmost: macos.FrontmostApp, System: system{}})
 	app.ImportV1(api, *dataDir, *v1Dir, func() map[string]any { return macos.Defaults(BundleID) })
+	app.Seed(api)
 	st, panel := api.Settings, api.Panel
 	api.OnSettings = func(s settings.Settings) {
 		macos.SetStatusItemState(panel.State().Open, !s.ClipboardMonitoringEnabled && !s.CopyOnSelectEnabled)
@@ -258,6 +259,7 @@ func runHeadless(addr, dataDir, v1Dir, v1Defaults, releases, current string) {
 			return d
 		})
 	}
+	app.Seed(api)
 	go api.Capture.Run(context.Background())
 	if releases != "" {
 		// tests: a fake feed, checked on request only, never installed (no Installer)

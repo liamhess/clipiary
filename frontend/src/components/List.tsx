@@ -3,8 +3,9 @@ import { api, HistoryTab, type Row } from "../api";
 import { barColors } from "../bars";
 import { compact, highlight, terms, when } from "../format";
 import { display } from "../keys/keys";
+import { rowMenu, toggleFavorite } from "../menus";
 import { run } from "../store/actions";
-import { more, useApp } from "../store/store";
+import { more, setOverlay, useApp } from "../store/store";
 import { CursorRays, Docs, Link, Photo, Star, XMark } from "./icons";
 
 /** The selected tab's rows, or its empty state. More rows load as it scrolls down. */
@@ -19,12 +20,60 @@ export function List() {
     io.observe(el);
     return () => io.disconnect();
   }, [view?.rows.length]);
+  const [drag, setDrag] = useState<{ id: string; over?: number }>();
   if (!view) return null;
   if (view.rows.length === 0) return <EmptyState tab={tab} searching={view.query !== ""} />;
+  // drag and drop reorders a favorite tab (its custom order), not History
+  const reorder = tab !== HistoryTab;
+  const dnd = (i: number) =>
+    reorder
+      ? {
+          draggable: true,
+          onDragStart: (e: React.DragEvent) => {
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", view.rows[i]!.id);
+            setDrag({ id: view.rows[i]!.id });
+          },
+          onDragOver: (e: React.DragEvent) => {
+            if (!drag) return;
+            e.preventDefault();
+            const b = (e.currentTarget as HTMLElement).getBoundingClientRect();
+            const over = e.clientY < b.top + b.height / 2 ? i : i + 1;
+            if (over !== drag.over) setDrag({ ...drag, over });
+          },
+          onDrop: (e: React.DragEvent) => {
+            e.preventDefault();
+            if (drag?.over !== undefined) void api.moveItem(drag.id, tab, drag.over);
+            setDrag(undefined);
+          },
+          onDragEnd: () => setDrag(undefined),
+        }
+      : {};
+  const line = (i: number) => (drag?.over === i ? <div key={`drop${i}`} aria-hidden className="-my-px h-[2px] rounded bg-accent" /> : null);
   return (
     <div role="listbox" aria-label="Items" className="flex flex-col gap-[var(--row-spacing)]">
-      {view.rows.map((r) => (r.separator ? <Separator key={r.id} row={r} /> : <ItemRow key={r.id} row={r} />))}
-      <div ref={end} className="h-px" />
+      {view.rows.map((r, i) => (
+        <Fragment key={r.id}>
+          {line(i)}
+          <div {...dnd(i)}>{r.separator ? <Separator row={r} /> : <ItemRow row={r} />}</div>
+        </Fragment>
+      ))}
+      {line(view.rows.length)}
+      {/* the end of the list: a drop there moves to the end */}
+      <div
+        ref={end}
+        className={reorder && drag ? "h-6" : "h-px"}
+        onDragOver={(e) => {
+          if (!drag) return;
+          e.preventDefault();
+          if (drag.over !== view.rows.length) setDrag({ ...drag, over: view.rows.length });
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          if (drag) void api.moveItem(drag.id, tab, view.rows.length);
+          setDrag(undefined);
+        }}
+      />
     </div>
   );
 }
@@ -68,6 +117,10 @@ function ItemRow({ row }: { row: Row }) {
         useApp.setState({ selected: row.id });
         void run({ kind: "paste", format: "default" });
       }}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        setOverlay({ kind: "menu", x: e.clientX, y: e.clientY, items: rowMenu(row), label: "Item" });
+      }}
     >
       {selected ? (
         <svg className="cl-row-border" aria-hidden>
@@ -105,7 +158,10 @@ function ItemRow({ row }: { row: Row }) {
           <button
             aria-label={favorite ? "Remove from favorites" : "Add to favorites"}
             className={favorite ? "text-star" : `text-fg-muted ${hovered ? "opacity-100" : "opacity-55"}`}
-            onClick={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleFavorite(row.id);
+            }}
           >
             <Star size={13} filled={favorite} />
           </button>
@@ -214,10 +270,52 @@ function PasteBar({ count, max, scheme }: { count: number; max: number; scheme: 
 }
 
 function Separator({ row }: { row: Row }) {
-  if (!row.text) return <div className="cl-separator my-2 h-[var(--separator-thickness)]!" aria-label="Separator" />;
+  const editing = useApp((s) => s.editingSeparator === row.id);
+  const menu = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setOverlay({ kind: "menu", x: e.clientX, y: e.clientY, items: rowMenu(row), label: "Separator" });
+  };
+  const rename = () => useApp.setState({ selected: row.id, editingSeparator: row.id });
+  if (editing) return <SeparatorName row={row} />;
+  if (!row.text)
+    return (
+      <div className="flex h-[var(--separator-height)] items-center" aria-label="Separator" onContextMenu={menu} onDoubleClick={rename}>
+        <div className="cl-separator h-[var(--separator-thickness)]! flex-1" />
+      </div>
+    );
   return (
-    <div className="cl-separator flex items-center justify-center text-[10px] font-semibold text-fg-muted" aria-label={`Separator ${row.text}`}>
+    <div className="cl-separator flex items-center justify-center text-[10px] font-semibold text-fg-muted" aria-label={`Separator ${row.text}`} onContextMenu={menu} onDoubleClick={rename}>
       {row.text}
+    </div>
+  );
+}
+
+/** Naming a separator in place: Return keeps the name, Esc the old one (v1). */
+function SeparatorName({ row }: { row: Row }) {
+  const [v, setV] = useState(row.text);
+  const done = () => useApp.setState((s) => ({ editingSeparator: undefined, focusSearch: s.focusSearch + 1 }));
+  return (
+    <div className="cl-separator flex items-center justify-center">
+      <input
+        autoFocus
+        aria-label="Separator name"
+        value={v}
+        placeholder="Separator name"
+        onChange={(e) => setV(e.target.value)}
+        onBlur={done}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            void api.renameSeparator(row.id, v);
+            done();
+          } else if (e.key === "Escape") {
+            e.preventDefault();
+            e.stopPropagation();
+            done();
+          }
+        }}
+        className="w-full bg-transparent text-center text-[10px] font-semibold text-fg outline-none placeholder:text-fg-dim"
+      />
     </div>
   );
 }

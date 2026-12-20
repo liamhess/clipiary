@@ -155,3 +155,88 @@ func (s *Store) EnsureTabs(names []string) error {
 	}
 	return s.Set(tabs)
 }
+
+// Errors of the tab operations (shown to the user as they are).
+var (
+	ErrEmptyName = errors.New("A tab needs a name.")
+	ErrNameTaken = errors.New("There is already a tab with that name.")
+	ErrNoTab     = errors.New("There is no such tab.")
+)
+
+func (s *Store) index(tabs []Tab, name string) int {
+	return slices.IndexFunc(tabs, func(t Tab) bool { return t.Name == name })
+}
+
+// Add appends a tab (names are trimmed, non-empty and unique).
+func (s *Store) Add(name string) (string, error) {
+	name = strings.TrimSpace(name)
+	tabs := s.Tabs()
+	switch {
+	case name == "":
+		return "", ErrEmptyName
+	case s.index(tabs, name) >= 0:
+		return "", ErrNameTaken
+	}
+	return name, s.Set(append(tabs, Tab{Name: name}))
+}
+
+// Rename renames a tab, keeping its entries.
+func (s *Store) Rename(old, name string) (string, error) {
+	name = strings.TrimSpace(name)
+	tabs := s.Tabs()
+	i := s.index(tabs, old)
+	switch {
+	case i < 0:
+		return "", ErrNoTab
+	case name == "":
+		return "", ErrEmptyName
+	case name == old:
+		return name, nil
+	case s.index(tabs, name) >= 0:
+		return "", ErrNameTaken
+	}
+	tabs[i].Name = name
+	return name, s.Set(tabs)
+}
+
+// Move moves a tab by delta places (clamped).
+func (s *Store) Move(name string, delta int) error {
+	tabs := s.Tabs()
+	i := s.index(tabs, name)
+	if i < 0 {
+		return ErrNoTab
+	}
+	j := min(max(i+delta, 0), len(tabs)-1)
+	if i == j {
+		return nil
+	}
+	t := tabs[i]
+	tabs = slices.Delete(tabs, i, i+1)
+	return s.Set(slices.Insert(tabs, j, t))
+}
+
+// Delete removes a tab (the last one leaves "Favorites").
+func (s *Store) Delete(name string) error {
+	tabs := s.Tabs()
+	i := s.index(tabs, name)
+	if i < 0 {
+		return ErrNoTab
+	}
+	return s.Set(slices.Delete(tabs, i, i+1))
+}
+
+// Seeded: text is one of tab's entries (it can't leave that tab).
+func (s *Store) Seeded(text, tab string) bool {
+	text = strings.TrimSpace(text)
+	for _, t := range s.Tabs() {
+		if t.Name != tab {
+			continue
+		}
+		for _, e := range t.Entries {
+			if strings.TrimSpace(e.Text) == text {
+				return true
+			}
+		}
+	}
+	return false
+}

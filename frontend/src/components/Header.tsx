@@ -1,5 +1,6 @@
 import { HistoryTab } from "../api";
-import { setTab, useApp } from "../store/store";
+import { tabMenu } from "../menus";
+import { setOverlay, setTab, useApp } from "../store/store";
 
 /** "Clipiary" (the drag handle: the panel moves by it) and the tab bar. */
 export function Header() {
@@ -30,6 +31,10 @@ function TabBar() {
             data-selected={on ? "" : undefined}
             className="cl-tab flex min-w-0 flex-1 items-center justify-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold text-fg-muted"
             onClick={() => setTab(id)}
+            onContextMenu={(e) => {
+              e.preventDefault();
+              setOverlay({ kind: "menu", x: e.clientX, y: e.clientY, items: tabMenu(t.name, i === 0), label: `Tab ${t.name}` });
+            }}
           >
             <span className="truncate">{t.name}</span>
             <span className={on ? "text-fg/70" : "text-fg-muted"}>{formatCount(t.count)}</span>

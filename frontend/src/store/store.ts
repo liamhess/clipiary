@@ -6,8 +6,21 @@ import { create } from "zustand";
 import { api, Events, HistoryTab, setTransport, type Info, type PanelState, type Permissions, type Settings, type UpdateStatus, type View } from "../api";
 import type { Transport } from "../transport";
 
+/** A context menu's entry. */
+export type MenuItem =
+  | { label: string; run: () => void; key?: string; disabled?: boolean; destructive?: boolean }
+  | "separator";
+
 /** An overlay over the list; at most one at a time. */
-export type Overlay = { kind: "update" } | { kind: "keyboard" } | { kind: "confirmClear" };
+export type Overlay =
+  | { kind: "update" }
+  | { kind: "keyboard" }
+  | { kind: "confirm"; title: string; message: string; action: string; destructive?: boolean; run: () => void }
+  /** run returns an error to show (the prompt stays), or nothing (it closes) */
+  | { kind: "prompt"; title: string; message: string; value: string; action: string; run: (value: string) => Promise<string | undefined> }
+  /** at x,y in the panel; keys: single-letter keys choose (the ⌘↩ menu) */
+  | { kind: "menu"; x: number; y: number; items: MenuItem[]; keys?: boolean; label: string }
+  | { kind: "picker"; id: string };
 
 export interface AppState {
   info?: Info;
@@ -29,6 +42,8 @@ export interface AppState {
   preview: boolean;
   /** The next selection scrolls to the middle (after switching tabs). */
   center: boolean;
+  /** The separator being named (inline). */
+  editingSeparator?: string;
 }
 
 /** Rows asked for at first, and added when the list nears its end. */
@@ -45,6 +60,7 @@ export function panelOpened() {
     selected: undefined,
     preview: false,
     center: true,
+    editingSeparator: undefined,
     overlay: s.overlay?.kind === "update" ? s.overlay : undefined,
     focusSearch: s.focusSearch + 1,
   }));

@@ -125,6 +125,7 @@ referenceURL?, isSeparator, rtf?, html?`.
 - Context menu: "Add New Tab..." (all tabs); favorite tabs also "Rename...", "Move Left", "Move Right" (disabled at the
   ends), "Delete" (confirm: items stay but lose the tab). Names non-empty after trim and unique.
 - Deleting the selected tab → History. Renaming keeps it selected.
+- **Fixed in v2:** deleting a tab also removes its separators (v1 kept them, invisible everywhere).
 
 ### 3.2 Toggling favorites
 - ⌘D or star: one tab → toggle directly; several → favorites picker.
@@ -137,7 +138,7 @@ referenceURL?, isSeparator, rtf?, html?`.
 - "Edit text" (E): multi-line editor, committed on blur, trimmed, empty rejected; Return commits, Shift+Return newline.
 - "Description (optional)" (D) and "Reference URL (optional)" (U): saved live, trimmed, empty → none.
 - "Console font" checkbox (M).
-- Global shortcut row: S records, Delete/Backspace removes, errors in red.
+- Global shortcut row: S records, Delete/Backspace removes, errors in red. (Registering the hotkeys: phase 6.)
 - ↑/↓ move within the picker; Esc closes the picker, not the panel.
 
 ### 3.4 Separators (favorites tabs only)

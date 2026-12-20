@@ -136,3 +136,28 @@ test.describe("preview", () => {
     await expect(card).toHaveCount(0);
   });
 });
+
+test.describe("focus", () => {
+  test("typing searches after a click on a row, a tab or a button", async ({ page }) => {
+    await open(page);
+    const search = page.getByRole("textbox", { name: "Search clipboard history" });
+    await items(page).nth(1).click();
+    await expect(search).toBeFocused();
+    await page.keyboard.type("safari");
+    await expect(search).toHaveValue("safari");
+    await page.keyboard.press("Escape");
+    await page.getByRole("tab", { name: /^Clips/ }).click();
+    await page.getByRole("tab", { name: /^History/ }).click();
+    await page.keyboard.type("line");
+    await expect(search).toHaveValue("line");
+    await page.keyboard.press("Escape");
+    // focus elsewhere all the same (the end of a drag, a click outside the rows): typing still goes to the search
+    await page.getByRole("button", { name: "Keyboard" }).focus();
+    await page.keyboard.type("hel");
+    await expect(search).toHaveValue("hel");
+    await expect(search).toBeFocused();
+    await page.getByRole("button", { name: "Keyboard" }).focus();
+    await page.keyboard.press("Backspace");
+    await expect(search).toHaveValue("he");
+  });
+});

@@ -5,6 +5,7 @@
 import { api, HistoryTab } from "../api";
 import { keyAction, type Action } from "../keys/actions";
 import { first, last, moveIndex, type KeyLike } from "../keys/keys";
+import { keyboardMenu, toggleFavorite } from "../menus";
 import { more, PAGE, refresh, setOverlay, setQuery, setTab, useApp } from "./store";
 
 const rows = () => useApp.getState().view?.rows ?? [];
@@ -84,10 +85,22 @@ export async function run(a: Action) {
       return escape();
     case "focusSearch":
       return useApp.setState({ focusSearch: s.focusSearch + 1 });
-    case "favorite":
+    case "favorite": {
+      const r = selectedRow();
+      if (r && !r.separator) toggleFavorite(r.id);
+      return;
+    }
+    case "contextMenu": {
+      const r = selectedRow();
+      const el = document.querySelector<HTMLElement>('[role="option"][aria-selected="true"]');
+      if (!r || r.separator || !el) return;
+      const b = el.getBoundingClientRect();
+      // y = the row's top, as v1's NSMenu dropped down from there
+      setOverlay({ kind: "menu", x: b.left + 24, y: b.top, items: keyboardMenu(r, s.settings?.richTextPasteDefault ?? true), keys: true, label: "Item" });
+      return;
+    }
     case "settings":
-    case "contextMenu":
-      return; // phases 4, 7
+      return; // phase 7
   }
 }
 
@@ -106,15 +119,53 @@ export function escape() {
   }
 }
 
+const isSearch = (el: Element | null) => el?.getAttribute("aria-label") === "Search clipboard history";
+
+/**
+ * Typing searches wherever the focus is (v1: the search field kept it): a
+ * character, or ⌫, typed while something else has the focus (a clicked row,
+ * a button) goes to the search field.
+ */
+function typeToSearch(e: KeyboardEvent) {
+  if (isSearch(document.activeElement) || e.metaKey || e.ctrlKey || e.altKey) return;
+  const s = useApp.getState();
+  if (e.key.length === 1) {
+    e.preventDefault();
+    setQuery(s.query + e.key);
+  } else if (e.key === "Backspace" && s.query !== "") {
+    e.preventDefault();
+    setQuery(s.query.slice(0, -1));
+  } else return;
+  useApp.setState({ focusSearch: s.focusSearch + 1 });
+}
+
+/**
+ * After a click in the panel the focus goes back to the search field, unless
+ * the click was in a field or an overlay (they keep theirs).
+ */
+export function onMouseUp(e: MouseEvent) {
+  const s = useApp.getState();
+  const t = e.target as HTMLElement | null;
+  if (s.overlay || s.editingSeparator || !t || t.closest("input, textarea, [role=dialog], [role=alertdialog], [role=menu]")) return;
+  if (window.getSelection()?.toString()) return; // selecting text to copy
+  useApp.setState({ focusSearch: s.focusSearch + 1 });
+}
+
 /** The panel's key handler (window, capture phase): an action, or the key goes on to the field. */
 export function onKeyDown(e: KeyboardEvent) {
   const s = useApp.getState();
   if (e.isComposing) return;
-  // an overlay has its own keys, but Esc closes it
-  if (s.overlay && e.code !== "Escape") return;
+  // menus, the picker and dialogs have their own keys (Esc too); the update overlay only Esc
+  if (s.overlay && (s.overlay.kind !== "update" || e.code !== "Escape")) return;
+  // a field other than the search (naming a separator) keeps its keys
+  const t = e.target as HTMLElement | null;
+  if (t && t !== document.body && (t.tagName === "INPUT" || t.tagName === "TEXTAREA") && t.getAttribute("aria-label") !== "Search clipboard history") return;
   const r = selectedRow();
   const a = keyAction(e as KeyLike, { settings: s.settings, searchEmpty: s.query === "", selectedRich: !!r?.format });
-  if (!a) return;
+  if (!a) {
+    typeToSearch(e);
+    return;
+  }
   e.preventDefault();
   e.stopPropagation();
   void run(a);

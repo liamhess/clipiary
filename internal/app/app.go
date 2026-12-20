@@ -33,6 +33,8 @@ type App struct {
 	Emit      bridge.Emitter
 	// OnSettings runs after the settings changed (the status item's look).
 	OnSettings func(settings.Settings)
+	// OnShortcuts runs after an item's shortcut changed (registering the hotkeys again).
+	OnShortcuts func()
 	// Updater checks for and installs new versions; nil = none (tests).
 	Updater *update.Updater
 	// OpenURLFn opens a link in the browser; nil = links aren't opened (headless: the page opens them).

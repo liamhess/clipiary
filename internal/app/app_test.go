@@ -14,6 +14,7 @@ import (
 	"github.com/liamhess/clipiary/internal/capture"
 	"github.com/liamhess/clipiary/internal/favorites"
 	"github.com/liamhess/clipiary/internal/history"
+	"github.com/liamhess/clipiary/internal/settings"
 )
 
 type fakeWindow struct {
@@ -142,7 +143,7 @@ func TestEveryMethodDispatches(t *testing.T) {
 }
 
 func expectedErr(name string) bool {
-	return slices.Contains([]string{"CheckUpdate", "InstallUpdate", "OpenURL", "Copy", "Paste", "ItemPreview"}, name)
+	return slices.Contains([]string{"CheckUpdate", "InstallUpdate", "OpenURL", "Copy", "Paste", "ItemPreview", "AddTab", "RenameTab", "MoveTab", "DeleteTab", "ToggleFavorite", "ItemDetails", "SetItemText", "SetItemShortcut", "ShortcutConflict"}, name)
 }
 
 func TestViewAndCopy(t *testing.T) {
@@ -282,5 +283,94 @@ func TestPreviewWindow(t *testing.T) {
 	}
 	if a.PreviewState().ID != "" {
 		t.Fatal("preview still on")
+	}
+}
+
+func TestTabsAndFavorites(t *testing.T) {
+	a, _, _ := newTestApp()
+	copyIn(a, "x")
+	id := a.View(HistoryTab, "", 1).Rows[0].ID
+	if _, err := a.AddTab(" Snippets "); err != nil {
+		t.Fatal(err)
+	}
+	for _, bad := range []string{"", " ", "Snippets", "Favorites"} {
+		if _, err := a.AddTab(bad); err == nil {
+			t.Errorf("%q added", bad)
+		}
+	}
+	if err := a.ToggleFavorite(id, "Snippets"); err != nil {
+		t.Fatal(err)
+	}
+	s := a.GetSettings()
+	s.MoveToTopSkipFavorites, s.MoveToTopSkipFavoriteTabs = true, []string{"Snippets"}
+	a.SetSettings(s)
+	if _, err := a.RenameTab("Snippets", "Shell"); err != nil {
+		t.Fatal(err)
+	}
+	if d, _ := a.ItemDetails(id); !slices.Equal(d.Tabs, []string{"Shell"}) || !slices.Equal(a.GetSettings().MoveToTopSkipFavoriteTabs, []string{"Shell"}) {
+		t.Fatal(d.Tabs, a.GetSettings().MoveToTopSkipFavoriteTabs)
+	}
+	if err := a.MoveTab("Shell", -1); err != nil || !slices.Equal(a.Favorites.Names(), []string{"Shell", "Favorites"}) {
+		t.Fatal(err, a.Favorites.Names())
+	}
+	if err := a.DeleteTab("Shell"); err != nil {
+		t.Fatal(err)
+	}
+	if d, _ := a.ItemDetails(id); len(d.Tabs) != 0 || len(a.GetSettings().MoveToTopSkipFavoriteTabs) != 0 {
+		t.Fatal("tab left behind")
+	}
+}
+
+func TestSeededEntriesStay(t *testing.T) {
+	a, _, _ := newTestApp()
+	a.Favorites.Set([]favorites.Tab{{Name: "Shell", Entries: []favorites.Entry{{Text: "ls -la", Monospace: true}}}})
+	Seed(a)
+	Seed(a)
+	v := a.View("Shell", "", 10)
+	if v.Total != 1 || !v.Rows[0].Monospace || v.Rows[0].AppName != "Config" {
+		t.Fatalf("%+v", v)
+	}
+	if err := a.ToggleFavorite(v.Rows[0].ID, "Shell"); err == nil {
+		t.Fatal("a seeded entry left its tab")
+	}
+	if d, _ := a.ItemDetails(v.Rows[0].ID); !slices.Equal(d.LockedTabs, []string{"Shell"}) {
+		t.Fatal(d.LockedTabs)
+	}
+}
+
+func TestItemEditsAndShortcuts(t *testing.T) {
+	a, _, _ := newTestApp()
+	copyIn(a, "first", "second")
+	v := a.View(HistoryTab, "", 10)
+	second, first := v.Rows[0].ID, v.Rows[1].ID
+	if err := a.SetItemText(second, "  "); err == nil {
+		t.Fatal("empty text")
+	}
+	a.SetItemText(second, " edited ")
+	a.SetItemDescription(second, " a note ")
+	a.SetItemReferenceURL(second, "https://example.com ")
+	a.ToggleItemMonospace(second)
+	d, _ := a.ItemDetails(second)
+	if d.Text != "edited" || d.Description != "a note" || d.ReferenceURL != "https://example.com" || d.Monospace != false {
+		t.Fatalf("%+v", d) // Terminal items start monospaced: toggled off
+	}
+	if a.View(HistoryTab, "note", 1).Total != 1 {
+		t.Fatal("description not searchable")
+	}
+	sc := settings.Shortcut{KeyCode: 0, Modifiers: settings.Command | settings.Option}
+	if err := a.SetItemShortcut(second, &sc); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.SetItemShortcut(first, &sc); err == nil || !strings.Contains(err.Error(), "edited") {
+		t.Fatal(err)
+	}
+	for _, bad := range []settings.Shortcut{{KeyCode: 0}, {KeyCode: 56, Modifiers: settings.Shift}, a.GetSettings().GlobalAltPasteHotKey, a.GetSettings().GlobalHotKey} {
+		if err := a.SetItemShortcut(first, &bad); err == nil {
+			t.Errorf("%+v taken", bad)
+		}
+	}
+	a.SetItemShortcut(second, nil)
+	if d, _ := a.ItemDetails(second); d.Shortcut != nil {
+		t.Fatal("not removed")
 	}
 }

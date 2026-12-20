@@ -72,6 +72,20 @@ export interface Locale {
   hour24: boolean;
 }
 
+/** internal/app.ItemDetails: what the favorites picker edits. */
+export interface ItemDetails {
+  id: string;
+  text: string;
+  tabs: string[];
+  /** tabs the item's config entry keeps it in */
+  lockedTabs: string[];
+  monospace: boolean;
+  description: string;
+  referenceURL: string;
+  shortcut?: Shortcut;
+  image?: boolean;
+}
+
 export interface Rect {
   x: number;
   y: number;
@@ -189,6 +203,20 @@ export const api = {
   hidePreview: () => call<void>("HidePreview"),
   previewState: () => call<PreviewState>("PreviewState"),
   permissions: () => call<Permissions>("Permissions"),
+  addTab: (name: string) => call<string>("AddTab", name),
+  renameTab: (old: string, name: string) => call<string>("RenameTab", old, name),
+  moveTab: (name: string, delta: number) => call<void>("MoveTab", name, delta),
+  deleteTab: (name: string) => call<void>("DeleteTab", name),
+  toggleFavorite: (id: string, tab: string) => call<void>("ToggleFavorite", id, tab),
+  itemDetails: (id: string) => call<ItemDetails>("ItemDetails", id),
+  setItemText: (id: string, text: string) => call<void>("SetItemText", id, text),
+  setItemDescription: (id: string, text: string) => call<void>("SetItemDescription", id, text),
+  setItemReferenceURL: (id: string, url: string) => call<void>("SetItemReferenceURL", id, url),
+  toggleItemMonospace: (id: string) => call<void>("ToggleItemMonospace", id),
+  setItemShortcut: (id: string, sc: Shortcut | null) => call<void>("SetItemShortcut", id, sc),
+  insertSeparator: (after: string, tab: string) => call<string>("InsertSeparator", after, tab),
+  renameSeparator: (id: string, name: string) => call<void>("RenameSeparator", id, name),
+  moveItem: (id: string, tab: string, to: number) => call<void>("MoveItem", id, tab, to),
   delete: (id: string) => call<void>("Delete", id),
   clearHistory: () => call<void>("ClearHistory"),
   hidePanel: () => call<void>("HidePanel"),

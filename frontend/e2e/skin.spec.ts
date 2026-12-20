@@ -22,3 +22,18 @@ test("preview screenshot", async ({ page, context }, info) => {
   await preview.getByRole("dialog", { name: "Preview" }).waitFor();
   await preview.screenshot({ path: info.outputPath("preview.png") });
 });
+
+test("picker and menu screenshots", async ({ page }, info) => {
+  await page.setViewportSize({ width: 600, height: 640 });
+  await page.goto("/");
+  await page.getByRole("option").first().waitFor();
+  await page.getByRole("option").nth(1).click();
+  await page.keyboard.press("Meta+d");
+  await page.getByRole("dialog", { name: "Favorites" }).waitFor();
+  await page.waitForTimeout(100);
+  await page.screenshot({ path: info.outputPath("picker.png") });
+  await page.keyboard.press("Escape");
+  await page.getByRole("option").nth(1).click({ button: "right" });
+  await page.getByRole("menu").waitFor();
+  await page.screenshot({ path: info.outputPath("menu.png") });
+});
