@@ -193,3 +193,72 @@ func (s *Store) SeedEntries(tab string, entries []Seed) {
 		return changed
 	})
 }
+
+// ReplaceCopyOnSelectChain merges a new selection into the latest unpasted,
+// unfavorited one from the same app when either text is a prefix of the
+// other (selecting a word, then more): the item keeps its id and moves to the
+// top with the new text (v1; v2 keeps its reference URL too). False: no such item.
+func (s *Store) ReplaceCopyOnSelectChain(item *Item) bool {
+	item.normalize()
+	done := false
+	s.change(func() bool {
+		i := slices.IndexFunc(s.items, func(e *Item) bool {
+			if e.Source != FromCopyOnSelect || e.WasPasted || e.IsFavorite() {
+				return false
+			}
+			if item.BundleID != "" {
+				return e.BundleID == item.BundleID
+			}
+			return e.BundleID == "" && e.AppName == item.AppName
+		})
+		if i < 0 {
+			return false
+		}
+		e := s.items[i]
+		if !strings.HasPrefix(e.Text, item.Text) && !strings.HasPrefix(item.Text, e.Text) {
+			return false
+		}
+		s.items = slices.Delete(s.items, i, i+1)
+		e.Text, e.AppName, e.BundleID, e.CreatedAt, e.Monospace = item.Text, item.AppName, item.BundleID, item.CreatedAt, item.Monospace
+		e.rebuild()
+		s.items = slices.Insert(s.items, 0, e)
+		done = true
+		return true
+	})
+	return done
+}
+
+// EvictUnusedSelections keeps only the newest limit copy-on-select items
+// that were never pasted nor favorited (v1's "keep unused items").
+func (s *Store) EvictUnusedSelections(limit int) {
+	s.change(func() bool {
+		n := 0
+		before := len(s.items)
+		s.items = slices.DeleteFunc(s.items, func(e *Item) bool { // newest first
+			if e.Source != FromCopyOnSelect || e.WasPasted || e.IsFavorite() {
+				return false
+			}
+			n++
+			if n <= limit {
+				return false
+			}
+			s.removeImage(e.ImageFileName)
+			return true
+		})
+		return len(s.items) != before
+	})
+}
+
+// MarkSelectionPasted counts a paste of the newest unpasted copy-on-select item with text (⌘V elsewhere).
+func (s *Store) MarkSelectionPasted(text string) {
+	s.change(func() bool {
+		for _, e := range s.items {
+			if e.Source == FromCopyOnSelect && !e.WasPasted && e.Text == text {
+				e.WasPasted = true
+				e.PasteCount++
+				return true
+			}
+		}
+		return false
+	})
+}

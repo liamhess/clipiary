@@ -55,6 +55,7 @@ export interface Info {
 
 export interface Permissions {
   accessibility: boolean;
+  inputMonitoring: boolean;
 }
 
 /** internal/app.Preview */
@@ -203,6 +204,8 @@ export const api = {
   hidePreview: () => call<void>("HidePreview"),
   previewState: () => call<PreviewState>("PreviewState"),
   permissions: () => call<Permissions>("Permissions"),
+  openAccessibilitySettings: () => call<void>("OpenAccessibilitySettings"),
+  requestInputMonitoring: () => call<void>("RequestInputMonitoring"),
   addTab: (name: string) => call<string>("AddTab", name),
   renameTab: (old: string, name: string) => call<string>("RenameTab", old, name),
   moveTab: (name: string, delta: number) => call<void>("MoveTab", name, delta),

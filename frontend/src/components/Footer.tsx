@@ -1,4 +1,4 @@
-import { api } from "../api";
+import { api, type Permissions, type Settings } from "../api";
 import { setOverlay, useApp } from "../store/store";
 import { hint } from "../update/update";
 import { confirmClear } from "../menus";
@@ -10,26 +10,20 @@ export function Footer() {
   const update = useApp((s) => s.update);
   const overlay = useApp((s) => s.overlay);
   const offer = hint(update);
-  const monitoring = settings?.clipboardMonitoringEnabled ?? true;
-  const copyOnSelect = settings?.copyOnSelectEnabled ?? false;
-  const trusted = useApp((s) => s.permissions?.accessibility ?? true);
-  // v1's order; Input Monitoring comes with smart paste (phase 5)
-  const status =
-    !monitoring && !copyOnSelect
-      ? { text: "Clipboard Monitoring Disabled", ok: false }
-      : !trusted
-        ? {
-            text: "Accessibility Required",
-            ok: false,
-            tip: copyOnSelect ? "Accessibility permissions needed for copy-on-select and direct paste of history elements" : "Accessibility permissions needed for direct paste of history elements",
-          }
-        : { text: copyOnSelect ? "Copy-on-select ready" : "Clipboard Monitoring", ok: true };
+  const perms = useApp((s) => s.permissions);
+  const status = footerStatus(settings, perms);
   const toggle = (kind: "keyboard") => setOverlay(overlay?.kind === kind ? undefined : { kind });
   return (
     <div className="flex items-center gap-3 px-0.5 text-[11px] font-medium text-fg-muted">
-      <div className="flex min-w-0 items-center gap-1.5" aria-label="Status" title={"tip" in status ? status.tip : undefined}>
+      <div className="flex min-w-0 items-center gap-1.5" aria-label="Status" title={status.tip}>
         <span className={`size-1.5 shrink-0 rounded-full ${status.ok ? "bg-ready" : "bg-warning"}`} />
-        <span className="truncate">{status.text}</span>
+        {status.fix ? (
+          <button className="truncate hover:text-fg" onClick={status.fix}>
+            {status.text}
+          </button>
+        ) : (
+          <span className="truncate">{status.text}</span>
+        )}
       </div>
       <div className="ml-auto flex shrink-0 items-center gap-3">
         <FooterButton
@@ -59,4 +53,30 @@ function FooterButton({ icon, label, title, onClick, className }: { icon: React.
       <span>{label}</span>
     </button>
   );
+}
+
+/** v1's status, in its order: off, Input Monitoring for smart paste, Accessibility (a click grants). */
+export function footerStatus(
+  s: Settings | undefined,
+  p: Permissions | undefined,
+): { text: string; ok: boolean; tip?: string; fix?: () => void } {
+  const monitoring = s?.clipboardMonitoringEnabled ?? true;
+  const cos = s?.copyOnSelectEnabled ?? false;
+  const ax = p?.accessibility ?? true;
+  if (!monitoring && !cos) return { text: "Clipboard Monitoring Disabled", ok: false };
+  if (cos && s?.copyOnSelectSmartPasteEnabled && !(p?.inputMonitoring ?? true))
+    return {
+      text: "Input Monitoring Required",
+      ok: false,
+      tip: "Input Monitoring is needed so smart paste can intercept Cmd+V before the target app pastes",
+      fix: () => void api.requestInputMonitoring(),
+    };
+  if (!ax)
+    return {
+      text: "Accessibility Required",
+      ok: false,
+      tip: cos ? "Accessibility permissions needed for copy-on-select and direct paste of history elements" : "Accessibility permissions needed for direct paste of history elements",
+      fix: () => void api.openAccessibilitySettings(),
+    };
+  return { text: cos ? "Copy-on-select ready" : "Clipboard Monitoring", ok: true };
 }

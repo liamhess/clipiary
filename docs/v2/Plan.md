@@ -17,7 +17,7 @@ the theme system and Theme Builder are removed, "Mine" is the hard-coded skin.
 3. ✅ **Panel UI**: list, rows, search + highlighting, keyboard navigation, preview (a window of its own beside the
    panel, as v1's popover), footer, empty states, Mine skin; also in-panel paste-back (Return, double click, ⇧↩).
 4. ✅ **Favorites**: tabs, picker, separators, drag reorder, seeded config entries, row and keyboard (⌘↩) context menus.
-5. **Copy-on-select**: AX observer + selection reader, Electron activation, Anki fallback, event tap, smart paste,
+5. ✅ **Copy-on-select**: AX observer + selection reader, Electron activation, Anki fallback, event tap, smart paste,
    paste counting, permissions UI.
 6. **Hotkeys & Markdown**: Carbon hotkeys (open, quick, global alt, per item), v1's HTML/RTF → Markdown serializer.
 7. **Settings UI** and cheatsheet.

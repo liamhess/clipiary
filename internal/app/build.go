@@ -124,6 +124,15 @@ func (f *FakeSystem) PasteCount() int { f.mu.Lock(); defer f.mu.Unlock(); return
 // AppIcon implements System.
 func (f *FakeSystem) AppIcon(string) []byte { return nil }
 
+// InputMonitoringTrusted implements System.
+func (f *FakeSystem) InputMonitoringTrusted() bool { return true }
+
+// RequestInputMonitoring implements System.
+func (f *FakeSystem) RequestInputMonitoring() {}
+
+// OpenURL implements System.
+func (f *FakeSystem) OpenURL(string) {}
+
 // Locale implements System: a German region in English, as the developer's.
 func (f *FakeSystem) Locale() Locale {
 	return Locale{ID: "en-DE", Grouping: ".", Decimal: ",", Hour24: true}

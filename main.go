@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -55,6 +56,58 @@ func (system) AXTrusted() bool                { return macos.AXTrusted() }
 func (system) PostPaste()                     { macos.PostPaste() }
 func (system) AppIcon(bundleID string) []byte { return macos.AppIcon(bundleID, 64) }
 func (system) Locale() app.Locale             { return app.Locale(macos.CurrentLocale()) }
+func (system) InputMonitoringTrusted() bool   { return macos.InputMonitoringTrusted() }
+func (system) RequestInputMonitoring()        { macos.RequestInputMonitoring() }
+func (system) OpenURL(u string)               { macos.OpenURL(u) }
+
+// accessibility is copy-on-select's macOS side (package macos).
+type accessibility struct{}
+
+func (accessibility) Trusted() bool { return macos.AXTrusted() }
+func (accessibility) Frontmost() capture.App {
+	pid := macos.FrontmostPID()
+	bundleID, name := macos.FrontmostApp()
+	return capture.App{PID: pid, BundleID: bundleID, Name: name}
+}
+func (accessibility) Attach(pid int)             { macos.AttachObserver(pid) }
+func (accessibility) ActivateThirdParty(pid int) { macos.ActivateThirdParty(pid) }
+func (accessibility) Read(pid int) capture.Selection {
+	s := macos.ReadSelection(pid)
+	return capture.Selection{HasText: s.HasText, Text: s.Text, Secure: s.Secure}
+}
+func (accessibility) PostCopy() { macos.PostCopy() }
+
+// startCopyOnSelect starts copy-on-select and the ⌘V watch (smart paste, paste counting): the event tap
+// as soon as macOS allows it (retried every 2s, v1), a key monitor until then.
+func startCopyOnSelect(ctx context.Context, c *capture.Capture) {
+	cos := &capture.CopyOnSelect{Capture: c, AX: accessibility{}, Self: BundleID}
+	ax := accessibility{}
+	macos.SetAXHandlers(macos.AXHandlers{
+		FrontmostChanged: cos.FrontmostChanged,
+		SelectionEvent:   cos.SelectionEvent,
+		CommandV: func(early bool) {
+			// in Clipiary itself, ⌘V pastes into its own fields
+			if bundleID, _ := macos.FrontmostApp(); bundleID == BundleID {
+				return
+			}
+			c.CommandV(early, func() capture.Selection { return ax.Read(macos.FrontmostPID()) })
+		},
+	})
+	macos.StartAppMonitor()
+	go cos.Run(ctx)
+	go func() {
+		t := time.NewTicker(2 * time.Second)
+		defer t.Stop()
+		for !macos.StartPasteTap() {
+			macos.StartPasteMonitor()
+			select {
+			case <-ctx.Done():
+				return
+			case <-t.C:
+			}
+		}
+	}()
+}
 
 // nativeWindow is the panel and the menu bar item (package macos).
 type nativeWindow struct{}
@@ -217,6 +270,7 @@ func main() {
 	api.StartUpdater(ctx)
 	go api.Capture.Run(ctx)
 	go api.WatchPermissions(ctx.Done())
+	a.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) { startCopyOnSelect(ctx, api.Capture) })
 	if err := a.Run(); err != nil {
 		log.Fatal(err)
 	}

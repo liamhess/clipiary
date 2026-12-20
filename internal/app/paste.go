@@ -23,6 +23,12 @@ type System interface {
 	// AppIcon is an app's icon as a PNG (nil: unknown app).
 	AppIcon(bundleID string) []byte
 	Locale() Locale
+	// InputMonitoringTrusted: Input Monitoring is granted (smart paste's event tap needs it).
+	InputMonitoringTrusted() bool
+	// RequestInputMonitoring shows macOS' prompt for it.
+	RequestInputMonitoring()
+	// OpenURL opens a URL with its app (System Settings' panes).
+	OpenURL(url string)
 }
 
 // Locale is how the user's region writes numbers and times.
@@ -38,7 +44,8 @@ const PermissionsEvent = "cl:permissions"
 
 // Permissions are the macOS permissions Clipiary works with.
 type Permissions struct {
-	Accessibility bool `json:"accessibility"`
+	Accessibility   bool `json:"accessibility"`
+	InputMonitoring bool `json:"inputMonitoring"`
 }
 
 // pasteDelay: the app the user came from is active again before ⌘V arrives (v1: 0.2s).
@@ -117,12 +124,30 @@ func moveToTop(it *history.Item, s settings.Settings) bool {
 	return true
 }
 
-// Permissions reports the permissions now.
+// Permissions reports the permissions now (Input Monitoring only matters for smart paste).
 func (a *App) Permissions() Permissions {
 	if a.System == nil {
 		return Permissions{}
 	}
-	return Permissions{Accessibility: a.System.AXTrusted()}
+	return Permissions{Accessibility: a.System.AXTrusted(), InputMonitoring: a.System.InputMonitoringTrusted()}
+}
+
+// AccessibilitySettings is System Settings' Accessibility pane (v1's "Grant Accessibility Access").
+const AccessibilitySettings = "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+
+// OpenAccessibilitySettings opens System Settings where Clipiary gets Accessibility.
+func (a *App) OpenAccessibilitySettings() {
+	if a.System != nil {
+		a.System.OpenURL(AccessibilitySettings)
+	}
+}
+
+// RequestInputMonitoring asks macOS for Input Monitoring (smart paste).
+func (a *App) RequestInputMonitoring() {
+	if a.System != nil {
+		a.System.RequestInputMonitoring()
+		a.Emit.Emit(PermissionsEvent, a.Permissions())
+	}
 }
 
 // WatchPermissions emits PermissionsEvent when one changes (granting happens in System Settings).

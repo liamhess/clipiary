@@ -60,6 +60,8 @@ type Capture struct {
 	last int
 	// own is the change count of Clipiary's last write: not captured again.
 	own int
+	// owned: the clipboard holds a copy-on-select selection (nil: something else).
+	owned *owned
 }
 
 // Start remembers the pasteboard's state: what's on it now isn't captured.
@@ -99,6 +101,8 @@ func (c *Capture) Poll() {
 	if own {
 		return
 	}
+	// someone copied: the clipboard isn't copy-on-select's any more
+	c.dropOwnership()
 	s := c.Settings.Get()
 	if !s.ClipboardMonitoringEnabled {
 		return
@@ -191,6 +195,7 @@ func (c *Capture) Restore(it *history.Item, f Format, readImage func(name string
 	}
 	c.mu.Lock()
 	c.own = n
+	c.owned = nil
 	c.mu.Unlock()
 	return nil
 }
