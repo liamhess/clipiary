@@ -11,12 +11,22 @@ export function Footer() {
   const offer = hint(update);
   const monitoring = settings?.clipboardMonitoringEnabled ?? true;
   const copyOnSelect = settings?.copyOnSelectEnabled ?? false;
-  // permissions (Accessibility, Input Monitoring) come with copy-on-select (phase 5)
-  const status = !monitoring && !copyOnSelect ? { text: "Clipboard Monitoring Disabled", ok: false } : { text: copyOnSelect ? "Copy-on-select ready" : "Clipboard Monitoring", ok: true };
+  const trusted = useApp((s) => s.permissions?.accessibility ?? true);
+  // v1's order; Input Monitoring comes with smart paste (phase 5)
+  const status =
+    !monitoring && !copyOnSelect
+      ? { text: "Clipboard Monitoring Disabled", ok: false }
+      : !trusted
+        ? {
+            text: "Accessibility Required",
+            ok: false,
+            tip: copyOnSelect ? "Accessibility permissions needed for copy-on-select and direct paste of history elements" : "Accessibility permissions needed for direct paste of history elements",
+          }
+        : { text: copyOnSelect ? "Copy-on-select ready" : "Clipboard Monitoring", ok: true };
   const toggle = (kind: "update" | "keyboard" | "confirmClear") => setOverlay(overlay?.kind === kind ? undefined : { kind });
   return (
     <div className="flex items-center gap-3 px-0.5 text-[11px] font-medium text-fg-muted">
-      <div className="flex min-w-0 items-center gap-1.5" aria-label="Status">
+      <div className="flex min-w-0 items-center gap-1.5" aria-label="Status" title={"tip" in status ? status.tip : undefined}>
         <span className={`size-1.5 shrink-0 rounded-full ${status.ok ? "bg-ready" : "bg-warning"}`} />
         <span className="truncate">{status.text}</span>
       </div>

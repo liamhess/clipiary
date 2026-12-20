@@ -1,9 +1,11 @@
-import { api } from "./api";
+import { useEffect } from "react";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { List } from "./components/List";
 import { Search } from "./components/Search";
-import { setOverlay, setQuery, useApp } from "./store/store";
+import { api } from "./api";
+import { onKeyDown } from "./store/actions";
+import { useApp } from "./store/store";
 import { UpdateOverlay, useAnnounce } from "./update/UpdateOverlay";
 
 /**
@@ -13,19 +15,17 @@ import { UpdateOverlay, useAnnounce } from "./update/UpdateOverlay";
 export function App() {
   const overlay = useApp((s) => s.overlay);
   useAnnounce();
+  usePreview();
+  useEffect(() => {
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, []);
   return (
-    <div
-      className="cl-panel flex h-full flex-col gap-[var(--section-spacing)]"
-      onKeyDown={(e) => {
-        if (e.key !== "Escape" || e.defaultPrevented) return;
-        e.preventDefault();
-        escape();
-      }}
-    >
+    <div className="cl-panel flex h-full flex-col gap-[var(--section-spacing)]">
       <Header />
       <Search />
       <div className="cl-content relative flex min-h-0 flex-1 flex-col">
-        <div className="cl-scroll min-h-0 flex-1 p-[var(--content-padding)]">
+        <div data-list-scroll className="cl-scroll min-h-0 flex-1 p-[var(--content-padding)]">
           <List />
         </div>
       </div>
@@ -35,15 +35,19 @@ export function App() {
   );
 }
 
-/** Esc: closes an overlay, else clears the search, else closes the panel (v1's order). */
-export function escape() {
-  const s = useApp.getState();
-  if (s.overlay) {
-    if (s.overlay.kind === "update" && s.update?.installing) return;
-    setOverlay(undefined);
-  } else if (s.query !== "") {
-    setQuery("");
-  } else {
-    void api.hidePanel();
-  }
+/** The preview follows the selection while it's on (Space); Go places it beside the row. */
+function usePreview() {
+  const on = useApp((s) => s.preview);
+  const selected = useApp((s) => s.selected);
+  const generation = useApp((s) => s.view?.generation);
+  useEffect(() => {
+    if (!on || !selected) {
+      void api.hidePreview();
+      return;
+    }
+    const el = document.querySelector<HTMLElement>('[role="option"][aria-selected="true"]');
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    void api.showPreview(selected, { x: r.left, y: r.top, w: r.width, h: r.height });
+  }, [on, selected, generation]);
 }

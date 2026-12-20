@@ -29,6 +29,7 @@ type App struct {
 	Favorites *favorites.Store
 	Capture   *capture.Capture
 	Panel     *Panel
+	System    System
 	Emit      bridge.Emitter
 	// OnSettings runs after the settings changed (the status item's look).
 	OnSettings func(settings.Settings)
@@ -43,12 +44,19 @@ type App struct {
 // Info is what the frontend needs once at start.
 type Info struct {
 	Version string `json:"version"`
+	Locale  Locale `json:"locale"`
 	// Headless: no native window (browser development, E2E).
 	Headless bool `json:"headless"`
 }
 
 // Info returns the app's static facts.
-func (a *App) Info() Info { return Info{Version: Version, Headless: a.QuitFn == nil} }
+func (a *App) Info() Info {
+	i := Info{Version: Version, Headless: a.QuitFn == nil, Locale: Locale{ID: "en-US", Grouping: ",", Decimal: "."}}
+	if a.System != nil {
+		i.Locale = a.System.Locale()
+	}
+	return i
+}
 
 // GetSettings returns the current settings.
 func (a *App) GetSettings() settings.Settings { return a.Settings.Get() }
@@ -77,6 +85,18 @@ func (a *App) readImage(name string) ([]byte, error) {
 
 // PanelState is whether the panel is open.
 func (a *App) PanelState() PanelState { return a.Panel.State() }
+
+// ShowPreview shows item id's preview beside its row (Space).
+func (a *App) ShowPreview(id string, row Rect) { a.Panel.Preview(id, row) }
+
+// PreviewSized: the preview window rendered request seq at width×height.
+func (a *App) PreviewSized(seq, width, height int) { a.Panel.PreviewSized(seq, width, height) }
+
+// HidePreview hides the preview.
+func (a *App) HidePreview() { a.Panel.ClosePreview() }
+
+// PreviewState is what the preview shows (the preview window asks when it loads).
+func (a *App) PreviewState() PreviewState { return a.Panel.PreviewState() }
 
 // HidePanel closes the panel (Esc, after a paste).
 func (a *App) HidePanel() { a.Panel.Hide() }

@@ -22,6 +22,7 @@ type Options struct {
 	Emit       bridge.Emitter
 	Pasteboard capture.Pasteboard
 	Frontmost  func() (bundleID, name string)
+	System     System
 }
 
 // Build opens the stores in DataDir and wires them: history changes go to the frontend as HistoryEvent.
@@ -32,6 +33,7 @@ func Build(o Options) *App {
 	a := &App{
 		Settings: st, History: h, Favorites: fav, Emit: o.Emit,
 		Panel:   NewPanel(o.Window, st, o.Emit),
+		System:  o.System,
 		Capture: &capture.Capture{Pasteboard: o.Pasteboard, Frontmost: o.Frontmost, History: h, Settings: st},
 	}
 	h.OnChange = func(gen uint64) { o.Emit.Emit(HistoryEvent, gen) }
@@ -101,3 +103,28 @@ func (f *FakePasteboard) Contents() capture.Clip { return f.Read(true) }
 
 // Now is time.Now (a seam for tests).
 var Now = time.Now
+
+// FakeSystem is macOS for the headless backend and tests: trusted, records pastes, no icons.
+type FakeSystem struct {
+	mu     sync.Mutex
+	Pastes int
+	// Untrusted: Accessibility not granted.
+	Untrusted bool
+}
+
+// AXTrusted implements System.
+func (f *FakeSystem) AXTrusted() bool { f.mu.Lock(); defer f.mu.Unlock(); return !f.Untrusted }
+
+// PostPaste implements System.
+func (f *FakeSystem) PostPaste() { f.mu.Lock(); f.Pastes++; f.mu.Unlock() }
+
+// PasteCount is how many ⌘V were posted.
+func (f *FakeSystem) PasteCount() int { f.mu.Lock(); defer f.mu.Unlock(); return f.Pastes }
+
+// AppIcon implements System.
+func (f *FakeSystem) AppIcon(string) []byte { return nil }
+
+// Locale implements System: a German region in English, as the developer's.
+func (f *FakeSystem) Locale() Locale {
+	return Locale{ID: "en-DE", Grouping: ".", Decimal: ",", Hour24: true}
+}

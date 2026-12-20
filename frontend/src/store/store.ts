@@ -3,7 +3,7 @@
  * panel's own UI state. connect() wires the transport's events into it.
  */
 import { create } from "zustand";
-import { api, Events, HistoryTab, setTransport, type Info, type PanelState, type Settings, type UpdateStatus, type View } from "../api";
+import { api, Events, HistoryTab, setTransport, type Info, type PanelState, type Permissions, type Settings, type UpdateStatus, type View } from "../api";
 import type { Transport } from "../transport";
 
 /** An overlay over the list; at most one at a time. */
@@ -11,6 +11,7 @@ export type Overlay = { kind: "update" } | { kind: "keyboard" } | { kind: "confi
 
 export interface AppState {
   info?: Info;
+  permissions?: Permissions;
   settings?: Settings;
   panel: PanelState;
   update?: UpdateStatus;
@@ -24,12 +25,16 @@ export interface AppState {
   /** How many rows to ask for: grows as the list scrolls down. */
   limit: number;
   selected?: string;
+  /** The preview of the selected item shows (Space). */
+  preview: boolean;
+  /** The next selection scrolls to the middle (after switching tabs). */
+  center: boolean;
 }
 
 /** Rows asked for at first, and added when the list nears its end. */
 export const PAGE = 200;
 
-export const useApp = create<AppState>(() => ({ panel: { open: false, opened: 0 }, query: "", focusSearch: 0, tab: HistoryTab, limit: PAGE }));
+export const useApp = create<AppState>(() => ({ panel: { open: false, opened: 0 }, query: "", focusSearch: 0, tab: HistoryTab, limit: PAGE, preview: false, center: false }));
 
 /** The panel opened: back to the start, as v1 did on every opening (History, first item, no search). */
 export function panelOpened() {
@@ -38,6 +43,8 @@ export function panelOpened() {
     tab: HistoryTab,
     limit: PAGE,
     selected: undefined,
+    preview: false,
+    center: true,
     overlay: s.overlay?.kind === "update" ? s.overlay : undefined,
     focusSearch: s.focusSearch + 1,
   }));
@@ -67,7 +74,7 @@ export function setQuery(query: string) {
 }
 
 export function setTab(tab: string) {
-  useApp.setState((s) => ({ tab, limit: PAGE, selected: undefined, focusSearch: s.focusSearch + 1 }));
+  useApp.setState((s) => ({ tab, limit: PAGE, selected: undefined, preview: false, center: true, focusSearch: s.focusSearch + 1 }));
   void refresh();
 }
 
@@ -92,6 +99,7 @@ export async function connect(t: Transport) {
   setTransport(t);
   t.on<Settings>(Events.settings, (settings) => useApp.setState({ settings }));
   t.on<number>(Events.history, () => void refresh());
+  t.on<Permissions>(Events.permissions, (permissions) => useApp.setState({ permissions }));
   t.on<UpdateStatus>(Events.update, (update) => useApp.setState({ update }));
   t.on<PanelState>(Events.panel, (panel) => {
     const prev = useApp.getState().panel;
@@ -104,7 +112,7 @@ export async function connect(t: Transport) {
       void api.checkUpdate().catch(() => {});
     }
   });
-  const [info, settings, panel, update] = await Promise.all([api.info(), api.getSettings(), api.panelState(), api.updateStatus()]);
-  useApp.setState({ info, settings, panel, update });
+  const [info, settings, panel, update, permissions] = await Promise.all([api.info(), api.getSettings(), api.panelState(), api.updateStatus(), api.permissions()]);
+  useApp.setState({ info, settings, panel, update, permissions });
   panelOpened();
 }

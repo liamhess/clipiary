@@ -11,3 +11,14 @@ test("skin screenshots", async ({ page }, info) => {
   await page.getByRole("option").nth(1).hover();
   await page.screenshot({ path: info.outputPath("snippets.png") });
 });
+
+test("preview screenshot", async ({ page, context }, info) => {
+  const preview = await context.newPage();
+  await preview.setViewportSize({ width: 520, height: 400 });
+  await preview.goto("/?window=preview");
+  await page.goto("/");
+  await page.getByRole("option").filter({ hasText: "line one" }).click();
+  await page.keyboard.press("Space");
+  await preview.getByRole("dialog", { name: "Preview" }).waitFor();
+  await preview.screenshot({ path: info.outputPath("preview.png") });
+});

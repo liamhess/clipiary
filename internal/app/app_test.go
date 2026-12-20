@@ -5,12 +5,15 @@ import (
 	"encoding/json"
 	"reflect"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/liamhess/clipiary/internal/bridge"
 	"github.com/liamhess/clipiary/internal/capture"
 	"github.com/liamhess/clipiary/internal/favorites"
+	"github.com/liamhess/clipiary/internal/history"
 )
 
 type fakeWindow struct {
@@ -23,6 +26,8 @@ func (f *fakeWindow) ShowPanel(w, h int) {
 	f.add("show " + itoa(w) + "x" + itoa(h))
 }
 func (f *fakeWindow) HidePanel()                      { f.add("hide") }
+func (f *fakeWindow) ShowPreview(r Rect, w, h int)    { f.add("preview " + itoa(w) + "x" + itoa(h)) }
+func (f *fakeWindow) HidePreview()                    { f.add("hide preview") }
 func (f *fakeWindow) SetStatusItemState(h, d bool)    {}
 func (f *fakeWindow) ShowStatusMenu(withUpdates bool) { f.add("menu") }
 
@@ -43,7 +48,7 @@ func (e *events) Emit(name string, data any) {
 func newTestApp() (*App, *fakeWindow, *events) {
 	ev := &events{}
 	win := &fakeWindow{}
-	a := Build(Options{Window: win, Emit: ev, Pasteboard: &FakePasteboard{}, Frontmost: func() (string, string) { return "com.apple.Terminal", "Terminal" }})
+	a := Build(Options{Window: win, Emit: ev, Pasteboard: &FakePasteboard{}, System: &FakeSystem{}, Frontmost: func() (string, string) { return "com.apple.Terminal", "Terminal" }})
 	a.Capture.Start()
 	return a, win, ev
 }
@@ -114,7 +119,7 @@ func TestOpenURLOnlyWeb(t *testing.T) {
 // something only Wails would pass.
 func TestEveryMethodDispatches(t *testing.T) {
 	a, _, _ := newTestApp()
-	skip := map[string]bool{"Quit": false, "StartUpdater": true}
+	skip := map[string]bool{"StartUpdater": true, "WatchPermissions": true, "Assets": true}
 	typ := reflect.TypeOf(a)
 	for i := range typ.NumMethod() {
 		m := typ.Method(i)
@@ -137,7 +142,7 @@ func TestEveryMethodDispatches(t *testing.T) {
 }
 
 func expectedErr(name string) bool {
-	return slices.Contains([]string{"CheckUpdate", "InstallUpdate", "OpenURL", "Copy"}, name)
+	return slices.Contains([]string{"CheckUpdate", "InstallUpdate", "OpenURL", "Copy", "Paste", "ItemPreview"}, name)
 }
 
 func TestViewAndCopy(t *testing.T) {
@@ -185,5 +190,97 @@ func TestLimitChangeTrims(t *testing.T) {
 	a.SetSettings(s)
 	if a.History.Len() != 50 {
 		t.Fatal(a.History.Len())
+	}
+}
+
+func copyIn(a *App, texts ...string) {
+	pb := a.Capture.Pasteboard.(*FakePasteboard)
+	for _, t := range texts {
+		pb.Copy(capture.Clip{HasText: true, Text: t, RTF: []byte("{\\rtf1 " + t + "}")})
+		a.Capture.Poll()
+	}
+}
+
+func TestPaste(t *testing.T) {
+	a, win, _ := newTestApp()
+	sys := a.System.(*FakeSystem)
+	pb := a.Capture.Pasteboard.(*FakePasteboard)
+	copyIn(a, "older", "newer")
+	a.Panel.Show()
+	older := a.View(HistoryTab, "older", 1).Rows[0]
+	if err := a.Paste(older.ID, "default"); err != nil {
+		t.Fatal(err)
+	}
+	if c := pb.Contents(); c.Text != "older" || c.RTF == nil {
+		t.Fatalf("rich by default: %+v", c)
+	}
+	v := a.View(HistoryTab, "", 10)
+	if v.Rows[0].ID != older.ID || v.Rows[0].PasteCount != 1 {
+		t.Fatalf("not moved to the top or not counted: %+v", v.Rows[0])
+	}
+	if a.Panel.State().Open || win.calls[len(win.calls)-1] != "hide" {
+		t.Fatal("panel still open")
+	}
+	time.Sleep(pasteDelay + 100*time.Millisecond)
+	if sys.PasteCount() != 1 {
+		t.Fatal("no ⌘V")
+	}
+	// alt: the other format; untrusted: on the clipboard only
+	sys.Untrusted = true
+	a.Paste(v.Rows[1].ID, "alt")
+	if c := pb.Contents(); c.Text != "newer" || c.RTF != nil {
+		t.Fatalf("alt is plain: %+v", c)
+	}
+	time.Sleep(pasteDelay + 100*time.Millisecond)
+	if sys.PasteCount() != 1 {
+		t.Fatal("⌘V without Accessibility")
+	}
+}
+
+func TestPasteKeepsExemptTabsInPlace(t *testing.T) {
+	a, _, _ := newTestApp()
+	copyIn(a, "fav", "other")
+	fav := a.View(HistoryTab, "fav", 1).Rows[0]
+	a.History.Replace(func() []*history.Item {
+		items := a.History.Snapshot()
+		for _, it := range items {
+			if it.ID == fav.ID {
+				it.FavoriteTabs = []string{"Clips"}
+			}
+		}
+		return items
+	}())
+	s := a.GetSettings()
+	s.MoveToTopSkipFavorites, s.MoveToTopSkipFavoriteTabs = true, []string{"Clips"}
+	a.SetSettings(s)
+	a.Paste(fav.ID, "plain")
+	if v := a.View(HistoryTab, "", 10); v.Rows[0].Text != "other" || v.Rows[1].PasteCount != 1 {
+		t.Fatalf("%+v", v.Rows)
+	}
+}
+
+func TestPreviewTruncates(t *testing.T) {
+	a, _, _ := newTestApp()
+	copyIn(a, strings.Repeat("ä", PreviewLimit+5))
+	p, err := a.ItemPreview(a.View(HistoryTab, "", 1).Rows[0].ID)
+	if err != nil || !p.Truncated || len([]rune(p.FullText)) != PreviewLimit || p.Chars != PreviewLimit+5 {
+		t.Fatal(err, p.Truncated, len([]rune(p.FullText)))
+	}
+}
+
+func TestPreviewWindow(t *testing.T) {
+	a, win, _ := newTestApp()
+	a.Panel.Show()
+	a.ShowPreview("x", Rect{Y: 10, H: 40})
+	st := a.PreviewState()
+	a.PreviewSized(st.Seq-1, 500, 300) // an older request's size: nothing
+	a.ShowPreview("y", Rect{Y: 60, H: 40})
+	a.PreviewSized(a.PreviewState().Seq, 500, 200)
+	a.HidePanel() // the preview goes with the panel
+	if want := []string{"show 376x600", "preview 500x200", "hide preview", "hide"}; !slices.Equal(win.calls, want) {
+		t.Fatal(win.calls)
+	}
+	if a.PreviewState().ID != "" {
+		t.Fatal("preview still on")
 	}
 }

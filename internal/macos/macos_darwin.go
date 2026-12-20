@@ -115,3 +115,14 @@ func cbool(b bool) C.int {
 	}
 	return 0
 }
+
+// SetupPreview takes over the preview's NSWindow.
+func SetupPreview(window unsafe.Pointer) { C.clSetupPreview(window) }
+
+// ShowPreview shows the preview (width×height) beside the panel, centered on the row at x,y,w,h (the panel's page).
+func ShowPreview(x, y, w, h float64, width, height int) {
+	C.clShowPreview(C.double(x), C.double(y), C.double(w), C.double(h), C.int(width), C.int(height))
+}
+
+// HidePreview hides the preview.
+func HidePreview() { C.clHidePreview() }

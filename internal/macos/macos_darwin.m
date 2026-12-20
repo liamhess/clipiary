@@ -14,6 +14,7 @@ static void onMain(dispatch_block_t b) {
 
 static NSStatusItem *statusItem;
 static NSWindow *panel;
+static NSWindow *preview;
 static NSRunningApplication *previousApp;
 static BOOL placing; // our own setFrame: not a user resize
 
@@ -192,4 +193,46 @@ int clPanelVisible(void) {
 		v = panel.isVisible ? 1 : 0;
 	});
 	return v;
+}
+
+void clSetupPreview(void *window) {
+	onMain(^{
+		preview = (__bridge NSWindow *)window;
+		preview.level = NSFloatingWindowLevel;
+		preview.hidesOnDeactivate = NO;
+		preview.restorable = NO;
+		preview.ignoresMouseEvents = NO;
+		preview.collectionBehavior = NSWindowCollectionBehaviorAuxiliary | NSWindowCollectionBehaviorMoveToActiveSpace |
+			NSWindowCollectionBehaviorFullScreenAuxiliary;
+	});
+}
+
+// clShowPreview puts the preview beside the panel, its middle at the row's (v1's popover on the row's
+// trailing edge): right of the panel if it fits, else left; kept on the screen. Never key: the panel keeps the keys.
+void clShowPreview(double rx, double ry, double rw, double rh, int width, int height) {
+	onMain(^{
+		if (preview == nil || panel == nil) {
+			return;
+		}
+		NSRect pf = panel.frame;
+		NSScreen *screen = panel.screen ?: [NSScreen mainScreen];
+		NSRect vis = screen.visibleFrame;
+		CGFloat gap = 6;
+		CGFloat w = MIN(width, vis.size.width), h = MIN(height, vis.size.height);
+		CGFloat x = NSMaxX(pf) + gap;
+		if (x + w > NSMaxX(vis)) {
+			x = MAX(NSMinX(vis), NSMinX(pf) - gap - w);
+		}
+		CGFloat rowMid = NSMaxY(pf) - (ry + rh / 2);
+		CGFloat y = MIN(MAX(rowMid - h / 2, NSMinY(vis)), NSMaxY(vis) - h);
+		[preview setFrame:NSMakeRect(x, y, w, h) display:YES];
+		[preview orderFrontRegardless];
+		[preview invalidateShadow];
+	});
+}
+
+void clHidePreview(void) {
+	onMain(^{
+		[preview orderOut:nil];
+	});
 }

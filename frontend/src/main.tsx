@@ -2,12 +2,21 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./theme.css";
 import { App } from "./App";
+import { api, setTransport } from "./api";
+import { PreviewWindow } from "./components/PreviewWindow";
 import { createTransport } from "./transport";
 import { connect, useApp } from "./store/store";
 
 const root = createRoot(document.getElementById("root")!);
 
 void (async () => {
+  // the preview window: the same frontend, only the preview
+  if (new URLSearchParams(location.search).get("window") === "preview") {
+    setTransport(await createTransport());
+    const info = await api.info();
+    root.render(<PreviewWindow locale={info.locale} />);
+    return;
+  }
   await connect(await createTransport());
   // tests and development: the state, to assert on meaning rather than pixels
   if (import.meta.env.MODE !== "production") {

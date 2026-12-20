@@ -1,0 +1,53 @@
+package macos
+
+/*
+#cgo CFLAGS: -x objective-c -fobjc-arc
+#cgo LDFLAGS: -framework Cocoa -framework ApplicationServices
+#include <stdlib.h>
+#include "system_darwin.h"
+*/
+import "C"
+
+import (
+	"strings"
+	"unsafe"
+)
+
+// AXTrusted: Clipiary may use Accessibility (paste into other apps, copy-on-select).
+func AXTrusted() bool { return C.clAXTrusted() != 0 }
+
+// PostPaste types ⌘V into the app in front.
+func PostPaste() { C.clPostPaste() }
+
+// AppIcon is the app's icon as a px×px PNG, nil if there's no app with bundleID.
+func AppIcon(bundleID string, px int) []byte {
+	b := C.CString(bundleID)
+	defer C.free(unsafe.Pointer(b))
+	out := C.clAppIcon(b, C.int(px))
+	defer C.free(out.p)
+	if out.p == nil {
+		return nil
+	}
+	return C.GoBytes(out.p, out.n)
+}
+
+// Locale is how the user's region writes numbers and times.
+type Locale struct {
+	// ID is a BCP 47 tag (en-DE).
+	ID       string `json:"id"`
+	Grouping string `json:"grouping"`
+	Decimal  string `json:"decimal"`
+	Hour24   bool   `json:"hour24"`
+}
+
+// CurrentLocale reads the user's locale.
+func CurrentLocale() Locale {
+	out := C.clLocale()
+	defer C.free(out.p)
+	f := strings.Split(string(C.GoBytes(out.p, out.n)), "\n")
+	for len(f) < 4 {
+		f = append(f, "")
+	}
+	id, _, _ := strings.Cut(f[0], "@") // en_DE@rg=dezzzz → en_DE
+	return Locale{ID: strings.ReplaceAll(id, "_", "-"), Grouping: f[1], Decimal: f[2], Hour24: f[3] == "1"}
+}

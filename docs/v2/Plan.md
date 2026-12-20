@@ -14,12 +14,12 @@ the theme system and Theme Builder are removed, "Mine" is the hard-coded skin.
    (Wails `Call.ByName` + WebSocket/headless), settings storage, updater (`internal/update` from kubewing, adapted), CI.
 2. ✅ **Capture & history** (the list shows basic rows; phase 3 completes them): pasteboard poll + types (cgo), history store (dedup, limit, images, debounced atomic writes,
    flush on quit), first-launch import of v1 history/config/UserDefaults.
-3. **Panel UI**: list, rows, search + highlighting, keyboard navigation, preview, footer, empty states, Mine skin.
-4. **Favorites**: tabs, picker, separators, drag reorder, seeded config entries, move-to-top rules.
+3. ✅ **Panel UI**: list, rows, search + highlighting, keyboard navigation, preview (a window of its own beside the
+   panel, as v1's popover), footer, empty states, Mine skin; also in-panel paste-back (Return, double click, ⇧↩).
+4. **Favorites**: tabs, picker, separators, drag reorder, seeded config entries, row and keyboard (⌘↩) context menus.
 5. **Copy-on-select**: AX observer + selection reader, Electron activation, Anki fallback, event tap, smart paste,
    paste counting, permissions UI.
-6. **Hotkeys & paste-back**: Carbon hotkeys (open, quick, global alt, per item), synthetic ⌘V, previous-app
-   reactivation, format variants (rich/plain/raw/Markdown), context menus.
+6. **Hotkeys & Markdown**: Carbon hotkeys (open, quick, global alt, per item), v1's HTML/RTF → Markdown serializer.
 7. **Settings UI** and cheatsheet.
 8. **Handoff release 2.0.0** (below), Homebrew cask update, docs.
 

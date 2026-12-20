@@ -48,6 +48,14 @@ func (e *wailsEmitter) Emit(name string, data any) {
 	}
 }
 
+// system is macOS (package macos) for the app.
+type system struct{}
+
+func (system) AXTrusted() bool                { return macos.AXTrusted() }
+func (system) PostPaste()                     { macos.PostPaste() }
+func (system) AppIcon(bundleID string) []byte { return macos.AppIcon(bundleID, 64) }
+func (system) Locale() app.Locale             { return app.Locale(macos.CurrentLocale()) }
+
 // nativeWindow is the panel and the menu bar item (package macos).
 type nativeWindow struct{}
 
@@ -100,7 +108,7 @@ func main() {
 	}
 
 	emit := &wailsEmitter{}
-	api := app.Build(app.Options{DataDir: *dataDir, Window: nativeWindow{}, Emit: emit, Pasteboard: pasteboard{}, Frontmost: macos.FrontmostApp})
+	api := app.Build(app.Options{DataDir: *dataDir, Window: nativeWindow{}, Emit: emit, Pasteboard: pasteboard{}, Frontmost: macos.FrontmostApp, System: system{}})
 	app.ImportV1(api, *dataDir, *v1Dir, func() map[string]any { return macos.Defaults(BundleID) })
 	st, panel := api.Settings, api.Panel
 	api.OnSettings = func(s settings.Settings) {
@@ -118,7 +126,7 @@ func main() {
 		Name:        "Clipiary",
 		Description: "clipboard manager\n\nversion " + app.Version,
 		Services:    []application.Service{application.NewService(api)},
-		Assets:      application.AssetOptions{Handler: application.AssetFileServerFS(assets)},
+		Assets:      application.AssetOptions{Handler: api.Assets(application.AssetFileServerFS(assets))},
 		Mac: application.MacOptions{
 			ActivationPolicy: application.ActivationPolicyAccessory,
 			ApplicationShouldTerminateAfterLastWindowClosed: false,
@@ -155,6 +163,24 @@ func main() {
 		URL: "/",
 	})
 
+	// the preview beside the panel (Space): v1's popover, a window of its own as it reaches outside the panel
+	previewWin := a.Window.NewWithOptions(application.WebviewWindowOptions{
+		Name:           "preview",
+		Title:          "Clipiary Preview",
+		Width:          500,
+		Height:         300,
+		Frameless:      true,
+		Hidden:         true,
+		BackgroundType: application.BackgroundTypeTransparent,
+		Mac: application.MacWindow{
+			WindowClass:      application.MacWindowClassPanel,
+			PanelPreferences: application.MacPanelPreferences{FloatingPanel: true, NonActivating: true, BecomesKeyOnlyIfNeeded: true},
+			Appearance:       application.NSAppearanceNameDarkAqua,
+			Backdrop:         application.MacBackdropTransparent,
+		},
+		URL: "/?window=preview",
+	})
+
 	macos.SetHandlers(macos.Handlers{
 		StatusItemClicked: func(right bool) {
 			if right {
@@ -179,6 +205,7 @@ func main() {
 	})
 	a.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
 		macos.SetupPanel(win.NativeWindow(), settings.PanelMinWidth, settings.PanelMinHeight, settings.PanelMaxWidth)
+		macos.SetupPreview(previewWin.NativeWindow())
 		macos.CreateStatusItem()
 		s := st.Get()
 		macos.SetStatusItemState(false, !s.ClipboardMonitoringEnabled && !s.CopyOnSelectEnabled)
@@ -188,6 +215,7 @@ func main() {
 	defer stop()
 	api.StartUpdater(ctx)
 	go api.Capture.Run(ctx)
+	go api.WatchPermissions(ctx.Done())
 	if err := a.Run(); err != nil {
 		log.Fatal(err)
 	}
@@ -219,7 +247,8 @@ func mainMenu() *application.Menu {
 func runHeadless(addr, dataDir, v1Dir, v1Defaults, releases, current string) {
 	hub := bridge.NewHub()
 	pb := &app.FakePasteboard{}
-	api := app.Build(app.Options{DataDir: dataDir, Window: headlessWindow{}, Emit: hub, Pasteboard: pb, Frontmost: func() (string, string) { return "com.apple.Terminal", "Terminal" }})
+	sys := &app.FakeSystem{}
+	api := app.Build(app.Options{DataDir: dataDir, Window: headlessWindow{}, Emit: hub, Pasteboard: pb, System: sys, Frontmost: func() (string, string) { return "com.apple.Terminal", "Terminal" }})
 	if v1Dir != "" {
 		app.ImportV1(api, dataDir, v1Dir, func() map[string]any {
 			d := map[string]any{}
@@ -249,7 +278,18 @@ func runHeadless(addr, dataDir, v1Dir, v1Defaults, releases, current string) {
 	mux.HandleFunc("GET /fake-clipboard", func(w http.ResponseWriter, _ *http.Request) {
 		_ = json.NewEncoder(w).Encode(pb.Contents())
 	})
+	// tests: how many ⌘V the app typed
+	mux.HandleFunc("GET /fake-pastes", func(w http.ResponseWriter, _ *http.Request) {
+		_ = json.NewEncoder(w).Encode(sys.PasteCount())
+	})
+	mux.Handle(app.ImagePath, api.Assets(http.NotFoundHandler()))
+	mux.Handle(app.IconPath, api.Assets(http.NotFoundHandler()))
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) })
 	log.Printf("Clipiary headless backend on ws://%s/cl-ws", addr)
 	log.Fatal(http.ListenAndServe(addr, mux))
 }
+
+func (nativeWindow) ShowPreview(r app.Rect, w, h int) { macos.ShowPreview(r.X, r.Y, r.W, r.H, w, h) }
+func (nativeWindow) HidePreview()                     { macos.HidePreview() }
+func (headlessWindow) ShowPreview(app.Rect, int, int) {}
+func (headlessWindow) HidePreview()                   {}

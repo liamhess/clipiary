@@ -22,6 +22,9 @@ type PanelState struct {
 type Window interface {
 	ShowPanel(width, height int)
 	HidePanel()
+	// ShowPreview shows the preview window (width×height) beside the panel, at row (in the panel's coordinates).
+	ShowPreview(row Rect, width, height int)
+	HidePreview()
 	SetStatusItemState(highlighted, disabled bool)
 	ShowStatusMenu(withUpdates bool)
 }
@@ -36,6 +39,68 @@ type Panel struct {
 	open     bool
 	opened   int
 	keepOpen map[string]bool
+	preview  PreviewState
+	row      Rect
+}
+
+// Rect is a rectangle in the panel's page (CSS pixels from its top left: points).
+type Rect struct {
+	X float64 `json:"x"`
+	Y float64 `json:"y"`
+	W float64 `json:"w"`
+	H float64 `json:"h"`
+}
+
+// PreviewEvent tells the preview window what to show (PreviewState).
+const PreviewEvent = "cl:preview"
+
+// PreviewState is the item the preview shows ("" = none); Seq counts the requests,
+// so a size reported for an older one is ignored.
+type PreviewState struct {
+	ID  string `json:"id"`
+	Seq int    `json:"seq"`
+}
+
+// Preview asks for the preview of item id beside row: the preview window
+// renders it and reports its size (PreviewSized), then it shows.
+func (p *Panel) Preview(id string, row Rect) {
+	p.mu.Lock()
+	p.preview = PreviewState{ID: id, Seq: p.preview.Seq + 1}
+	p.row = row
+	st := p.preview
+	p.mu.Unlock()
+	p.emit.Emit(PreviewEvent, st)
+}
+
+// PreviewSized shows the preview window rendered for request seq at width×height.
+func (p *Panel) PreviewSized(seq, width, height int) {
+	p.mu.Lock()
+	ok := p.open && p.preview.ID != "" && p.preview.Seq == seq
+	row := p.row
+	p.mu.Unlock()
+	if ok {
+		p.win.ShowPreview(row, width, height)
+	}
+}
+
+// ClosePreview hides the preview.
+func (p *Panel) ClosePreview() {
+	p.mu.Lock()
+	was := p.preview.ID != ""
+	p.preview = PreviewState{Seq: p.preview.Seq + 1}
+	st := p.preview
+	p.mu.Unlock()
+	if was {
+		p.win.HidePreview()
+		p.emit.Emit(PreviewEvent, st)
+	}
+}
+
+// PreviewState is what the preview shows.
+func (p *Panel) PreviewState() PreviewState {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.preview
 }
 
 // NewPanel creates the controller (hidden).
@@ -81,6 +146,7 @@ func (p *Panel) Hide() {
 	if !was {
 		return
 	}
+	p.ClosePreview()
 	p.win.HidePanel()
 	p.emit.Emit(PanelEvent, st)
 }

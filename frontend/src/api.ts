@@ -49,7 +49,40 @@ export interface Settings {
 
 export interface Info {
   version: string;
+  locale: Locale;
   headless: boolean;
+}
+
+export interface Permissions {
+  accessibility: boolean;
+}
+
+/** internal/app.Preview */
+export interface Preview extends Row {
+  fullText: string;
+  truncated?: boolean;
+  imageFile?: string;
+}
+
+/** internal/app.Locale: how the user's region writes numbers and times. */
+export interface Locale {
+  id: string;
+  grouping: string;
+  decimal: string;
+  hour24: boolean;
+}
+
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** internal/app.PreviewState: the item the preview window shows ("" none). */
+export interface PreviewState {
+  id: string;
+  seq: number;
 }
 
 export interface PanelState {
@@ -121,6 +154,8 @@ export const HistoryTab = "";
 /** Event names (internal/app, internal/update). */
 export const Events = {
   history: "cl:history",
+  permissions: "cl:permissions",
+  preview: "cl:preview",
   settings: "cl:settings",
   panel: "cl:panel",
   update: "cl:update",
@@ -147,6 +182,13 @@ export const api = {
   panelState: () => call<PanelState>("PanelState"),
   view: (tab: string, query: string, limit: number) => call<View>("View", tab, query, limit),
   copy: (id: string, plain: boolean) => call<void>("Copy", id, plain),
+  paste: (id: string, format: string) => call<void>("Paste", id, format),
+  itemPreview: (id: string) => call<Preview>("ItemPreview", id),
+  showPreview: (id: string, row: Rect) => call<void>("ShowPreview", id, row),
+  previewSized: (seq: number, w: number, h: number) => call<void>("PreviewSized", seq, w, h),
+  hidePreview: () => call<void>("HidePreview"),
+  previewState: () => call<PreviewState>("PreviewState"),
+  permissions: () => call<Permissions>("Permissions"),
   delete: (id: string) => call<void>("Delete", id),
   clearHistory: () => call<void>("ClearHistory"),
   hidePanel: () => call<void>("HidePanel"),

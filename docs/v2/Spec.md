@@ -222,7 +222,7 @@ All global hotkeys are suspended while any shortcut is being recorded.
   |---|---|---|
   | Space | search empty | toggle preview |
   | ← / → | search empty | previous / next tab |
-  | ↑ / ↓ | | move selection, skip separators |
+  | ↑ / ↓ | | move selection, skip separators (**fixed in v2**: a page down onto a trailing separator lands on the last item; v1 didn't move) |
   | ⌘↑ ⌥↑ / ⌘↓ ⌥↓ | | first / last item |
   | Return | | paste selected (rich if `richTextPasteDefault`) |
   | ⌫ / ⌦ | search empty | delete selected; select next, else previous |
