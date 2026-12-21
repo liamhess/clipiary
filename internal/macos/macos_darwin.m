@@ -66,9 +66,18 @@ static BOOL mouseOverStatusItem(void) {
 
 static CLTarget *target;
 
+// The callbacks' receiver, made by whichever setup runs first (the panel's is before the status item's):
+// observers added for a nil one are silently dropped.
+static CLTarget *theTarget(void) {
+	if (target == nil) {
+		target = [CLTarget new];
+	}
+	return target;
+}
+
 void clCreateStatusItem(void) {
 	onMain(^{
-		target = [CLTarget new];
+		theTarget();
 		statusItem = [[NSStatusBar systemStatusBar] statusItemWithLength:NSVariableStatusItemLength];
 		statusItem.behavior = NSStatusItemBehaviorRemovalAllowed;
 		NSImage *img = [NSImage imageWithSystemSymbolName:@"doc.on.clipboard" accessibilityDescription:@"Clipiary"];
@@ -126,6 +135,7 @@ void clSetupPanel(void *window, int minW, int minH, int maxW) {
 		panel.collectionBehavior = NSWindowCollectionBehaviorAuxiliary | NSWindowCollectionBehaviorStationary |
 			NSWindowCollectionBehaviorMoveToActiveSpace | NSWindowCollectionBehaviorFullScreenAuxiliary;
 		NSNotificationCenter *nc = [NSNotificationCenter defaultCenter];
+		theTarget();
 		[nc addObserver:target selector:@selector(panelResignedKey:) name:NSWindowDidResignKeyNotification object:panel];
 		[nc addObserver:target selector:@selector(panelEndedResize:) name:NSWindowDidEndLiveResizeNotification object:panel];
 		[nc addObserver:target selector:@selector(appResignedActive:) name:NSApplicationDidResignActiveNotification object:nil];

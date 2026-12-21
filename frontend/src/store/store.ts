@@ -52,33 +52,50 @@ export const PAGE = 200;
 
 export const useApp = create<AppState>(() => ({ panel: { open: false, opened: 0 }, query: "", focusSearch: 0, tab: HistoryTab, limit: PAGE, preview: false, center: false }));
 
-/** The panel opened: back to the start, as v1 did on every opening (History, first item, no search). */
-export function panelOpened() {
+/**
+ * Back to the start, as v1 did on every opening (History, first item, no
+ * search). Done as the panel hides, so it doesn't show the last search for a
+ * moment when it opens again.
+ */
+export function panelClosed() {
   useApp.setState((s) => ({
     query: "",
     tab: HistoryTab,
     limit: PAGE,
     selected: undefined,
     preview: false,
+    editingSeparator: undefined,
+    overlay: s.overlay?.kind === "update" ? s.overlay : undefined,
+  }));
+  void refresh();
+}
+
+/** The panel opened: the reset already happened when it hid; the first item (new ones may have come meanwhile). */
+export function panelOpened() {
+  useApp.setState((s) => ({
+    query: "",
+    tab: HistoryTab,
+    limit: PAGE,
+    preview: false,
     center: true,
     editingSeparator: undefined,
     overlay: s.overlay?.kind === "update" ? s.overlay : undefined,
     focusSearch: s.focusSearch + 1,
   }));
-  void refresh();
+  void refresh(true);
   // a theme file edited meanwhile shows now (v1 watched the folder)
   void api.reloadTheme().catch(() => {});
 }
 
 let asked = 0;
 
-/** Fetches the view for the current tab, search and limit; a newer request wins. */
-export async function refresh() {
+/** Fetches the view for the current tab, search and limit; a newer request wins. first: select the first row. */
+export async function refresh(first = false) {
   const { tab, query, limit } = useApp.getState();
   const n = ++asked;
   const view = await api.view(tab, query, limit);
   if (n !== asked) return;
-  useApp.setState((s) => ({ view, selected: keepSelection(s.selected, view) }));
+  useApp.setState((s) => ({ view, selected: keepSelection(first ? undefined : s.selected, view) }));
 }
 
 /** The selection stays on its item while it's visible, else the first row (no separators). */
@@ -131,6 +148,7 @@ export async function connect(t: Transport) {
     const prev = useApp.getState().panel;
     useApp.setState({ panel });
     if (panel.open && panel.opened !== prev.opened) panelOpened();
+    else if (!panel.open && prev.open) panelClosed();
   });
   t.on<string>(Events.command, (cmd) => {
     if (cmd === "checkUpdates") {

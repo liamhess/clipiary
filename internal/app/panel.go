@@ -192,9 +192,12 @@ func (p *Panel) KeepOpen(reason string, on bool) {
 	}
 }
 
-// Resized saves the size the user gave the panel.
+// Resized saves the size the user gave the panel, and tells every window: the
+// settings window saves its whole copy of the settings on its next change,
+// which would otherwise put the old size back.
 func (p *Panel) Resized(width, height int) {
-	_, _ = p.settings.Update(func(s *settings.Settings) { s.PanelWidth, s.PanelHeight = width, height })
+	saved, _ := p.settings.Update(func(s *settings.Settings) { s.PanelWidth, s.PanelHeight = width, height })
+	p.emit.Emit(SettingsEvent, saved)
 }
 
 // CommandEvent asks the frontend to do something a native menu offers.

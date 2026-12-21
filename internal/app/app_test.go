@@ -89,6 +89,15 @@ func TestPanelResizedSaved(t *testing.T) {
 	}
 }
 
+// The settings window saves its whole copy of the settings: a resize it didn't hear of would be undone.
+func TestPanelResizedEmitsSettings(t *testing.T) {
+	a, _, ev := newTestApp()
+	a.Panel.Resized(500, 700)
+	if len(ev.got) != 1 || !strings.HasPrefix(ev.got[0], SettingsEvent) || !strings.Contains(ev.got[0], `"panelWidth":500`) {
+		t.Fatalf("%v", ev.got)
+	}
+}
+
 func TestSetSettingsEmits(t *testing.T) {
 	a, _, ev := newTestApp()
 	s := a.GetSettings()
