@@ -8,7 +8,7 @@ const MINE = "5BD84CA3-0593-46F5-80DF-E444D413BAE5";
 
 describe("themes", () => {
   it("resolves every built-in theme fully", () => {
-    expect(builtins).toHaveLength(13);
+    expect(builtins).toHaveLength(17);
     for (const t of builtins) {
       const { vars } = resolve(t, true);
       for (const [k, v] of Object.entries(vars)) {
@@ -35,6 +35,48 @@ describe("themes", () => {
     expect(vars["--highlight-shadow"]).toBe("0 0 5px rgb(255 204 0 / 0.8)");
     expect(vars["--radius-panel"]).toBe("14px");
     expect(vars["--row-spacing"]).toBe("1px");
+  });
+
+  it("resolves the style section (kubewing's themes) and has a plain look without one", () => {
+    const plain = resolve(byId(MINE), true);
+    expect(plain.attrs).toMatchObject({
+      "data-label": "off",
+      "data-corners": "round",
+      "data-frame": "none",
+      "data-glow": "off",
+      "data-backdrop": "none",
+      "data-scanlines": "off",
+      "data-selection": "fill",
+      "data-surface": "flat",
+      "data-panels": "plain",
+    });
+    expect(plain.vars["--color-on-accent"]).toBe("rgb(255 255 255 / 1)");
+    expect(plain.vars["--color-menu-hot"]).toBe("var(--system-accent)");
+    expect(plain.vars["--color-menu"]).toBe("rgb(44 44 46 / 0.95)");
+    // no text glow: the text's own (an LCD's)
+    expect(plain.vars["--row-hovered-text-shadow"]).toBe("inherit");
+
+    const blue = resolve(byId("cyberpunk-blue"), true);
+    expect(blue.attrs).toMatchObject({ "data-label": "on", "data-corners": "chamfer", "data-frame": "brackets", "data-glow": "on", "data-backdrop": "grid", "data-scanlines": "on", "data-selection": "edge" });
+    expect(blue.vars["--font-label"]).toBe("Avenir Next Condensed, DIN Condensed, Arial Narrow, var(--font-sans)");
+    expect(blue.vars["--label-case"]).toBe("uppercase");
+    expect(blue.vars["--label-tracking"]).toBe("0.12em");
+    expect(blue.vars["--glow"]).toBe("0.6");
+    expect(blue.vars["--color-on-accent"]).toBe("rgb(8 17 27 / 1)");
+    expect(blue.vars["--color-menu-hot"]).toBe("rgb(22 48 74 / 1)");
+    expect(blue.vars["--color-menu"]).toBe("rgb(13 26 41 / 0.949)");
+
+    const space = resolve(byId("space-deck"), true);
+    expect(space.attrs).toMatchObject({ "data-surface": "metal", "data-panels": "lcd", "data-frame": "none" });
+    expect(space.vars["--metal"]).toBe("rgb(42 46 51 / 1)");
+    expect(space.vars["--metal-fg"]).toBe("rgb(227 232 238 / 1)");
+    expect(resolve(byId("elegant"), true).attrs["data-surface"]).toBe("raised");
+
+    // unknown values: the plain look; glow kept within 0–1
+    const odd = resolve({ id: "x", name: "X", style: { corners: "wavy", surface: "wood", glow: 3 } }, true);
+    expect(odd.attrs["data-corners"]).toBe("round");
+    expect(odd.attrs["data-surface"]).toBe("flat");
+    expect(odd.vars["--glow"]).toBe("1");
   });
 
   it("follows v1's materials, appearances and fallbacks", () => {

@@ -31,6 +31,10 @@
   --color-menu: rgb(44 44 46 / 0.95);
   /* the picker, the preview, the update notes, the cheat sheet */
   --color-sheet: #262626;
+  /* text on the accent (its buttons), a menu's highlighted entry and its text */
+  --color-on-accent: #ffffff;
+  --color-menu-hot: var(--system-accent);
+  --color-menu-hot-fg: #ffffff;
 
   --radius-panel: 14px;
   --radius-content: 12px;
@@ -105,6 +109,13 @@
   --font-row-mono: var(--font-mono);
   --font-row-mono-size: 12px;
   --font-row-mono-weight: 400;
+  /* the theme's style section (theme.ts style()): unset, nothing below changes the look */
+  --font-label: var(--font-sans);
+  --label-case: none;
+  --label-tracking: normal;
+  --glow: 0;
+  --metal: #3b4047;
+  --metal-fg: var(--color-fg);
 }
 
 /* WebKit knows the system's accent color (the app's page; not the browser's) */
@@ -336,6 +347,236 @@ body,
 .cl-overlay-backdrop {
   background: var(--overlay-bg);
   backdrop-filter: blur(var(--overlay-blur));
+}
+
+/*
+ * The theme's style section (theme.ts style(); kubewing's style tokens): data attributes on the root, each
+ * with a plain value by default. .cl-label: labels; .cl-strip: the header and footer (on the panel itself);
+ * .cl-sheet: menus, dialogs, the picker, the cheat sheet, the preview, popovers.
+ */
+[data-label="on"] .cl-label {
+  font-family: var(--font-label);
+  text-transform: var(--label-case);
+  letter-spacing: var(--label-tracking);
+}
+
+/* corners: chamfer: tabs and rows with two corners cut (their glows clipped with them); sheets square */
+[data-corners="chamfer"] :is(.cl-tab, .cl-row) {
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+}
+
+[data-corners="chamfer"] :is(.cl-sheet, .cl-sheet *) {
+  border-radius: 0;
+}
+
+/* frame: brackets on the content area and sheets, in the accent; glow: theirs and the selected tab's */
+[data-frame="brackets"] {
+  --cl-bar: linear-gradient(var(--color-accent), var(--color-accent));
+}
+
+:is([data-frame="brackets"], [data-glow="on"]) :is(.cl-content, .cl-sheet)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+[data-frame="brackets"] :is(.cl-content, .cl-sheet)::after {
+  background-image: var(--cl-bar), var(--cl-bar), var(--cl-bar), var(--cl-bar), var(--cl-bar), var(--cl-bar), var(--cl-bar), var(--cl-bar);
+  background-position:
+    top left,
+    top left,
+    top right,
+    top right,
+    bottom left,
+    bottom left,
+    bottom right,
+    bottom right;
+  background-size:
+    14px 2px,
+    2px 14px,
+    14px 2px,
+    2px 14px,
+    14px 2px,
+    2px 14px,
+    14px 2px,
+    2px 14px;
+  background-repeat: no-repeat;
+}
+
+[data-frame="brackets"] .cl-tab[data-selected] {
+  background:
+    linear-gradient(color-mix(in srgb, var(--color-accent) 16%, transparent), color-mix(in srgb, var(--color-accent) 4%, transparent)),
+    var(--tab-bg);
+  box-shadow: inset 0 -2px 0 var(--color-accent);
+}
+
+[data-glow="on"] .cl-content::after {
+  box-shadow: inset 0 0 calc(var(--glow) * 20px) color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+
+[data-glow="on"] .cl-sheet::after {
+  box-shadow: 0 0 calc(var(--glow) * 24px) color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+
+[data-glow="on"][data-frame="brackets"] .cl-content::after {
+  filter: drop-shadow(0 0 calc(var(--glow) * 4px) var(--color-accent));
+}
+
+[data-glow="on"] .cl-tab[data-selected] {
+  text-shadow: 0 0 calc(var(--glow) * 8px) currentColor;
+}
+
+/* selection: edge: the selected row's and menu entry's left edge */
+[data-selection="edge"] .cl-row[data-selected] {
+  box-shadow:
+    inset 3px 0 0 var(--color-accent),
+    var(--row-selected-shadow);
+}
+
+[data-selection="edge"] .cl-menu-hot {
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+/* backdrop: grid and scanlines: faint layers over the whole window, never in the pointer's way */
+[data-backdrop="grid"] :is(.cl-panel, .cl-window)::before,
+[data-scanlines="on"] :is(.cl-panel, .cl-window)::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  border-radius: var(--radius-panel);
+}
+
+[data-backdrop="grid"] :is(.cl-panel, .cl-window)::before {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-accent) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-accent) 4%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+[data-scanlines="on"] :is(.cl-panel, .cl-window)::after {
+  background-image:
+    repeating-linear-gradient(0deg, color-mix(in srgb, black 14%, transparent) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 65%, color-mix(in srgb, black 40%, transparent));
+}
+
+/* surface: metal. Brushed metal on the panel (and the settings window), the header and footer engraved in it,
+   tabs as plates: the others nearly flat, the selected one darker, set into the metal */
+[data-surface="metal"] {
+  --metal-grad: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--metal) 88%, var(--metal-fg)) 0%,
+    color-mix(in srgb, var(--metal) 96%, var(--metal-fg)) 14%,
+    var(--metal) 50%,
+    color-mix(in srgb, var(--metal) 60%, black) 100%
+  );
+  --bevel: inset 0 1px 0 color-mix(in srgb, white 32%, transparent), inset 0 -1px 0 color-mix(in srgb, black 55%, transparent);
+  --engraved: 0 -1px 0 color-mix(in srgb, black 70%, transparent);
+}
+
+[data-surface="metal"] .cl-panel {
+  background: var(--metal-grad), var(--metal);
+  box-shadow:
+    var(--bevel),
+    var(--panel-shadow);
+}
+
+[data-surface="metal"][data-panel-anim="on"] .cl-panel {
+  background:
+    linear-gradient(var(--cl-turn), var(--panel-anim-clear), var(--panel-anim), var(--panel-anim-clear)),
+    var(--metal-grad),
+    var(--metal);
+}
+
+[data-surface="metal"] .cl-window {
+  background: var(--metal-grad) fixed, var(--metal);
+}
+
+[data-surface="metal"] :is(.cl-strip, .cl-window, .cl-sheet) {
+  --color-fg: var(--metal-fg);
+  --color-fg-muted: color-mix(in srgb, var(--metal-fg) 70%, var(--metal));
+}
+
+[data-surface="metal"] .cl-strip {
+  text-shadow: var(--engraved);
+}
+
+/* the selected row: its text lighter, readable on the highlight */
+[data-surface="metal"] .cl-row[data-selected] {
+  --color-fg: color-mix(in srgb, var(--metal-fg) 25%, white);
+  --color-fg-muted: color-mix(in srgb, var(--metal-fg) 80%, transparent);
+  --color-fg-dim: color-mix(in srgb, var(--metal-fg) 65%, transparent);
+}
+
+[data-surface="metal"] .cl-tab {
+  color: color-mix(in srgb, var(--metal-fg) 62%, var(--metal));
+  background: linear-gradient(color-mix(in srgb, var(--metal) 90%, var(--metal-fg)), color-mix(in srgb, var(--metal) 95%, var(--metal-fg)));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 8%, transparent),
+    0 0 0 1px color-mix(in srgb, black 25%, transparent);
+}
+
+[data-surface="metal"] .cl-tab:hover {
+  filter: brightness(1.15);
+}
+
+[data-surface="metal"] .cl-tab[data-selected] {
+  color: color-mix(in srgb, var(--metal-fg) 30%, white);
+  background: color-mix(in srgb, var(--metal) 82%, black);
+  box-shadow: 0 0 0 1px color-mix(in srgb, black 60%, transparent);
+}
+
+/* surface: raised: the content area and search field cards raised off the panel */
+[data-surface="raised"] {
+  --raised:
+    inset 0 1px 0 color-mix(in srgb, white 7%, transparent), 0 1px 2px color-mix(in srgb, black 45%, transparent),
+    0 4px 12px -2px color-mix(in srgb, black 60%, transparent);
+}
+
+[data-surface="raised"] .cl-content {
+  box-shadow:
+    var(--raised),
+    var(--content-shadow);
+}
+
+[data-surface="raised"] .cl-search {
+  box-shadow:
+    var(--raised),
+    var(--search-shadow);
+}
+
+/* panels: lcd: the content area and search field as inset displays, their text glowing; a dot matrix and glass over
+   the content area's */
+[data-panels="lcd"] :is(.cl-content, .cl-search) {
+  text-shadow: 0 0 6px color-mix(in srgb, currentColor 65%, transparent);
+}
+
+[data-panels="lcd"] .cl-content {
+  box-shadow:
+    var(--content-shadow),
+    0 1px 0 color-mix(in srgb, white 12%, transparent);
+}
+
+[data-panels="lcd"] .cl-search {
+  box-shadow:
+    var(--search-shadow),
+    0 1px 0 color-mix(in srgb, white 12%, transparent);
+}
+
+[data-panels="lcd"] .cl-content::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle, transparent 0.7px, color-mix(in srgb, black 20%, transparent) 1.1px) 0 0 / 2px 2px,
+    linear-gradient(172deg, color-mix(in srgb, white 6%, transparent), transparent 35%);
 }
 
 /* scrolling areas: no native scrollbar; scrollbars.ts draws a thin overlay thumb while they scroll (v1's macOS ones) */

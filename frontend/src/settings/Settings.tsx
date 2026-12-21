@@ -245,7 +245,7 @@ export function fileSize(bytes: number): string {
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section aria-label={title} className="flex flex-col gap-2">
-      <h2 className="pl-1 text-[11px] font-semibold text-fg-muted">{title}</h2>
+      <h2 className="cl-label pl-1 text-[11px] font-semibold text-fg-muted">{title}</h2>
       <div className="cl-card flex flex-1 flex-col gap-0.5 p-2.5">{children}</div>
     </section>
   );
@@ -262,7 +262,7 @@ function Help({ text, of }: { text: string; of: string }) {
       {open ? (
         <>
           <span className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <span role="tooltip" className="absolute top-5 left-0 z-20 w-60 rounded-md bg-menu p-2 text-[11px] whitespace-pre-line text-fg shadow-[0_6px_20px_rgb(0_0_0/0.5),inset_0_0_0_0.5px_rgb(255_255_255/0.15)]">
+          <span role="tooltip" className="cl-sheet absolute top-5 left-0 z-20 w-60 rounded-md bg-menu p-2 text-[11px] whitespace-pre-line text-fg shadow-[0_6px_20px_rgb(0_0_0/0.5),inset_0_0_0_0.5px_rgb(255_255_255/0.15)]">
             {text}
           </span>
         </>
@@ -402,7 +402,7 @@ function ListField({ title, hint, placeholder, value, set }: { title: string; hi
       {open ? (
         <>
           <span className="fixed inset-0 z-10" onClick={close} />
-          <span data-popover role="dialog" aria-label={title} className="absolute top-5 right-0 z-20 flex w-[300px] flex-col gap-1.5 rounded-md bg-menu p-2.5 shadow-[0_6px_20px_rgb(0_0_0/0.5),inset_0_0_0_0.5px_rgb(255_255_255/0.15)]">
+          <span data-popover role="dialog" aria-label={title} className="cl-sheet absolute top-5 right-0 z-20 flex w-[300px] flex-col gap-1.5 rounded-md bg-menu p-2.5 shadow-[0_6px_20px_rgb(0_0_0/0.5),inset_0_0_0_0.5px_rgb(255_255_255/0.15)]">
             <span className="text-[11px] font-semibold text-fg-muted">{title}</span>
             <input
               ref={input}

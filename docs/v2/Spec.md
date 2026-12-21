@@ -359,8 +359,11 @@ Settings UI (sections; dependent options dimmed and indented; "?" help popovers)
 ## 14. Themes
 v1's themes, without the Theme Builder (THEMES.md is the file format).
 - Built in (`internal/themes/builtin/`, v1's files as v1 wrote them): v1's twelve (Default, macOS Light, Rose, Nord,
-  Neon Noir, Sci-Fi, Space, Deep Space, Vapor, Metal, Future Color, Future Blue) and "Mine", the default for a new
-  install. The user's own: `*.json` in `v2/themes/`; a file with a built-in's id is skipped. Sorted by name (v1).
+  Neon Noir, Sci-Fi, Space, Deep Space, Vapor, Metal, Future Color, Future Blue), "Mine", the default for a new
+  install, and kubewing's four (Elegant, Cyberpunk Blue, Cyberpunk Orange, and its Space as "Space Deck", as v1
+  has a Space): their colors in v1's format, their look beyond the colors in a `style` section of v2's (THEMES.md;
+  kubewing's style tokens: label font/case/tracking, chamfered corners, corner brackets, glow, grid, scanlines, an
+  edge on the selection, a metal or raised surface, LCD displays), drawn from data attributes on the page's root. The user's own: `*.json` in `v2/themes/`; a file with a built-in's id is skipped. Sorted by name (v1).
 - Settings > Appearance: Theme (built-in ones, then "Your themes"), Open Themes Folder. Setting `selectedThemeID`
   (v1's key); an unknown id shows Mine.
 - Import, once (when `v2/themes/` doesn't exist, even after v2's first import): v1's own theme files (not its copies

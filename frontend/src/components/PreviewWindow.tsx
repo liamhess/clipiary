@@ -45,7 +45,7 @@ export function PreviewWindow({ locale }: { locale?: Locale }) {
 export function PreviewCard({ p, locale, ref }: { p: Preview; locale?: Locale; ref?: React.Ref<HTMLDivElement> }) {
   const format = p.image ? "Image" : p.format === "rtf" ? "RTF" : p.format === "html" ? "HTML" : "Plain text";
   return (
-    <div ref={ref} role="dialog" aria-label="Preview" className="flex max-h-[600px] w-[500px] flex-col overflow-hidden rounded-[10px] bg-sheet shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.15)]">
+    <div ref={ref} role="dialog" aria-label="Preview" className="cl-sheet relative flex max-h-[600px] w-[500px] flex-col overflow-hidden rounded-[10px] bg-sheet shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.15)]">
       {p.image && p.imageFile ? (
         <div className="flex justify-center p-3">
           <img data-preview src={`/cl-image/${encodeURIComponent(p.imageFile)}`} alt={p.text} className="max-h-[580px] max-w-[476px] object-contain" />

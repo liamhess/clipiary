@@ -53,7 +53,7 @@ export function UpdateOverlay() {
     <div
       role="dialog"
       aria-label="Updates"
-      className="cl-card flex max-h-[60%] min-h-0 flex-col gap-2 bg-sheet! p-3 shadow-[0_4px_18px_rgb(0_0_0/0.5)]"
+      className="cl-card cl-sheet relative flex max-h-[60%] min-h-0 flex-col gap-2 bg-sheet! p-3 shadow-[0_4px_18px_rgb(0_0_0/0.5)]"
       onKeyDown={(e) => {
         if (e.key === "Escape") {
           e.stopPropagation();
@@ -129,7 +129,7 @@ function Button({ primary, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement>
     <button
       type="button"
       {...p}
-      className={`rounded-md px-3 py-1 font-medium disabled:opacity-50 ${primary ? "bg-accent text-white" : "bg-ink/12 text-fg hover:bg-ink/18"}`}
+      className={`rounded-md px-3 py-1 font-medium disabled:opacity-50 ${primary ? "bg-accent text-on-accent" : "bg-ink/12 text-fg hover:bg-ink/18"}`}
     />
   );
 }

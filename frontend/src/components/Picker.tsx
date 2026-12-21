@@ -120,10 +120,10 @@ export function Picker({ id }: { id: string }) {
         tabIndex={-1}
         onKeyDown={onKeyDown}
         onMouseDown={(e) => e.stopPropagation()}
-        className="absolute flex w-[clamp(320px,55vw,560px)] flex-col gap-2.5 rounded-[10px] bg-sheet p-3 text-[11px] shadow-[0_8px_30px_rgb(0_0_0/0.6),inset_0_0_0_0.5px_rgb(255_255_255/0.15)] outline-none"
+        className="cl-sheet absolute flex w-[clamp(320px,55vw,560px)] flex-col gap-2.5 rounded-[10px] bg-sheet p-3 text-[11px] shadow-[0_8px_30px_rgb(0_0_0/0.6),inset_0_0_0_0.5px_rgb(255_255_255/0.15)] outline-none"
         style={pos ?? { visibility: "hidden" }}
       >
-        <div className="text-[12px] font-semibold">Add to favorites</div>
+        <div className="cl-label text-[12px] font-semibold">Add to favorites</div>
         <div role="listbox" aria-label="Tabs" className="flex flex-col">
           {tabs.map((t, i) => {
             const on = d.tabs.includes(t);

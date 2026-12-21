@@ -48,7 +48,7 @@ function Menu({ o }: { o: Extract<Overlay, { kind: "menu" }> }) {
         role="menu"
         aria-label={o.label}
         tabIndex={-1}
-        className="absolute min-w-[200px] rounded-md bg-menu p-1 text-[13px] shadow-[0_6px_24px_rgb(0_0_0/0.5),inset_0_0_0_0.5px_rgb(255_255_255/0.15)] outline-none backdrop-blur"
+        className="cl-sheet absolute min-w-[200px] rounded-md bg-menu p-1 text-[13px] shadow-[0_6px_24px_rgb(0_0_0/0.5),inset_0_0_0_0.5px_rgb(255_255_255/0.15)] outline-none backdrop-blur"
         style={{ left: pos.x, top: pos.y }}
         onMouseDown={(e) => e.stopPropagation()}
         onKeyDown={(e) => {
@@ -74,12 +74,12 @@ function Menu({ o }: { o: Extract<Overlay, { kind: "menu" }> }) {
               key={i}
               role="menuitem"
               aria-disabled={it.disabled || undefined}
-              className={`flex items-center justify-between gap-6 rounded px-2.5 py-[3px] ${it.disabled ? "text-fg-dim" : i === hot ? "bg-accent text-white" : it.destructive ? "text-danger" : "text-fg"}`}
+              className={`flex items-center justify-between gap-6 rounded px-2.5 py-[3px] ${it.disabled ? "text-fg-dim" : i === hot ? "cl-menu-hot bg-menu-hot text-menu-hot-fg" : it.destructive ? "text-danger" : "text-fg"}`}
               onMouseEnter={() => !it.disabled && setHot(i)}
               onClick={() => choose(it)}
             >
               <span>{it.label}</span>
-              {it.key ? <span className={i === hot ? "text-white/80" : "text-fg-muted"}>{it.key}</span> : null}
+              {it.key ? <span className={i === hot ? "text-menu-hot-fg/80" : "text-fg-muted"}>{it.key}</span> : null}
             </div>
           ),
         )}
@@ -94,14 +94,14 @@ function Dialog({ title, message, children }: { title: string; message: string; 
       <div
         role="alertdialog"
         aria-label={title}
-        className="w-[280px] rounded-xl bg-menu p-4 text-center shadow-[0_8px_30px_rgb(0_0_0/0.6),inset_0_0_0_0.5px_rgb(255_255_255/0.15)]"
+        className="cl-sheet relative w-[280px] rounded-xl bg-menu p-4 text-center shadow-[0_8px_30px_rgb(0_0_0/0.6),inset_0_0_0_0.5px_rgb(255_255_255/0.15)]"
         onMouseDown={(e) => e.stopPropagation()}
         onKeyDown={(e) => {
           e.stopPropagation();
           if (e.key === "Escape") (e.preventDefault(), close());
         }}
       >
-        <div className="text-[13px] font-semibold">{title}</div>
+        <div className="cl-label text-[13px] font-semibold">{title}</div>
         <div className="mt-1 text-[11px] text-fg-muted">{message}</div>
         {children}
       </div>
@@ -115,7 +115,7 @@ function Buttons({ action, destructive, onAction, disabled }: { action: string; 
       <button type="button" className="flex-1 rounded-md bg-ink/12 py-1 hover:bg-ink/18" onClick={close}>
         Cancel
       </button>
-      <button type="submit" disabled={disabled} className={`flex-1 rounded-md py-1 font-medium text-white disabled:opacity-50 ${destructive ? "bg-danger" : "bg-accent"}`} onClick={onAction}>
+      <button type="submit" disabled={disabled} className={`flex-1 rounded-md py-1 font-medium disabled:opacity-50 ${destructive ? "bg-danger text-white" : "bg-accent text-on-accent"}`} onClick={onAction}>
         {action}
       </button>
     </div>

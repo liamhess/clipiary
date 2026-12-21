@@ -28,7 +28,7 @@ func TestThemeSelection(t *testing.T) {
 	if got := a.Theme().ID; got != themes.Default {
 		t.Fatalf("theme %q, want the default", got)
 	}
-	if n := len(a.Themes()); n != 13 {
+	if n := len(a.Themes()); n != 17 {
 		t.Errorf("%d themes", n)
 	}
 	a.ReloadTheme()

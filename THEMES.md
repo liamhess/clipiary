@@ -19,6 +19,7 @@ Every section and field is optional. Omitted fields fall back to the default the
 | `effects` | object | Glow / shadow effects. |
 | `cornerRadii` | object | Corner radius for each UI element. |
 | `spacing` | object | Padding and spacing values. |
+| `style` | object | Shapes and decorations beyond the colors (Clipiary 2). |
 
 ## `options`
 
@@ -123,6 +124,11 @@ Flat hex colors (`#RRGGBB` or `#RRGGBBAA`) for small UI elements and foreground 
 | `separatorOpacity` | `0.35` | Opacity for separator lines. |
 | `separatorTextColor` | secondary text | Text color of named separator labels. `null` = uses `textSecondary`. |
 | `separatorTextOpacity` | `1.0` | Opacity for separator label text. |
+| `accentText` | `#FFFFFF` | Text on accent-filled buttons (dark for a bright accent). |
+| `menuBackground` | system | Background of menus, dialogs and settings popovers. |
+| `sheetBackground` | system | Background of the favorites picker, the keyboard cheat sheet, the preview and the update notes. |
+| `menuSelection` | accent | Background of a menu's highlighted entry. |
+| `menuSelectionText` | `accentText` | Text of a menu's highlighted entry. |
 
 ## `borders`
 
@@ -271,6 +277,40 @@ Font configuration for clipboard row text. Each sub-object is a **font spec** wi
 "fonts": {
   "row":     { "family": "Georgia", "size": 13, "weight": "regular" },
   "rowMono": { "family": "Fira Code", "size": 12 }
+}
+```
+
+## `style`
+
+A theme's look beyond its colors (new in Clipiary 2, after [kubewing](https://github.com/dguendisch/kubewing)'s themes; the built-in Elegant, Cyberpunk Blue, Cyberpunk Orange and Space Deck use it). Every field is optional; without them nothing changes. Their colors are the theme's own: the accent, the fills and borders above.
+
+| Field | Type | Description |
+|---|---|---|
+| `labelFont` | string | Font of the labels: the title, tabs, named separators, dialog and settings section titles (e.g. `"Avenir Next Condensed, DIN Condensed"`). |
+| `labelCase` | string | `"upper"`: the labels in uppercase. |
+| `labelTracking` | number | Letter spacing of the labels, in em (e.g. `0.12`). |
+| `corners` | string | `"chamfer"`: tabs and rows with two corners cut (their glows are cut with them), menus and sheets square. Set `cornerRadii` to `0` to go with it. |
+| `frame` | string | `"brackets"`: corner brackets on the content area, menus and sheets, and the selected tab lit with an accent line, all in the accent. |
+| `glow` | number | `0`–`1`: the brackets, the selected tab's text, menus and sheets glow in the accent. |
+| `backdrop` | string | `"grid"`: a faint grid in the accent over the panel. |
+| `scanlines` | bool | Scanlines and a vignette over the panel. |
+| `selection` | string | `"edge"`: the selected row and a menu's highlighted entry with an accent edge on the left. |
+| `surface` | string | `"metal"`: a brushed metal panel (`metal`), the header and footer engraved in it, tabs as metal plates. `"raised"`: the content area and search field as cards raised off the panel. |
+| `metal` | string | `surface: metal`: the metal's color (default `#3B4047`). |
+| `metalText` | string | `surface: metal`: the text on it (default `textPrimary`). |
+| `panels` | string | `"lcd"`: the content area and search field as inset displays: their text glowing, a dot matrix and glass over the list. Give them a dark fill and an inner shadow. |
+
+```json
+"style": {
+  "labelFont": "Avenir Next Condensed, DIN Condensed, Arial Narrow",
+  "labelCase": "upper",
+  "labelTracking": 0.12,
+  "corners": "chamfer",
+  "frame": "brackets",
+  "glow": 0.6,
+  "backdrop": "grid",
+  "scanlines": true,
+  "selection": "edge"
 }
 ```
 

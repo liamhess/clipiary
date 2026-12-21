@@ -14,7 +14,7 @@ export function Footer() {
   const status = footerStatus(settings, perms);
   const toggle = (kind: "keyboard") => setOverlay(overlay?.kind === kind ? undefined : { kind });
   return (
-    <div className="flex items-center gap-3 px-0.5 text-[11px] font-medium text-fg-muted">
+    <div className="cl-strip flex items-center gap-3 px-0.5 text-[11px] font-medium text-fg-muted">
       <div className="flex min-w-0 items-center gap-1.5" aria-label="Status" title={status.tip}>
         <span className={`size-1.5 shrink-0 rounded-full ${status.ok ? "bg-ready" : "bg-warning"}`} />
         {status.fix ? (

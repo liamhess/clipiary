@@ -1,5 +1,9 @@
 # Changelog
 ## [Unreleased]
+### Added
+- Four new themes from kubewing: Elegant, Cyberpunk Blue, Cyberpunk Orange and Space Deck
+- Themes can set a look beyond their colors (a `style` section, see THEMES.md): condensed uppercase labels, chamfered corners, corner brackets, glow, a grid and scanlines, brushed metal, raised cards and LCD displays
+
 ### Changed
 - Clipiary 2, rebuilt from the ground up: your history, favorites, tabs and settings come along on its first start (Clipiary 1's data stays as it was)
 - Clipiary 2 updates itself with its own updater, which checks every download before installing it

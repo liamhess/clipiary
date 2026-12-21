@@ -14,8 +14,8 @@ test("choosing a theme in the settings restyles the panel", async ({ page, conte
     await settings.goto("/?window=settings");
     const picker = settings.getByRole("combobox", { name: "Theme" });
     await expect(picker).toHaveValue("5BD84CA3-0593-46F5-80DF-E444D413BAE5");
-    // v1's twelve and Mine, then v1's own (imported; not v1's copy of a built-in)
-    await expect(picker.locator("option")).toHaveCount(14);
+    // v1's twelve, Mine and kubewing's four, then v1's own (imported; not v1's copy of a built-in)
+    await expect(picker.locator("option")).toHaveCount(18);
     await expect(picker.locator("optgroup[label='Your themes'] option")).toHaveText(["Nebula"]);
     await picker.selectOption({ label: "Nord" });
     await expect.poll(async () => ((await backend(page, "GetSettings")) as S).selectedThemeID).toBe("nord");

@@ -1,0 +1,70 @@
+{
+  "id": "elegant",
+  "name": "Elegant",
+  "options": {
+    "appearance": "dark",
+    "material": "none",
+    "overlayBlurRadius": 1,
+    "useSystemAccent": false
+  },
+  "fills": {
+    "panel": { "color": "#111111", "opacity": 1 },
+    "contentArea": { "color": "#252526", "opacity": 1 },
+    "tabBar": { "color": "#000000", "opacity": 0 },
+    "tabButtonSelected": { "color": "#333333", "opacity": 1 },
+    "rowSelected": { "color": "#3C3C3C", "opacity": 1 },
+    "rowHovered": { "color": "#3C3C3C", "opacity": 0.5 },
+    "card": { "color": "#252526", "opacity": 1 },
+    "overlay": { "color": "#000000", "opacity": 0.4 }
+  },
+  "colors": {
+    "accent": "#EC7414",
+    "textPrimary": "#D4D4D4",
+    "textSecondary": "#8A8A8A",
+    "textTertiary": "#5C5C5C",
+    "imageIndicator": "#E2C08D",
+    "statusReady": "#72C087",
+    "statusWarning": "#E5A448",
+    "searchHighlight": "#EC7414",
+    "searchHighlightBackground": "#6A8CAF",
+    "searchHighlightBackgroundOpacity": 0.3,
+    "separator": "#3C3C3C",
+    "separatorOpacity": 1,
+    "cardStroke": "#FFFFFF",
+    "cardStrokeOpacity": 0.05,
+    "pillBackground": "#FFFFFF",
+    "pillBackgroundOpacity": 0.08,
+    "shortcutKeyBackground": "#FFFFFF",
+    "shortcutKeyBackgroundOpacity": 0.06,
+    "gaugeUnfilled": "#8A8A8A",
+    "gaugeUnfilledOpacity": 0.2,
+    "menuBackground": "#252526F5",
+    "sheetBackground": "#252526",
+    "menuSelection": "#3C3C3C",
+    "menuSelectionText": "#FFFFFF"
+  },
+  "cornerRadii": {
+    "panel": 12,
+    "contentArea": 8,
+    "card": 8,
+    "tabBar": 8,
+    "row": 5,
+    "searchField": 8,
+    "tabButton": 6,
+    "pickerRow": 5,
+    "shortcutRecordField": 5,
+    "keyBadge": 3,
+    "separator": 5,
+    "gauge": 1
+  },
+  "spacing": {
+    "panelPadding": 10,
+    "sectionSpacing": 8,
+    "contentAreaPadding": 6,
+    "rowSpacing": 1,
+    "rowVerticalPadding": 6
+  },
+  "style": {
+    "surface": "raised"
+  }
+}

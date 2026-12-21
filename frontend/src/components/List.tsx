@@ -286,7 +286,7 @@ function Separator({ row }: { row: Row }) {
       </div>
     );
   return (
-    <div className="cl-separator flex items-center justify-center text-[10px] font-semibold" aria-label={`Separator ${row.text}`} onContextMenu={menu} onDoubleClick={rename}>
+    <div className="cl-separator cl-label flex items-center justify-center text-[10px] font-semibold" aria-label={`Separator ${row.text}`} onContextMenu={menu} onDoubleClick={rename}>
       {row.text}
     </div>
   );

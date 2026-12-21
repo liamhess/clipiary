@@ -9,8 +9,8 @@ import (
 
 func TestBuiltins(t *testing.T) {
 	all := All("")
-	if len(all) != 13 {
-		t.Fatalf("%d built-in themes, want v1's 12 and Mine", len(all))
+	if len(all) != 17 {
+		t.Fatalf("%d built-in themes, want v1's 12, Mine and kubewing's 4", len(all))
 	}
 	for i, th := range all {
 		if th.Custom || len(th.Data) == 0 {

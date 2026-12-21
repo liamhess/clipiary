@@ -74,6 +74,37 @@ export interface ThemeFile {
   cornerRadii?: Partial<Record<string, number>>;
   spacing?: Partial<Record<string, number>>;
   fonts?: { row?: FontSpec; rowMono?: FontSpec };
+  style?: Style;
+}
+
+/**
+ * A theme's look beyond its colors (v2's, after kubewing's style tokens): shapes
+ * and decorations theme.css draws from data attributes on the page's root.
+ */
+export interface Style {
+  /** labels (the title, tabs, separators, sheet and section titles): a font, "upper" case, tracking in em */
+  labelFont?: string;
+  labelCase?: string;
+  labelTracking?: number;
+  /** "chamfer": tabs and rows with two corners cut */
+  corners?: string;
+  /** "brackets": corner brackets on the content area, menus and sheets; the selected tab lit */
+  frame?: string;
+  /** 0–1: brackets, the selected tab, menus and sheets glow in the accent */
+  glow?: number;
+  /** "grid": a faint grid over the panel */
+  backdrop?: string;
+  /** scanlines and a vignette over the panel */
+  scanlines?: boolean;
+  /** "edge": the selected row and menu entry with an accent edge on the left */
+  selection?: string;
+  /** "metal": brushed metal panel, bevelled tabs; "raised": the content area a card raised off the panel */
+  surface?: string;
+  /** surface metal: the metal's color and the text on it */
+  metal?: string;
+  metalText?: string;
+  /** "lcd": the content area and search field as inset displays with glowing text */
+  panels?: string;
 }
 
 /** internal/themes.Theme */
@@ -305,6 +336,7 @@ export function resolve(t: ThemeFile, native: boolean, systemDark = true): Resol
   const hex = (k: string) => parseHex(typeof colors[k] === "string" ? (colors[k] as string) : undefined);
   const num = (k: string) => (typeof colors[k] === "number" ? (colors[k] as number) : undefined);
   const accent: Color = (o.useSystemAccent ?? true) ? SYSTEM_ACCENT : (hex("accent") ?? SYSTEM_ACCENT);
+  const accentText = hex("accentText") ?? [255, 255, 255, 1];
   const textPrimary = hex("textPrimary") ?? label[0]!;
   const textSecondary = hex("textSecondary") ?? label[1]!;
   const textTertiary = hex("textTertiary") ?? label[2]!;
@@ -340,7 +372,8 @@ export function resolve(t: ThemeFile, native: boolean, systemDark = true): Resol
         layers.unshift(solid(css(g.inner.color, g.inner.alpha * 0.25 * 0.9)));
       }
     }
-    return { bg: layers.join(", "), shadow: shadows(...sh), text: text ? `0 0 ${px(text.radius)} ${css(text.color, text.alpha)}` : "none" };
+    // no glow: the text's own (an LCD's)
+    return { bg: layers.join(", "), shadow: shadows(...sh), text: text ? `0 0 ${px(text.radius)} ${css(text.color, text.alpha)}` : "inherit" };
   };
   const selected = row(fills.rowSelected, 0.18, glow(e.selectedRowGlow), glow(e.selectedRowTextGlow));
   const hovered = row(fills.rowHovered, 0.09, glow(e.hoveredRowGlow), glow(e.hoveredRowTextGlow));
@@ -387,6 +420,7 @@ export function resolve(t: ThemeFile, native: boolean, systemDark = true): Resol
   const overlayFill = fill(fills.overlay ?? { color: "#000000", opacity: 0.15 }, [0, 0, 0, 1], 0.15);
   const tabFill = fills.tabButtonSelected ? fill(fills.tabButtonSelected, controlBackground, 1) : panelFill;
   const animated = o.animatedPanel ? (parseHex(o.animatedPanelColor) ?? accent) : undefined;
+  const st = style(t.style, textPrimary);
 
   const vars: Record<string, string> = {
     "color-scheme": dark ? "dark" : "light",
@@ -401,8 +435,11 @@ export function resolve(t: ThemeFile, native: boolean, systemDark = true): Resol
     "--color-highlight": css(hex("searchHighlight") ?? accent),
     "--color-ink": dark ? "#ffffff" : "#000000",
     "--color-well": dark ? "rgb(0 0 0 / 0.4)" : "rgb(0 0 0 / 0.06)",
-    "--color-menu": dark ? "rgb(44 44 46 / 0.95)" : "rgb(246 246 246 / 0.97)",
-    "--color-sheet": dark ? "#262626" : "#f4f4f4",
+    "--color-menu": css(hex("menuBackground") ?? (dark ? [44, 44, 46, 0.95] : [246, 246, 246, 0.97])),
+    "--color-sheet": css(hex("sheetBackground") ?? (dark ? [38, 38, 38, 1] : [244, 244, 244, 1])),
+    "--color-on-accent": css(accentText),
+    "--color-menu-hot": css(hex("menuSelection") ?? accent),
+    "--color-menu-hot-fg": css(hex("menuSelectionText") ?? accentText),
 
     "--panel-bg": panelBg,
     "--panel-shadow": shadows(borderShadow(border(b.panel)), panelGlow ? `0 0 ${px(panelGlow.radius)} ${css(panelGlow.color, panelGlow.alpha)}` : ""),
@@ -437,7 +474,7 @@ export function resolve(t: ThemeFile, native: boolean, systemDark = true): Resol
     "--key-bg": css(hex("shortcutKeyBackground") ?? [0, 0, 0, 1], num("shortcutKeyBackgroundOpacity") ?? 0.06),
     "--gauge-off": css(hex("gaugeUnfilled") ?? textSecondary, num("gaugeUnfilledOpacity") ?? 0.15),
     "--highlight-bg": highlightBg ? css(highlightBg, num("searchHighlightBackgroundOpacity") ?? 0.15) : "transparent",
-    "--highlight-shadow": highlightGlow ? `0 0 ${px(highlightGlow.radius)} ${css(highlightGlow.color, highlightGlow.alpha)}` : "none",
+    "--highlight-shadow": highlightGlow ? `0 0 ${px(highlightGlow.radius)} ${css(highlightGlow.color, highlightGlow.alpha)}` : "inherit",
     "--separator-bg": sepLayers.join(", "),
     "--separator-shadow": shadows(...sepShadow),
     "--separator-fg": css(hex("separatorTextColor") ?? textSecondary, num("separatorTextOpacity") ?? 1),
@@ -474,14 +511,47 @@ export function resolve(t: ThemeFile, native: boolean, systemDark = true): Resol
     "--font-row-mono": monoFont.family,
     "--font-row-mono-size": monoFont.size,
     "--font-row-mono-weight": monoFont.weight,
+    ...st.vars,
   };
   const attrs: Record<string, string> = {
     "data-theme": t.id,
     "data-appearance": dark ? "dark" : "light",
     "data-row-border": rowBorder.width > 0 ? (rowBorder.animation === "flash" || rowBorder.animation === "sweep" ? rowBorder.animation : "plain") : "none",
     "data-panel-anim": animated ? "on" : "off",
+    ...st.attrs,
   };
   return { vars, attrs, dark };
+}
+
+/**
+ * The style section as variables and attributes; every attribute always has a
+ * value (applyTheme doesn't remove the last theme's), an unknown one the plain look.
+ */
+export function style(s: Style | undefined, textPrimary: Color): { vars: Record<string, string>; attrs: Record<string, string> } {
+  const one = (v: string | undefined, of: string[], none: string) => (v !== undefined && of.includes(v) ? v : none);
+  const glow = Math.max(0, Math.min(1, s?.glow ?? 0));
+  const label = !!(s?.labelFont || s?.labelCase === "upper" || s?.labelTracking);
+  return {
+    vars: {
+      "--font-label": s?.labelFont ? `${s.labelFont}, var(--font-sans)` : "var(--font-sans)",
+      "--label-case": s?.labelCase === "upper" ? "uppercase" : "none",
+      "--label-tracking": s?.labelTracking ? `${round(s.labelTracking)}em` : "normal",
+      "--glow": String(round(glow)),
+      "--metal": css(parseHex(s?.metal) ?? [59, 64, 71, 1]),
+      "--metal-fg": css(parseHex(s?.metalText) ?? textPrimary),
+    },
+    attrs: {
+      "data-label": label ? "on" : "off",
+      "data-corners": one(s?.corners, ["chamfer"], "round"),
+      "data-frame": one(s?.frame, ["brackets"], "none"),
+      "data-glow": glow > 0 ? "on" : "off",
+      "data-backdrop": one(s?.backdrop, ["grid"], "none"),
+      "data-scanlines": s?.scanlines ? "on" : "off",
+      "data-selection": one(s?.selection, ["edge"], "fill"),
+      "data-surface": one(s?.surface, ["metal", "raised"], "flat"),
+      "data-panels": one(s?.panels, ["lcd"], "plain"),
+    },
+  };
 }
 
 let applied: string[] = [];

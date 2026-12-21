@@ -6,8 +6,8 @@ import { setOverlay, setTab, useApp } from "../store/store";
 /** "Clipiary" (the drag handle: the panel moves by it) and the tab bar. */
 export function Header() {
   return (
-    <div className="flex flex-col gap-1.5 px-0.5 pt-0.5">
-      <div className="flex items-center text-[13px] font-semibold" style={{ "--wails-draggable": "drag" } as React.CSSProperties}>
+    <div className="cl-strip flex flex-col gap-1.5 px-0.5 pt-0.5">
+      <div className="cl-label flex items-center text-[13px] font-semibold" style={{ "--wails-draggable": "drag" } as React.CSSProperties}>
         Clipiary
       </div>
       <TabBar />
@@ -31,7 +31,7 @@ function TabBar() {
             role="tab"
             aria-selected={on}
             data-selected={on ? "" : undefined}
-            className="cl-tab flex min-w-0 flex-1 items-center justify-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold text-fg-muted"
+            className="cl-tab cl-label flex min-w-0 flex-1 items-center justify-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold text-fg-muted"
             onClick={() => setTab(id)}
             onContextMenu={(e) => {
               e.preventDefault();
