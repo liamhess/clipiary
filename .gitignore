@@ -1,12 +1,10 @@
-.build/
-.tmp-home/
-.tmp/
 .claude/
-dist/
 .DS_Store
 .env
-Resources/AppIcon.iconset/
-__pycache__/
+# v1 (Swift) build output, if still around
+.tmp-home/
+.build/
+dist/
 
 # v2 (Go + Wails): repo-local toolchain caches and build output
 /.cache/

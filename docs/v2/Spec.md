@@ -1,7 +1,7 @@
 # Clipiary v2 — Feature spec
 
 The behaviour v2 must keep from v1 (Swift, ≤ 1.11.x). v1 source references are relative to
-`Sources/ClipiaryLib/` on `main`. "Fixed in v2" marks deliberate deviations from v1.
+`Sources/ClipiaryLib/` at the tag `v1.11.0`. "Fixed in v2" marks deliberate deviations from v1.
 
 ## 0. App
 

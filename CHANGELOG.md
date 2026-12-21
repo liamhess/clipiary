@@ -5,7 +5,7 @@
 - Themes can set a look beyond their colors (a `style` section, see THEMES.md): condensed uppercase labels, chamfered corners, corner brackets, glow, a grid and scanlines, brushed metal, raised cards and LCD displays
 
 ### Changed
-- Clipiary 2, rebuilt from the ground up: your history, favorites, tabs and settings come along on its first start (Clipiary 1's data stays as it was)
+- Clipiary 2, rebuilt from the ground up (much more faster as a result): your history, favorites, tabs and settings come along on its first start (Clipiary 1's data stays as it was)
 - Clipiary 2 updates itself with its own updater, which checks every download before installing it
 - Clipiary 2 needs Apple silicon; Intel Macs stay on Clipiary 1.11
 - Settings show a change at once, and Esc closes the settings window

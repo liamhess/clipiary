@@ -1,16 +1,16 @@
 #!/bin/bash
 # The v1 → v2 handoff on this Mac, before publishing it (docs/v2/Development.md, "Trying the handoff"):
 # builds 2.0.0 as v1's Sparkle will get it (this .env's signing identity, v1's SUPublicEDKey in it),
-# signs it with Sparkle's sign_update (v1's build left it in .build/; the key: Sparkle's in the login
-# keychain, or SPARKLE_PRIVATE_KEY), writes an appcast pointing at a local server and serves it.
-# Then a v1 built from main with CLIPIARY_APPCAST_URL=http://127.0.0.1:8765/appcast.xml and the same
+# signs it with Sparkle's sign_update (a v1 build leaves it in .build/, else SIGN_UPDATE; the key: Sparkle's
+# in the login keychain, or SPARKLE_PRIVATE_KEY), writes an appcast pointing at a local server and serves it.
+# Then a v1 (commit 42aa1c6) built with CLIPIARY_APPCAST_URL=http://127.0.0.1:8765/appcast.xml and the same
 # signing identity can update itself to it ("Check for Updates…").
 set -euo pipefail
 cd "$(dirname "$0")/.."
 port=${PORT:-8765}
 version=${VERSION:-2.0.0}
-sign_update=.build/artifacts/sparkle/Sparkle/bin/sign_update
-[[ -x $sign_update ]] || { echo "handoff-test: $sign_update is missing (build v1 on main once: swift build)" >&2; exit 1; }
+sign_update=${SIGN_UPDATE:-.build/artifacts/sparkle/Sparkle/bin/sign_update}
+[[ -x $sign_update ]] || { echo "handoff-test: $sign_update is missing (swift build in a v1 checkout leaves it in its .build/: SIGN_UPDATE=…)" >&2; exit 1; }
 pub=$(. ./.env 2>/dev/null; echo "${CLIPIARY_SPARKLE_PUBLIC_KEY:-}")
 [[ -n $pub ]] || { echo "handoff-test: CLIPIARY_SPARKLE_PUBLIC_KEY isn't in .env" >&2; exit 1; }
 

@@ -96,8 +96,10 @@ whoever is still on v1 gets 2.0.0, and v2's updater does the rest.
 Before tagging 2.0.0, on this Mac:
 
 1. `scripts/handoff-test.sh` builds 2.0.0 with `.env`'s identity and serves it with an appcast on
-   http://127.0.0.1:8765/ (Sparkle's key from the login keychain, or `SPARKLE_PRIVATE_KEY`).
-2. In a checkout of main (v1), with the same identity:
+   http://127.0.0.1:8765/ (Sparkle's key from the login keychain, or `SPARKLE_PRIVATE_KEY`; Sparkle's `sign_update`
+   from a v1 build's `.build/`, or `SIGN_UPDATE`).
+2. In a checkout of v1 (`git worktree add ../clipiary-v1 42aa1c6`: the last v1 commit, where the environment wins
+   over `.env`), with the same identity (copy `.env` there):
    `CLIPIARY_APPCAST_URL=http://127.0.0.1:8765/appcast.xml python3 tools/clipiary.py build`, start
    `dist/Clipiary.app`, "Check for Updates…".
 3. It offers 2.0.0 and installs it; Clipiary 2 starts with v1's history and settings, Accessibility and Input

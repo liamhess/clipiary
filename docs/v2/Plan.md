@@ -42,11 +42,11 @@ v1 updates through Sparkle from `appcast.xml` on `main` (raw.githubusercontent.c
 
 ## Left before 2.0.0
 
-- `go run ./internal/update/cmd/releasesign -keygen`: the secret `CLIPIARY_SIGNING_KEY`, `build/release-key.pub`.
-- The local handoff test.
-- Remove v1's Swift code and tooling (Sources/, Tests/, Package.*, tools/, Resources/, the old DEVELOPMENT.md; THEMES.md stays: v2's theme format)
-  and the Swift parts of CLAUDE.md; keep `appcast.xml`.
-- Merge v2 into main, `make release BUMP=major`.
+- ✅ `go run ./internal/update/cmd/releasesign -keygen`: the secret `CLIPIARY_SIGNING_KEY`, `build/release-key.pub`.
+- ✅ The local handoff test.
+- ✅ Remove v1's Swift code and tooling (Sources/, Tests/, Package.*, tools/, Resources/, the old DEVELOPMENT.md)
+  and the Swift parts of CLAUDE.md; `appcast.xml` and THEMES.md stay.
+- Merge v2 into main; a release candidate (`make release BUMP=major RC=1`), then `make release BUMP=major`.
 
 ## Open
 
