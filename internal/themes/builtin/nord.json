@@ -1,0 +1,101 @@
+{
+  "borders" : {
+
+  },
+  "colors" : {
+    "accent" : "#88C0D0",
+    "cardStroke" : "#88C0D0",
+    "cardStrokeOpacity" : 0.06,
+    "gaugeUnfilled" : "#616E88",
+    "gaugeUnfilledOpacity" : 0.2,
+    "imageIndicator" : "#EBCB8B",
+    "pillBackground" : "#7B88A0",
+    "pillBackgroundOpacity" : 0.14,
+    "searchHighlight" : "#AEE35F",
+    "searchHighlightBackground" : "#88C0D0",
+    "searchHighlightBackgroundOpacity" : 0,
+    "shortcutKeyBackground" : "#272C36",
+    "shortcutKeyBackgroundOpacity" : 0.5,
+    "statusReady" : "#A3BE8C",
+    "statusWarning" : "#EBCB8B"
+  },
+  "cornerRadii" : {
+    "card" : 8,
+    "contentArea" : 10,
+    "gauge" : 1,
+    "keyBadge" : 3,
+    "panel" : 12,
+    "pickerRow" : 5,
+    "row" : 6,
+    "searchField" : 6,
+    "separator" : 6,
+    "shortcutRecordField" : 5,
+    "tabBar" : 8,
+    "tabButton" : 6
+  },
+  "effects" : {
+    "searchHighlightTextGlow" : {
+      "color" : "#AEE35F",
+      "opacity" : 0.67,
+      "radius" : 5
+    }
+  },
+  "fills" : {
+    "card" : {
+      "color" : "#272C36",
+      "opacity" : 0.6
+    },
+    "contentArea" : {
+      "color" : "#2E3440"
+    },
+    "overlay" : {
+      "color" : "#1D2128",
+      "opacity" : 0.55
+    },
+    "panel" : {
+      "color" : "#475164",
+      "opacity" : 1
+    },
+    "rowHovered" : {
+      "color" : "#88C0D0",
+      "opacity" : 0.07
+    },
+    "rowSelected" : {
+      "color" : "#88C0D0",
+      "opacity" : 0.16
+    },
+    "tabBar" : {
+      "color" : "#272C36",
+      "opacity" : 0.6
+    }
+  },
+  "fonts" : {
+    "row" : {
+
+    },
+    "rowMono" : {
+
+    }
+  },
+  "id" : "nord",
+  "name" : "Nord",
+  "options" : {
+    "animatedPanel" : false,
+    "appearance" : "dark",
+    "material" : "none",
+    "overlayBlurRadius" : 1,
+    "useSystemAccent" : false
+  },
+  "spacing" : {
+    "contentAreaPadding" : 10,
+    "panelPadding" : 12,
+    "rowDetailsSpacing" : 3,
+    "rowHorizontalPadding" : 8,
+    "rowSpacing" : 2,
+    "rowVerticalPadding" : 8,
+    "sectionSpacing" : 12,
+    "separatorHeight" : 22,
+    "separatorInset" : 12,
+    "separatorThickness" : 3
+  }
+}

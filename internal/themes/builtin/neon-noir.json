@@ -1,0 +1,132 @@
+{
+  "borders" : {
+    "panel" : {
+      "color" : "#FF2D6F",
+      "opacity" : 0.25,
+      "width" : 1
+    },
+    "selectedRow" : {
+      "animation" : "sweep",
+      "color" : "#FF2D6F",
+      "opacity" : 0.5,
+      "width" : 1
+    }
+  },
+  "colors" : {
+    "accent" : "#FF2D6F",
+    "cardStroke" : "#FF2D6F",
+    "cardStrokeOpacity" : 0.12,
+    "gaugeUnfilled" : "#FF2D6F",
+    "gaugeUnfilledOpacity" : 0.1,
+    "imageIndicator" : "#00E5FF",
+    "pillBackground" : "#FF2D6F",
+    "pillBackgroundOpacity" : 0.12,
+    "shortcutKeyBackground" : "#FF2D6F",
+    "shortcutKeyBackgroundOpacity" : 0.08,
+    "statusReady" : "#00E676",
+    "statusWarning" : "#FFD600"
+  },
+  "cornerRadii" : {
+    "card" : 6,
+    "contentArea" : 8,
+    "gauge" : 1,
+    "keyBadge" : 2,
+    "panel" : 10,
+    "pickerRow" : 3,
+    "row" : 4,
+    "searchField" : 4,
+    "separator" : 6,
+    "shortcutRecordField" : 3,
+    "tabBar" : 6,
+    "tabButton" : 4
+  },
+  "effects" : {
+    "hoveredRowGlow" : {
+      "color" : "#FF2D6F",
+      "innerOpacity" : 0.5,
+      "innerRadius" : 2,
+      "opacity" : 0.15,
+      "radius" : 7
+    },
+    "selectedRowGlow" : {
+      "color" : "#FF2D6F",
+      "innerOpacity" : 0.85,
+      "innerRadius" : 3,
+      "opacity" : 0.3,
+      "radius" : 14
+    }
+  },
+  "fills" : {
+    "card" : {
+      "color" : "#08080C",
+      "opacity" : 0.7
+    },
+    "contentArea" : {
+      "from" : "top",
+      "gradient" : [
+        "#0D0D12",
+        "#080810"
+      ],
+      "opacity" : 0.95,
+      "to" : "bottom"
+    },
+    "overlay" : {
+      "color" : "#000000",
+      "opacity" : 0.65
+    },
+    "panel" : {
+      "from" : "top",
+      "gradient" : [
+        "#0D0D12",
+        "#080810"
+      ],
+      "opacity" : 0.95,
+      "to" : "bottom"
+    },
+    "rowHovered" : {
+      "color" : "#FF2D6F",
+      "opacity" : 0.08
+    },
+    "rowSelected" : {
+      "color" : "#FF2D6F",
+      "opacity" : 0.18
+    },
+    "tabBar" : {
+      "color" : "#08080C",
+      "opacity" : 0.7
+    },
+    "tabButtonSelected" : {
+      "color" : "#FF2D6F",
+      "opacity" : 0.4
+    }
+  },
+  "fonts" : {
+    "row" : {
+
+    },
+    "rowMono" : {
+
+    }
+  },
+  "id" : "neon-noir",
+  "name" : "Neon Noir",
+  "options" : {
+    "animatedPanel" : false,
+    "appearance" : "dark",
+    "material" : "none",
+    "overlayBlurRadius" : 1,
+    "useSystemAccent" : false
+  },
+  "spacing" : {
+    "contentAreaPadding" : 8,
+    "panelPadding" : 10,
+    "rowDetailsSpacing" : 3,
+    "rowHorizontalPadding" : 8,
+    "rowSpacing" : 1,
+    "rowVerticalPadding" : 6,
+    "sectionSpacing" : 10,
+    "separatorHeight" : 22,
+    "separatorInset" : 12,
+    "separatorThickness" : 3
+  }
+}

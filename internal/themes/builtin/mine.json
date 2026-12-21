@@ -1,0 +1,169 @@
+{
+  "borders" : {
+    "selectedRow" : {
+      "animation" : "flash",
+      "color" : "#FFFFFF",
+      "dash" : [
+        6,
+        1
+      ],
+      "opacity" : 0.4,
+      "width" : 1
+    }
+  },
+  "colors" : {
+    "accent" : "#007AFF",
+    "cardStroke" : "#FFFFFF",
+    "cardStrokeOpacity" : 0.08,
+    "gaugeUnfilled" : "#FFFFFF",
+    "gaugeUnfilledOpacity" : 0.15,
+    "imageIndicator" : "#FF9500",
+    "pillBackground" : "#FFFFFF",
+    "pillBackgroundOpacity" : 0.12,
+    "searchHighlight" : "#FFCC00",
+    "searchHighlightBackgroundOpacity" : 0.15,
+    "shortcutKeyBackground" : "#000000",
+    "shortcutKeyBackgroundOpacity" : 0.06,
+    "statusReady" : "#34C759",
+    "statusWarning" : "#FF9500"
+  },
+  "cornerRadii" : {
+    "card" : 10,
+    "contentArea" : 12,
+    "gauge" : 1,
+    "keyBadge" : 3,
+    "panel" : 14,
+    "pickerRow" : 6,
+    "row" : 8,
+    "searchField" : 8,
+    "separator" : 6,
+    "shortcutRecordField" : 6,
+    "tabBar" : 10,
+    "tabButton" : 8
+  },
+  "effects" : {
+    "contentAreaInnerShadow" : {
+      "color" : "#000000",
+      "opacity" : 0.8,
+      "radius" : 3,
+      "x" : 3,
+      "y" : 1
+    },
+    "hoveredRowGlow" : {
+      "color" : "#C0C0C0",
+      "innerOpacity" : 0.37,
+      "innerRadius" : 2,
+      "opacity" : 0.05,
+      "radius" : 8
+    },
+    "searchFieldInnerShadow" : {
+      "color" : "#000000",
+      "opacity" : 0.8,
+      "radius" : 3,
+      "x" : 3,
+      "y" : 1
+    },
+    "searchHighlightTextGlow" : {
+      "color" : "#FFCC00",
+      "opacity" : 0.8,
+      "radius" : 5
+    },
+    "selectedRowGlow" : {
+      "color" : "#0096FF",
+      "innerOpacity" : 0.85,
+      "innerRadius" : 3,
+      "opacity" : 0.4,
+      "radius" : 10
+    },
+    "separatorGlow" : {
+      "color" : "#EEEEFF",
+      "innerOpacity" : 0.1,
+      "innerRadius" : 1,
+      "opacity" : 0.05,
+      "radius" : 2
+    },
+    "tabBarInnerShadow" : {
+      "color" : "#000000",
+      "opacity" : 0.8,
+      "radius" : 1,
+      "x" : 1,
+      "y" : 1
+    }
+  },
+  "fills" : {
+    "card" : {
+      "color" : "#000000",
+      "opacity" : 0.15
+    },
+    "contentArea" : {
+      "color" : "#000000",
+      "opacity" : 0.76,
+      "textureBlendMode" : "overlay",
+      "textureOpacity" : 1,
+      "textureScale" : 1.7912840413723292
+    },
+    "overlay" : {
+      "color" : "#000000",
+      "opacity" : 0.45
+    },
+    "panel" : {
+      "color" : "#5E5E5E",
+      "opacity" : 1,
+      "textureBlendMode" : "overlay",
+      "textureOpacity" : 0,
+      "textureScale" : 0.18720710949310027
+    },
+    "rowHovered" : {
+      "color" : "#C0C0C0",
+      "opacity" : 0
+    },
+    "rowSelected" : {
+      "opacity" : 0,
+      "textureBlendMode" : "normal",
+      "textureScale" : 1.1833415503640778
+    },
+    "tabBar" : {
+      "color" : "#1E1E1E",
+      "opacity" : 0.85,
+      "textureBlendMode" : "overlay",
+      "textureOpacity" : 1,
+      "textureScale" : 0.26263668523296274
+    },
+    "tabButtonSelected" : {
+      "color" : "#FFFFFF",
+      "opacity" : 0.27,
+      "textureScale" : 0.5304181509067358
+    }
+  },
+  "fonts" : {
+    "row" : {
+
+    },
+    "rowMono" : {
+
+    }
+  },
+  "id" : "5BD84CA3-0593-46F5-80DF-E444D413BAE5",
+  "name" : "Mine",
+  "options" : {
+    "animatedPanel" : false,
+    "animatedPanelColor" : "#FFFFFF",
+    "animatedPanelPeriod" : 10,
+    "appearance" : "dark",
+    "material" : "none",
+    "overlayBlurRadius" : 1,
+    "useSystemAccent" : true
+  },
+  "spacing" : {
+    "contentAreaPadding" : 8,
+    "panelPadding" : 10,
+    "rowDetailsSpacing" : 3,
+    "rowHorizontalPadding" : 8,
+    "rowSpacing" : 1,
+    "rowVerticalPadding" : 6,
+    "sectionSpacing" : 10,
+    "separatorHeight" : 19,
+    "separatorInset" : 10,
+    "separatorThickness" : 4
+  }
+}

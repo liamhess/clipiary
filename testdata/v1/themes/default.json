@@ -1,0 +1,87 @@
+{
+  "borders" : {
+
+  },
+  "colors" : {
+    "searchHighlightBackground" : "#007AFF",
+    "searchHighlightBackgroundOpacity" : 0
+  },
+  "cornerRadii" : {
+    "card" : 10,
+    "contentArea" : 12,
+    "gauge" : 1,
+    "keyBadge" : 3,
+    "panel" : 14,
+    "pickerRow" : 6,
+    "row" : 8,
+    "searchField" : 8,
+    "separator" : 6,
+    "shortcutRecordField" : 6,
+    "tabBar" : 10,
+    "tabButton" : 8
+  },
+  "effects" : {
+    "searchHighlightTextGlow" : {
+      "color" : "#0096FF",
+      "opacity" : 0.8,
+      "radius" : 8
+    }
+  },
+  "fills" : {
+    "card" : {
+      "color" : "#000000",
+      "opacity" : 0.15
+    },
+    "contentArea" : {
+      "color" : "#1E1E1E",
+      "opacity" : 0.85
+    },
+    "overlay" : {
+      "color" : "#000000",
+      "opacity" : 0.15
+    },
+    "panel" : {
+      "color" : "#1E1E1E",
+      "opacity" : 0.85
+    },
+    "rowHovered" : {
+      "opacity" : 0.09
+    },
+    "rowSelected" : {
+      "opacity" : 0.3
+    },
+    "tabBar" : {
+      "color" : "#000000",
+      "opacity" : 0.05
+    }
+  },
+  "fonts" : {
+    "row" : {
+
+    },
+    "rowMono" : {
+
+    }
+  },
+  "id" : "default",
+  "name" : "Default",
+  "options" : {
+    "animatedPanel" : false,
+    "appearance" : "dark",
+    "material" : "regular",
+    "overlayBlurRadius" : 1,
+    "useSystemAccent" : true
+  },
+  "spacing" : {
+    "contentAreaPadding" : 10,
+    "panelPadding" : 12,
+    "rowDetailsSpacing" : 3,
+    "rowHorizontalPadding" : 8,
+    "rowSpacing" : 2,
+    "rowVerticalPadding" : 8,
+    "sectionSpacing" : 12,
+    "separatorHeight" : 22,
+    "separatorInset" : 12,
+    "separatorThickness" : 3
+  }
+}

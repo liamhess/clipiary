@@ -1,0 +1,129 @@
+{
+  "borders" : {
+    "selectedRow" : {
+      "animation" : "flash",
+      "color" : "#FFFFFF",
+      "dash" : [
+        6,
+        1
+      ],
+      "opacity" : 0.4,
+      "width" : 1
+    }
+  },
+  "colors" : {
+    "searchHighlight" : "#FFCC00"
+  },
+  "cornerRadii" : {
+    "card" : 10,
+    "contentArea" : 12,
+    "gauge" : 1,
+    "keyBadge" : 3,
+    "panel" : 14,
+    "pickerRow" : 6,
+    "row" : 8,
+    "searchField" : 8,
+    "separator" : 6,
+    "shortcutRecordField" : 6,
+    "tabBar" : 10,
+    "tabButton" : 8
+  },
+  "effects" : {
+    "hoveredRowGlow" : {
+      "color" : "#7C9AA7",
+      "innerOpacity" : 0.6,
+      "innerRadius" : 2,
+      "opacity" : 0.3,
+      "radius" : 8
+    },
+    "selectedRowGlow" : {
+      "color" : "#FF6A00",
+      "innerOpacity" : 0.85,
+      "innerRadius" : 3,
+      "opacity" : 0.4,
+      "radius" : 10
+    }
+  },
+  "fills" : {
+    "card" : {
+      "color" : "#000000",
+      "opacity" : 0.15
+    },
+    "contentArea" : {
+      "mesh" : [
+        "#200010",
+        "#100030",
+        "#001020",
+        "#280020",
+        "#0C1840",
+        "#003030",
+        "#100010",
+        "#080C28",
+        "#041818"
+      ],
+      "meshColumns" : 3,
+      "meshRows" : 3
+    },
+    "overlay" : {
+      "color" : "#000000",
+      "opacity" : 0.15
+    },
+    "panel" : {
+      "mesh" : [
+        "#200010",
+        "#100030",
+        "#001020",
+        "#280020",
+        "#0C1840",
+        "#003030",
+        "#100010",
+        "#080C28",
+        "#041818"
+      ],
+      "meshColumns" : 3,
+      "meshRows" : 3
+    },
+    "rowHovered" : {
+      "opacity" : 0.09
+    },
+    "rowSelected" : {
+      "opacity" : 0.18
+    },
+    "tabBar" : {
+      "color" : "#777777",
+      "opacity" : 0.3
+    },
+    "tabButtonSelected" : {
+      "color" : "#222222",
+      "opacity" : 0.9
+    }
+  },
+  "fonts" : {
+    "row" : {
+
+    },
+    "rowMono" : {
+
+    }
+  },
+  "id" : "future-color",
+  "name" : "Future Color",
+  "options" : {
+    "animatedPanel" : false,
+    "appearance" : "dark",
+    "material" : "regular",
+    "useSystemAccent" : true
+  },
+  "spacing" : {
+    "contentAreaPadding" : 8,
+    "panelPadding" : 10,
+    "rowDetailsSpacing" : 3,
+    "rowHorizontalPadding" : 8,
+    "rowSpacing" : 1,
+    "rowVerticalPadding" : 6,
+    "sectionSpacing" : 10,
+    "separatorHeight" : 22,
+    "separatorInset" : 12,
+    "separatorThickness" : 3
+  }
+}

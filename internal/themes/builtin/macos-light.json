@@ -1,0 +1,99 @@
+{
+  "borders" : {
+    "selectedRow" : {
+      "color" : "#000000",
+      "opacity" : 0.3,
+      "width" : 1
+    }
+  },
+  "colors" : {
+    "accent" : "#007AFF",
+    "cardStroke" : "#000000",
+    "cardStrokeOpacity" : 0.06,
+    "gaugeUnfilledOpacity" : 0.1,
+    "imageIndicator" : "#FF9500",
+    "pillBackgroundOpacity" : 0.08,
+    "searchHighlight" : "#0096FF",
+    "shortcutKeyBackground" : "#000000",
+    "shortcutKeyBackgroundOpacity" : 0.04,
+    "statusReady" : "#34C759",
+    "statusWarning" : "#FF9500"
+  },
+  "cornerRadii" : {
+    "card" : 10,
+    "contentArea" : 12,
+    "gauge" : 1,
+    "keyBadge" : 3,
+    "panel" : 14,
+    "pickerRow" : 6,
+    "row" : 8,
+    "searchField" : 8,
+    "separator" : 6,
+    "shortcutRecordField" : 6,
+    "tabBar" : 10,
+    "tabButton" : 8
+  },
+  "effects" : {
+
+  },
+  "fills" : {
+    "card" : {
+      "color" : "#000000",
+      "opacity" : 0.04
+    },
+    "contentArea" : {
+      "opacity" : 0
+    },
+    "overlay" : {
+      "color" : "#000000",
+      "opacity" : 0.12
+    },
+    "panel" : {
+      "opacity" : 0
+    },
+    "rowHovered" : {
+      "opacity" : 0.06
+    },
+    "rowSelected" : {
+      "color" : "#929292",
+      "opacity" : 0.84
+    },
+    "tabBar" : {
+      "color" : "#000000",
+      "opacity" : 0.05
+    },
+    "tabButtonSelected" : {
+      "color" : "#FFFFFF",
+      "opacity" : 0.5
+    }
+  },
+  "fonts" : {
+    "row" : {
+
+    },
+    "rowMono" : {
+
+    }
+  },
+  "id" : "macos-light",
+  "name" : "macOS Light",
+  "options" : {
+    "animatedPanel" : false,
+    "appearance" : "light",
+    "material" : "regular",
+    "overlayBlurRadius" : 1,
+    "useSystemAccent" : true
+  },
+  "spacing" : {
+    "contentAreaPadding" : 10,
+    "panelPadding" : 12,
+    "rowDetailsSpacing" : 3,
+    "rowHorizontalPadding" : 8,
+    "rowSpacing" : 2,
+    "rowVerticalPadding" : 8,
+    "sectionSpacing" : 12,
+    "separatorHeight" : 22,
+    "separatorInset" : 12,
+    "separatorThickness" : 3
+  }
+}

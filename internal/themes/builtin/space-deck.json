@@ -1,0 +1,86 @@
+{
+  "id": "space-deck",
+  "name": "Space Deck",
+  "options": {
+    "appearance": "dark",
+    "material": "none",
+    "overlayBlurRadius": 1,
+    "useSystemAccent": false
+  },
+  "fills": {
+    "panel": { "color": "#2A2E33", "opacity": 1 },
+    "contentArea": { "gradient": ["#101E2E", "#060B11", "#060B11"], "from": "top", "to": "bottom", "opacity": 1 },
+    "tabBar": { "color": "#000000", "opacity": 0 },
+    "tabButtonSelected": { "color": "#1D3B5A", "opacity": 1 },
+    "rowSelected": { "color": "#2F6FD6", "opacity": 1 },
+    "rowHovered": { "color": "#2F6FD6", "opacity": 0.25 },
+    "card": { "color": "#060B11", "opacity": 0.6 },
+    "overlay": { "color": "#000000", "opacity": 0.45 }
+  },
+  "colors": {
+    "accent": "#5AA9FF",
+    "accentText": "#061019",
+    "textPrimary": "#D8E2EC",
+    "textSecondary": "#8594A3",
+    "textTertiary": "#5A6673",
+    "imageIndicator": "#C9A7FF",
+    "statusReady": "#6EF08A",
+    "statusWarning": "#FFB03A",
+    "searchHighlight": "#8FDCFF",
+    "searchHighlightBackground": "#2F6FD6",
+    "searchHighlightBackgroundOpacity": 0.45,
+    "separator": "#16232F",
+    "separatorOpacity": 1,
+    "cardStroke": "#000000",
+    "cardStrokeOpacity": 0.6,
+    "pillBackground": "#5AA9FF",
+    "pillBackgroundOpacity": 0.12,
+    "shortcutKeyBackground": "#000000",
+    "shortcutKeyBackgroundOpacity": 0.3,
+    "gaugeUnfilled": "#8594A3",
+    "gaugeUnfilledOpacity": 0.2,
+    "menuBackground": "#2B2C2F",
+    "sheetBackground": "#2B2C2F",
+    "menuSelection": "#2F6FD6",
+    "menuSelectionText": "#FFFFFF"
+  },
+  "borders": {
+    "contentArea": { "color": "#000000", "width": 1, "opacity": 0.92 },
+    "searchField": { "color": "#000000", "width": 1, "opacity": 0.92 }
+  },
+  "effects": {
+    "contentAreaInnerShadow": { "color": "#000000", "radius": 14, "opacity": 0.85 },
+    "searchFieldInnerShadow": { "color": "#000000", "radius": 8, "opacity": 0.85 }
+  },
+  "cornerRadii": {
+    "panel": 10,
+    "contentArea": 5,
+    "card": 6,
+    "tabBar": 6,
+    "row": 3,
+    "searchField": 5,
+    "tabButton": 6,
+    "pickerRow": 4,
+    "shortcutRecordField": 5,
+    "keyBadge": 3,
+    "separator": 4,
+    "gauge": 1
+  },
+  "spacing": {
+    "panelPadding": 10,
+    "sectionSpacing": 10,
+    "contentAreaPadding": 6,
+    "rowSpacing": 1,
+    "rowVerticalPadding": 6
+  },
+  "style": {
+    "labelFont": "Avenir Next Condensed, Eurostile, Arial Narrow",
+    "labelCase": "upper",
+    "labelTracking": 0.14,
+    "glow": 0.5,
+    "surface": "metal",
+    "metal": "#2A2E33",
+    "metalText": "#E3E8EE",
+    "panels": "lcd"
+  }
+}

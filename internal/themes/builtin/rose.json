@@ -1,0 +1,98 @@
+{
+  "borders" : {
+
+  },
+  "colors" : {
+    "accent" : "#E8A0BF",
+    "cardStroke" : "#E8A0BF",
+    "cardStrokeOpacity" : 0.08,
+    "gaugeUnfilled" : "#8A7580",
+    "gaugeUnfilledOpacity" : 0.15,
+    "imageIndicator" : "#F0C987",
+    "pillBackground" : "#C4909A",
+    "pillBackgroundOpacity" : 0.14,
+    "searchHighlight" : "#FAACCE",
+    "searchHighlightBackground" : "#E8A0BF",
+    "searchHighlightBackgroundOpacity" : 0,
+    "shortcutKeyBackground" : "#3A2A30",
+    "shortcutKeyBackgroundOpacity" : 0.5,
+    "statusReady" : "#A8D8A8",
+    "statusWarning" : "#F0C987"
+  },
+  "cornerRadii" : {
+    "card" : 10,
+    "contentArea" : 12,
+    "gauge" : 1,
+    "keyBadge" : 3,
+    "panel" : 14,
+    "pickerRow" : 6,
+    "row" : 8,
+    "searchField" : 8,
+    "separator" : 6,
+    "shortcutRecordField" : 6,
+    "tabBar" : 10,
+    "tabButton" : 8
+  },
+  "effects" : {
+
+  },
+  "fills" : {
+    "card" : {
+      "color" : "#231C20",
+      "opacity" : 0.6
+    },
+    "contentArea" : {
+      "color" : "#2A2025",
+      "opacity" : 0.84
+    },
+    "overlay" : {
+      "color" : "#1A1418",
+      "opacity" : 0.5
+    },
+    "panel" : {
+      "color" : "#4B3943",
+      "opacity" : 0.98
+    },
+    "rowHovered" : {
+      "color" : "#E8A0BF",
+      "opacity" : 0.07
+    },
+    "rowSelected" : {
+      "color" : "#E8A0BF",
+      "opacity" : 0.16
+    },
+    "tabBar" : {
+      "color" : "#2F262C",
+      "opacity" : 0.78
+    }
+  },
+  "fonts" : {
+    "row" : {
+
+    },
+    "rowMono" : {
+
+    }
+  },
+  "id" : "rose",
+  "name" : "Rose",
+  "options" : {
+    "animatedPanel" : false,
+    "appearance" : "dark",
+    "material" : "none",
+    "overlayBlurRadius" : 1,
+    "useSystemAccent" : false
+  },
+  "spacing" : {
+    "contentAreaPadding" : 10,
+    "panelPadding" : 12,
+    "rowDetailsSpacing" : 3,
+    "rowHorizontalPadding" : 8,
+    "rowSpacing" : 2,
+    "rowVerticalPadding" : 8,
+    "sectionSpacing" : 12,
+    "separatorHeight" : 22,
+    "separatorInset" : 12,
+    "separatorThickness" : 3
+  }
+}

@@ -1,1 +1,0 @@
-"""Clipiary automation tooling."""

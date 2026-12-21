@@ -1,0 +1,135 @@
+{
+  "borders" : {
+
+  },
+  "colors" : {
+    "accent" : "#4EA8DE",
+    "cardStroke" : "#4EA8DE",
+    "cardStrokeOpacity" : 0.08,
+    "gaugeUnfilled" : "#4EA8DE",
+    "gaugeUnfilledOpacity" : 0.12,
+    "imageIndicator" : "#7DCFFF",
+    "pillBackground" : "#4EA8DE",
+    "pillBackgroundOpacity" : 0.12,
+    "shortcutKeyBackground" : "#080820",
+    "shortcutKeyBackgroundOpacity" : 0.5,
+    "statusReady" : "#73DACA",
+    "statusWarning" : "#E0AF68"
+  },
+  "cornerRadii" : {
+    "card" : 12,
+    "contentArea" : 14,
+    "gauge" : 2,
+    "keyBadge" : 4,
+    "panel" : 16,
+    "pickerRow" : 8,
+    "row" : 10,
+    "searchField" : 10,
+    "shortcutRecordField" : 8,
+    "tabBar" : 12,
+    "tabButton" : 10
+  },
+  "effects" : {
+    "hoveredRowGlow" : {
+      "color" : "#4EA8DE",
+      "innerOpacity" : 0.4,
+      "innerRadius" : 1.5,
+      "opacity" : 0.15,
+      "radius" : 4
+    },
+    "panelGlow" : {
+      "color" : "#1E0048",
+      "opacity" : 0.35,
+      "radius" : 24
+    },
+    "selectedRowGlow" : {
+      "color" : "#4EA8DE",
+      "innerOpacity" : 0.65,
+      "innerRadius" : 2,
+      "opacity" : 0.3,
+      "radius" : 8
+    }
+  },
+  "fills" : {
+    "card" : {
+      "color" : "#040A18",
+      "opacity" : 0.5
+    },
+    "contentArea" : {
+      "mesh" : [
+        "#120030",
+        "#0A1A40",
+        "#003030",
+        "#1E0048",
+        "#0C1E48",
+        "#004040",
+        "#0A0818",
+        "#081428",
+        "#041818"
+      ],
+      "meshColumns" : 3,
+      "meshRows" : 3
+    },
+    "overlay" : {
+      "color" : "#030810",
+      "opacity" : 0.6
+    },
+    "panel" : {
+      "mesh" : [
+        "#120030",
+        "#0A1A40",
+        "#003030",
+        "#1E0048",
+        "#0C1E48",
+        "#004040",
+        "#0A0818",
+        "#081428",
+        "#041818"
+      ],
+      "meshColumns" : 3,
+      "meshRows" : 3
+    },
+    "rowHovered" : {
+      "color" : "#4EA8DE",
+      "opacity" : 0.07
+    },
+    "rowSelected" : {
+      "color" : "#4EA8DE",
+      "opacity" : 0.15
+    },
+    "tabBar" : {
+      "color" : "#040A18",
+      "opacity" : 0.5
+    },
+    "tabButtonSelected" : {
+      "color" : "#4EA8DE",
+      "opacity" : 0.2
+    }
+  },
+  "fonts" : {
+    "row" : {
+
+    },
+    "rowMono" : {
+
+    }
+  },
+  "id" : "nebula",
+  "name" : "Nebula",
+  "options" : {
+    "animatedPanel" : false,
+    "appearance" : "dark",
+    "material" : "none",
+    "useSystemAccent" : false
+  },
+  "spacing" : {
+    "contentAreaPadding" : 10,
+    "panelPadding" : 12,
+    "rowDetailsSpacing" : 3,
+    "rowHorizontalPadding" : 8,
+    "rowSpacing" : 2,
+    "rowVerticalPadding" : 8,
+    "sectionSpacing" : 12,
+    "separatorThickness" : 3
+  }
+}

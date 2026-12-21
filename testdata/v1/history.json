@@ -1,0 +1,110 @@
+[
+ {
+  "id": "00000000-0000-4000-8000-000000000001",
+  "text": "resources.gardener.cloud/ignore=true",
+  "source": "clipboard",
+  "appName": "Ghostty",
+  "createdAt": "2026-12-20T11:00:00Z",
+  "favoriteTabs": [
+   "Snippets"
+  ],
+  "monospace": true,
+  "wasPasted": false,
+  "pasteCount": 0,
+  "isSeparator": false,
+  "bundleID": "com.mitchellh.ghostty",
+  "snippetDescription": "annotation for different managed resources",
+  "sortIndex": 100
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000002",
+  "text": "Annotations",
+  "source": "clipboard",
+  "appName": "Clipiary",
+  "createdAt": "2026-12-20T10:59:00Z",
+  "favoriteTabs": [
+   "Snippets"
+  ],
+  "monospace": false,
+  "wasPasted": false,
+  "pasteCount": 0,
+  "isSeparator": true,
+  "bundleID": "dev.liamhess.clipiary",
+  "sortIndex": 50
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000003",
+  "text": "gardener.cloud/operation=reconcile",
+  "source": "clipboard",
+  "appName": "Ghostty",
+  "createdAt": "2026-12-20T10:58:00Z",
+  "favoriteTabs": [
+   "Snippets"
+  ],
+  "monospace": true,
+  "wasPasted": false,
+  "pasteCount": 0,
+  "isSeparator": false,
+  "bundleID": "com.mitchellh.ghostty",
+  "snippetDescription": "annotation for different resources",
+  "sortIndex": 200
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000004",
+  "text": "Hello from Safari, with rich text",
+  "source": "clipboard",
+  "appName": "Safari",
+  "createdAt": "2026-12-20T10:57:00Z",
+  "favoriteTabs": [],
+  "monospace": false,
+  "wasPasted": true,
+  "pasteCount": 3,
+  "isSeparator": false,
+  "bundleID": "com.apple.Safari",
+  "htmlData": "<b>Hello</b> from Safari"
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000005",
+  "text": "Image 4\u00d73",
+  "source": "clipboard",
+  "appName": "Preview",
+  "createdAt": "2026-12-20T10:56:00Z",
+  "favoriteTabs": [
+   "Clips"
+  ],
+  "monospace": false,
+  "wasPasted": false,
+  "pasteCount": 0,
+  "isSeparator": false,
+  "bundleID": "com.apple.Preview",
+  "imageFileName": "0A0BBFAC-6B6E-4E8B-B859-7577ADFD7C73.png",
+  "imageHash": "abc"
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000006",
+  "text": "selected words",
+  "source": "copyOnSelect",
+  "appName": "Notes",
+  "createdAt": "2026-12-20T10:55:00Z",
+  "favoriteTabs": [],
+  "monospace": false,
+  "wasPasted": false,
+  "pasteCount": 0,
+  "isSeparator": false,
+  "bundleID": "com.apple.Notes"
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000007",
+  "text": "line one\nline two\nline three",
+  "source": "clipboard",
+  "appName": "TextEdit",
+  "createdAt": "2026-12-19T09:00:00Z",
+  "favoriteTabs": [],
+  "monospace": false,
+  "wasPasted": false,
+  "pasteCount": 0,
+  "isSeparator": false,
+  "bundleID": "com.apple.TextEdit",
+  "rtfData": "e1xydGYxIGh9"
+ }
+]

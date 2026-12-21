@@ -1,5 +1,29 @@
 # Changelog
 ## [Unreleased]
+### Added
+- Four new themes from kubewing: Elegant, Cyberpunk Blue, Cyberpunk Orange and Space Deck
+- Themes can set a look beyond their colors (a `style` section, see THEMES.md): condensed uppercase labels, chamfered corners, corner brackets, glow, a grid and scanlines, brushed metal, raised cards and LCD displays
+
+### Changed
+- Clipiary 2, rebuilt from the ground up (much more faster as a result): your history, favorites, tabs and settings come along on its first start (Clipiary 1's data stays as it was)
+- Clipiary 2 updates itself with its own updater, which checks every download before installing it
+- Clipiary 2 needs Apple silicon; Intel Macs stay on Clipiary 1.11
+- Settings show a change at once, and Esc closes the settings window
+- The settings window opens on the screen the panel is on
+
+### Removed
+- The Theme Builder: themes stay (all built-in ones, and yours from Clipiary 1), edited as their JSON files; textures aren't drawn anymore
+
+### Fixed
+- The global alternate paste (⌃⌥⌘V) works again
+- Quick paste and item shortcuts follow "Paste rich text by default", and quick paste never picks a separator
+- A history file that can't be read is kept aside instead of being overwritten, and the last changes before quitting are saved
+- Recording a shortcut in Settings works while the panel is closed
+- Page Down onto a tab that ends with a separator selects its last item
+- Deleting a tab also removes its separators
+- An item's shortcut can no longer take the global alternate paste's
+- A selection that grows (copy-on-select) keeps its reference URL
+- Paste as Markdown no longer turns blank formatted lines of rich text into stray markers
 
 ## [1.11.0] - 2026-12-20
 ### Changed

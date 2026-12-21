@@ -1,0 +1,89 @@
+{
+  "id": "cyberpunk-blue",
+  "name": "Cyberpunk Blue",
+  "options": {
+    "appearance": "dark",
+    "material": "none",
+    "overlayBlurRadius": 1,
+    "useSystemAccent": false
+  },
+  "fills": {
+    "panel": { "gradient": ["#0D1A29", "#08111B"], "from": "top", "to": "bottom", "opacity": 1 },
+    "contentArea": { "color": "#08111B", "opacity": 1 },
+    "tabBar": { "color": "#08111B", "opacity": 0.7 },
+    "tabButtonSelected": { "color": "#103247", "opacity": 1 },
+    "rowSelected": { "color": "#16304A", "opacity": 1 },
+    "rowHovered": { "color": "#16304A", "opacity": 0.5 },
+    "card": { "color": "#08111B", "opacity": 0.8 },
+    "overlay": { "color": "#000000", "opacity": 0.45 }
+  },
+  "colors": {
+    "accent": "#4EF0FF",
+    "accentText": "#08111B",
+    "textPrimary": "#CFE9F2",
+    "textSecondary": "#6A90A3",
+    "textTertiary": "#45606E",
+    "imageIndicator": "#C08BFF",
+    "statusReady": "#5CFFA1",
+    "statusWarning": "#FFB547",
+    "searchHighlight": "#4EF0FF",
+    "searchHighlightBackground": "#2A8FA0",
+    "searchHighlightBackgroundOpacity": 0.35,
+    "separator": "#1D3B52",
+    "separatorOpacity": 1,
+    "separatorTextColor": "#6A90A3",
+    "cardStroke": "#1D3B52",
+    "cardStrokeOpacity": 1,
+    "pillBackground": "#4EF0FF",
+    "pillBackgroundOpacity": 0.1,
+    "shortcutKeyBackground": "#4EF0FF",
+    "shortcutKeyBackgroundOpacity": 0.08,
+    "gaugeUnfilled": "#6A90A3",
+    "gaugeUnfilledOpacity": 0.2,
+    "menuBackground": "#0D1A29F2",
+    "sheetBackground": "#0D1A29",
+    "menuSelection": "#16304A",
+    "menuSelectionText": "#CFE9F2"
+  },
+  "borders": {
+    "panel": { "color": "#1D3B52", "width": 1 },
+    "contentArea": { "color": "#1D3B52", "width": 1 },
+    "searchField": { "color": "#1D3B52", "width": 1 },
+    "tabBar": { "color": "#1D3B52", "width": 1 }
+  },
+  "effects": {
+    "searchHighlightTextGlow": { "color": "#4EF0FF", "radius": 6, "opacity": 0.7 }
+  },
+  "cornerRadii": {
+    "panel": 8,
+    "contentArea": 0,
+    "card": 0,
+    "tabBar": 0,
+    "row": 0,
+    "searchField": 0,
+    "tabButton": 0,
+    "pickerRow": 0,
+    "shortcutRecordField": 0,
+    "keyBadge": 0,
+    "separator": 0,
+    "gauge": 0
+  },
+  "spacing": {
+    "panelPadding": 10,
+    "sectionSpacing": 10,
+    "contentAreaPadding": 6,
+    "rowSpacing": 1,
+    "rowVerticalPadding": 6
+  },
+  "style": {
+    "labelFont": "Avenir Next Condensed, DIN Condensed, Arial Narrow",
+    "labelCase": "upper",
+    "labelTracking": 0.12,
+    "corners": "chamfer",
+    "frame": "brackets",
+    "glow": 0.6,
+    "backdrop": "grid",
+    "scanlines": true,
+    "selection": "edge"
+  }
+}

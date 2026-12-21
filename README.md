@@ -15,8 +15,6 @@ Clipiary is a vibe coded macOS clipboard manager with powerful features and an o
 - **Snippet descriptions** — add searchable descriptions to favorite items
 - **Search** — filter clipboard history with a search field (always visible or auto-hide) and highlight matches
 - **Item preview** — press **Space** to preview the full text or image of the selected item in a popover
-- **Themes support** — sophisticated themes and effects support
-- **Theme Builder** — UI to configure all aspects of a theme and instantly see the results
 - **Image support** — captures images copied to the clipboard with dimensions display and preview
 - **Drag-and-drop reordering** — reorder items in favorites tabs by dragging
 - **Character count bar** — a colored character count gauge on each item indicating its size, with 8 color schemes
@@ -27,7 +25,7 @@ Clipiary is a vibe coded macOS clipboard manager with powerful features and an o
 - **Per-app ignore list** — exclude specific apps from clipboard and copy-on-select capture by bundle ID
 - **Move to top on paste** — optionally moves pasted items to the top of your history
 - **Configurable appearance** — toggle app icons, item details (source app, capture time), and item line limit
-- **In-app updates** — update Clipiary from within the app via the Sparkle framework
+- **In-app updates** — Clipiary tells you about new versions and updates itself, verified before it installs
 - **Keyboard-driven** — full keyboard navigation with arrow keys, Page Up/Down, Home/End, and configurable global shortcuts
 - **Menu bar app** — runs as a lightweight macOS accessory app with no Dock icon
 
@@ -38,6 +36,8 @@ https://github.com/user-attachments/assets/b31bc9ed-20f9-4b12-a1cf-d55aba12d529
 ## Installation
 
 Grab the latest release from https://github.com/liamhess/clipiary/releases, unzip and move e.g. to your `/Applications` folder.
+Clipiary 2 needs macOS 14 or later on Apple silicon; Intel Macs stay on Clipiary 1.11. Coming from Clipiary 1, your
+history, favorites and settings come along on the first start.
 
 Alternatively, Clipiary can be installed through my own homebrew tap:
 
@@ -61,17 +61,15 @@ You can configure the amount of latest copy-on-select items that should be kept 
 
 ### Custom Favorites Tabs
 
-By default there is a single "Favorites" tab. You can configure multiple named favorites tabs either by right-clicking a tab or by creating a config file at:
+By default there is a single "Favorites" tab. You can configure multiple named favorites tabs either by right-clicking a tab or in the file:
 
 ```
-~/Library/Application Support/Clipiary/config.json
+~/Library/Application Support/Clipiary/v2/favorites.json
 ```
 
-See [docs/config.example.json](docs/config.example.json) for a full template.
+It has the form of Clipiary 1's `config.json` (see [docs/config.example.json](docs/config.example.json)): entries listed for a tab are always in it.
 
 
 ## Development
 
-Development, release, and tap-maintainer notes live in [DEVELOPMENT.md](DEVELOPMENT.md).
-
-The repo automation lives in `python3 tools/clipiary.py`, with no external Python packages required.
+Development and release notes live in [docs/v2/Development.md](docs/v2/Development.md).
