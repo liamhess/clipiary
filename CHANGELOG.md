@@ -1,5 +1,7 @@
 # Changelog
 ## [Unreleased]
+
+## [2.0.0] - 2026-12-21
 ### Added
 - Four new themes from kubewing: Elegant, Cyberpunk Blue, Cyberpunk Orange and Space Deck
 - Themes can set a look beyond their colors (a `style` section, see THEMES.md): condensed uppercase labels, chamfered corners, corner brackets, glow, a grid and scanlines, brushed metal, raised cards and LCD displays
