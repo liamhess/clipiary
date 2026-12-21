@@ -196,6 +196,23 @@ func TestNoSmartPaste(t *testing.T) {
 	}
 }
 
+// ⌘V waits on CommandV (the event tap): with an image on the clipboard it
+// mustn't do a full read, which turns the image into a PNG.
+func TestCommandVReadsOnlyText(t *testing.T) {
+	e := newCOS(t)
+	e.selectAndRefresh("placeholder")
+	e.pb.copy(Clip{PNG: []byte("an image")})
+	e.pb.mu.Lock()
+	e.pb.reads = 0
+	e.pb.mu.Unlock()
+	e.c.Capture.CommandV(true, func() Selection { return Selection{HasText: true, Text: "placeholder"} })
+	e.pb.mu.Lock()
+	defer e.pb.mu.Unlock()
+	if e.pb.reads != 0 {
+		t.Fatalf("%d full reads", e.pb.reads)
+	}
+}
+
 func TestAnkiFallback(t *testing.T) {
 	e := newCOS(t)
 	e.ax.app = App{PID: 3, BundleID: "net.ankiweb.dtop", Name: "Anki"}

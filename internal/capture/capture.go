@@ -36,6 +36,8 @@ type Clip struct {
 type Pasteboard interface {
 	ChangeCount() int
 	Read(rich bool) Clip
+	// ReadText is only the plain text (ok: there is one): no image, so it's quick (the ⌘V tap waits on it).
+	ReadText() (text string, ok bool)
 	// Write puts text (with its rich forms) or an image on the pasteboard, returning the new change count (-1: failed).
 	Write(text string, rtf []byte, html string, png []byte) int
 }

@@ -48,6 +48,14 @@ func (Pasteboard) Read(rich bool) Clip {
 	return out
 }
 
+// ReadText reads only the pasteboard's plain text (ok: there is one), without the
+// image conversion Read does: cheap enough for the ⌘V event tap.
+func (Pasteboard) ReadText() (text string, ok bool) {
+	b := C.clPasteboardReadText()
+	defer C.free(b.p)
+	return goString(b), b.n >= 0
+}
+
 // Write puts text (with RTF and HTML forms, if given) or, with png, an image on the
 // pasteboard; it returns the new change count (-1: it failed).
 func (Pasteboard) Write(text string, rtf []byte, html string, png []byte) int {

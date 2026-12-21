@@ -73,6 +73,17 @@ CLClip clPasteboardRead(int rich) {
 	return c;
 }
 
+// clPasteboardReadText: only the plain text, never the image (which clPasteboardRead turns into a PNG)
+CLBytes clPasteboardReadText(void) {
+	__block CLBytes out;
+	onMainSync(^{
+		@autoreleasepool {
+			out = utf8Of([[NSPasteboard generalPasteboard] stringForType:NSPasteboardTypeString]);
+		}
+	});
+	return out;
+}
+
 void clClipFree(CLClip c) {
 	free(c.types.p);
 	free(c.text.p);

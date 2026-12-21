@@ -147,9 +147,8 @@ func (c *CopyOnSelect) copyFromAnki() (string, bool) {
 	c.AX.PostCopy()
 	for deadline := time.Now().Add(ankiWait); time.Now().Before(deadline); time.Sleep(10 * time.Millisecond) {
 		if pb.ChangeCount() != before {
-			clip := pb.Read(false)
-			if clip.HasText {
-				return clip.Text, true
+			if text, ok := pb.ReadText(); ok {
+				return text, true
 			}
 		}
 	}
@@ -260,11 +259,8 @@ func (c *Capture) CommandV(early bool, selected func() Selection) {
 	if early {
 		c.smartPaste(selected)
 	}
-	text := ""
-	if clip := c.Pasteboard.Read(false); clip.HasText {
-		text = clip.Text
-	}
-	if text != "" {
+	// only the text: Read would turn an image on the clipboard into a PNG while the key waits
+	if text, _ := c.Pasteboard.ReadText(); text != "" {
 		go c.History.MarkSelectionPasted(text)
 	}
 }
@@ -287,7 +283,7 @@ func (c *Capture) smartPaste(selected func() Selection) {
 	if sel := selected(); !sel.HasText || sel.Text != o.text {
 		return
 	}
-	if clip := c.Pasteboard.Read(false); !clip.HasText || clip.Text != o.text {
+	if text, ok := c.Pasteboard.ReadText(); !ok || text != o.text {
 		return
 	}
 	p := o.previous

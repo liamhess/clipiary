@@ -117,6 +117,13 @@ func (f *FakePasteboard) Read(rich bool) capture.Clip {
 	return c
 }
 
+// ReadText implements capture.Pasteboard.
+func (f *FakePasteboard) ReadText() (string, bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.clip.Text, f.clip.HasText
+}
+
 // Write implements capture.Pasteboard.
 func (f *FakePasteboard) Write(text string, rtf []byte, html string, png []byte) int {
 	f.Copy(capture.Clip{HasText: png == nil, Text: text, RTF: rtf, HTML: html, PNG: png})

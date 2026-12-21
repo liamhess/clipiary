@@ -14,10 +14,11 @@ import (
 )
 
 type fakePB struct {
-	mu   sync.Mutex
-	n    int
-	clip Clip
-	rich bool
+	mu    sync.Mutex
+	n     int
+	clip  Clip
+	rich  bool
+	reads int // full reads (Read, not ReadText)
 }
 
 func (f *fakePB) ChangeCount() int { f.mu.Lock(); defer f.mu.Unlock(); return f.n }
@@ -25,12 +26,18 @@ func (f *fakePB) Read(rich bool) Clip {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.rich = rich
+	f.reads++
 	c := f.clip
 	c.ChangeCount = f.n
 	if !rich {
 		c.RTF, c.HTML = nil, ""
 	}
 	return c
+}
+func (f *fakePB) ReadText() (string, bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.clip.Text, f.clip.HasText
 }
 func (f *fakePB) Write(text string, rtf []byte, html string, png []byte) int {
 	f.mu.Lock()

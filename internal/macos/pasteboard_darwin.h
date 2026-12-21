@@ -18,6 +18,7 @@ typedef struct {
 
 long clPasteboardChangeCount(void);
 CLClip clPasteboardRead(int rich);
+CLBytes clPasteboardReadText(void); // n < 0: no text
 void clClipFree(CLClip c);
 long clPasteboardWrite(CLBytes text, CLBytes rtf, CLBytes html, CLBytes png);
 CLBytes clFrontmostApp(void);
