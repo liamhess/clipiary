@@ -2,6 +2,8 @@ package app
 
 import (
 	"log"
+	"os"
+	"path/filepath"
 	"slices"
 	"sync"
 	"time"
@@ -11,6 +13,7 @@ import (
 	"github.com/liamhess/clipiary/internal/favorites"
 	"github.com/liamhess/clipiary/internal/history"
 	"github.com/liamhess/clipiary/internal/settings"
+	"github.com/liamhess/clipiary/internal/themes"
 	"github.com/liamhess/clipiary/internal/v1import"
 )
 
@@ -33,7 +36,7 @@ func Build(o Options) *App {
 	h := history.Open(o.DataDir)
 	fav := favorites.Open(o.DataDir)
 	a := &App{
-		Settings: st, History: h, Favorites: fav, Emit: o.Emit,
+		Settings: st, History: h, Favorites: fav, Emit: o.Emit, ThemesDir: themes.Dir(o.DataDir),
 		Panel:   NewPanel(o.Window, st, o.Emit),
 		System:  o.System,
 		Capture: &capture.Capture{Pasteboard: o.Pasteboard, Frontmost: o.Frontmost, History: h, Settings: st},
@@ -53,6 +56,7 @@ func Build(o Options) *App {
 // if v2 has none of its own yet. (A function, not a method: App's methods
 // are the frontend's API.)
 func ImportV1(a *App, dataDir, v1Dir string, defaults func() map[string]any) {
+	importThemes(a, v1Dir, defaults)
 	if !v1import.Needed(dataDir) {
 		return
 	}
@@ -68,6 +72,27 @@ func ImportV1(a *App, dataDir, v1Dir string, defaults func() map[string]any) {
 	}
 	log.Printf("imported v1's data from %s: %s", v1Dir, r)
 	a.Emit.Emit(SettingsEvent, a.Settings.Get())
+}
+
+// importThemes copies v1's own themes, once (when v2 has no themes folder yet, also
+// after v2's first import, which came without them): and v1's choice, unless v2's
+// settings chose one.
+func importThemes(a *App, v1Dir string, defaults func() map[string]any) {
+	if a.ThemesDir == "" || v1Dir == "" {
+		return
+	}
+	if _, err := os.Stat(a.ThemesDir); err == nil {
+		return
+	}
+	n, err := themes.Import(filepath.Join(v1Dir, themes.Folder), a.ThemesDir)
+	if err != nil {
+		log.Printf("importing v1's themes: %v", err)
+	}
+	id, _ := defaults()["selectedThemeID"].(string)
+	if a.Settings.Existed && id != "" && a.Settings.Get().SelectedThemeID == themes.Default {
+		_, _ = a.Settings.Update(func(s *settings.Settings) { s.SelectedThemeID = id })
+	}
+	log.Printf("imported v1's themes from %s: %d of the user's own", v1Dir, n)
 }
 
 // FakePasteboard is an in-memory pasteboard (headless backend, tests).

@@ -24,6 +24,7 @@ import (
 	"github.com/liamhess/clipiary/internal/capture"
 	"github.com/liamhess/clipiary/internal/macos"
 	"github.com/liamhess/clipiary/internal/settings"
+	"github.com/liamhess/clipiary/internal/themes"
 	"github.com/liamhess/clipiary/internal/update"
 )
 
@@ -274,8 +275,8 @@ func main() {
 	settingsWin := a.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:      "settings",
 		Title:     "Clipiary Settings",
-		Width:     760,
-		Height:    720,
+		Width:     840,
+		Height:    725,
 		MinWidth:  540,
 		MinHeight: 340,
 		Hidden:    true,
@@ -293,6 +294,8 @@ func main() {
 	})
 	api.SettingsWindow = func(show bool) {
 		if show {
+			// on the screen the panel is on (v1's), not where it was created
+			macos.PlaceOnPanelScreen(settingsWin.NativeWindow())
 			settingsWin.Show()
 			settingsWin.Focus()
 			macos.Activate()
@@ -300,6 +303,9 @@ func main() {
 			settingsWin.Hide()
 		}
 	}
+
+	// the theme's vibrancy and appearance (the page draws the rest)
+	api.OnTheme = func(l themes.Look) { macos.SetLook(settingsWin.NativeWindow(), macos.Look(l)) }
 
 	macos.SetHandlers(macos.Handlers{
 		StatusItemClicked: func(right bool) {
@@ -329,6 +335,7 @@ func main() {
 	a.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
 		macos.SetupPanel(win.NativeWindow(), settings.PanelMinWidth, settings.PanelMinHeight, settings.PanelMaxWidth)
 		macos.SetupPreview(previewWin.NativeWindow())
+		api.ReloadTheme()
 		macos.CreateStatusItem()
 		s := st.Get()
 		macos.SetStatusItemState(false, !s.ClipboardMonitoringEnabled && !s.CopyOnSelectEnabled)

@@ -11,7 +11,7 @@ import { UpdateOverlay, useAnnounce } from "./update/UpdateOverlay";
 
 /**
  * The panel: header (title, tabs), search, the list, overlays above the
- * footer. Layout and spacing as v1's PanelRootView with the Mine skin.
+ * footer. Layout as v1's PanelRootView; the look is the theme's (theme.css).
  */
 export function App() {
   const overlay = useApp((s) => s.overlay);

@@ -45,7 +45,7 @@ export function PreviewWindow({ locale }: { locale?: Locale }) {
 export function PreviewCard({ p, locale, ref }: { p: Preview; locale?: Locale; ref?: React.Ref<HTMLDivElement> }) {
   const format = p.image ? "Image" : p.format === "rtf" ? "RTF" : p.format === "html" ? "HTML" : "Plain text";
   return (
-    <div ref={ref} role="dialog" aria-label="Preview" className="flex max-h-[600px] w-[500px] flex-col overflow-hidden rounded-[10px] bg-[#242424] shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.15)]">
+    <div ref={ref} role="dialog" aria-label="Preview" className="flex max-h-[600px] w-[500px] flex-col overflow-hidden rounded-[10px] bg-sheet shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.15)]">
       {p.image && p.imageFile ? (
         <div className="flex justify-center p-3">
           <img data-preview src={`/cl-image/${encodeURIComponent(p.imageFile)}`} alt={p.text} className="max-h-[580px] max-w-[476px] object-contain" />
@@ -56,17 +56,17 @@ export function PreviewCard({ p, locale, ref }: { p: Preview; locale?: Locale; r
           {p.truncated ? <div className="mt-1.5 text-[11px] text-fg-muted">Preview truncated at 10k characters</div> : null}
         </div>
       )}
-      {p.description ? <div className="border-t border-white/10 px-3 py-2 text-[11px] text-fg-muted">{p.description}</div> : null}
-      <div className="flex items-center gap-[5px] border-t border-white/10 bg-black/15 px-2.5 py-1.5 text-[10px] font-medium text-fg-dim">
+      {p.description ? <div className="border-t border-ink/10 px-3 py-2 text-[11px] text-fg-muted">{p.description}</div> : null}
+      <div className="flex items-center gap-[5px] border-t border-ink/10 bg-black/15 px-2.5 py-1.5 text-[10px] font-medium text-fg-dim">
         {p.bundleID ? <img src={`/cl-icon/${encodeURIComponent(p.bundleID)}`} alt="" className="size-3 opacity-60" onError={(e) => (e.currentTarget.style.display = "none")} /> : null}
         <span>{p.appName}</span>
-        <span className="text-white/15">·</span>
+        <span className="text-ink/15">·</span>
         <span>{format}</span>
-        <span className="text-white/15">·</span>
+        <span className="text-ink/15">·</span>
         <span>{when(p.createdAt, locale, new Date(0))}</span>
         {!p.image ? (
           <>
-            <span className="text-white/15">·</span>
+            <span className="text-ink/15">·</span>
             <span>{compact(p.chars, locale)} chars</span>
           </>
         ) : null}

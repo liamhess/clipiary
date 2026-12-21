@@ -6,15 +6,21 @@ import { api, setTransport } from "./api";
 import { PreviewWindow } from "./components/PreviewWindow";
 import { SettingsWindow } from "./settings/Settings";
 import { createTransport } from "./transport";
-import { connect, useApp } from "./store/store";
+import { installScrollbars } from "./scrollbars";
+import { connect, themed, useApp } from "./store/store";
 
 const root = createRoot(document.getElementById("root")!);
+
+// overlay scrollbars, shown while scrolling (v1's)
+installScrollbars();
 
 void (async () => {
   // the preview window: the same frontend, only the preview
   if (new URLSearchParams(location.search).get("window") === "preview") {
-    setTransport(await createTransport());
+    const t = await createTransport();
+    setTransport(t);
     const info = await api.info();
+    await themed(t, !info.headless);
     root.render(<PreviewWindow locale={info.locale} />);
     return;
   }

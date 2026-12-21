@@ -53,6 +53,23 @@ test.describe("settings", () => {
   });
 });
 
+test("every control stays inside its card, wide or narrow", async ({ page }) => {
+  for (const width of [840, 540]) {
+    await page.setViewportSize({ width, height: 725 });
+    await page.goto("/?window=settings");
+    await page.getByRole("region", { name: "Shortcuts" }).waitFor();
+    const outside = await page.evaluate(() =>
+      [...document.querySelectorAll("section")].flatMap((sec) => {
+        const card = sec.querySelector(".cl-card")!.getBoundingClientRect();
+        return [...sec.querySelectorAll("select, input, button")]
+          .filter((el) => el.getBoundingClientRect().right > card.right + 0.5)
+          .map((el) => `${sec.getAttribute("aria-label")}: ${el.getAttribute("aria-label") ?? el.textContent}`);
+      }),
+    );
+    expect(outside, `at ${width}px`).toEqual([]);
+  }
+});
+
 test("the cheatsheet lists the shortcuts", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Keyboard" }).click();

@@ -14,6 +14,7 @@ import (
 	"github.com/liamhess/clipiary/internal/favorites"
 	"github.com/liamhess/clipiary/internal/history"
 	"github.com/liamhess/clipiary/internal/settings"
+	"github.com/liamhess/clipiary/internal/themes"
 	"github.com/liamhess/clipiary/internal/update"
 )
 
@@ -42,6 +43,11 @@ type App struct {
 	QuitFn func()
 	// SettingsWindow shows (true) or hides the settings window; nil = none (headless: the page is opened directly).
 	SettingsWindow func(show bool)
+	// ThemesDir holds the user's own themes ("" none: in memory).
+	ThemesDir string
+	// OnTheme runs when the theme changed: the native windows' material and appearance.
+	OnTheme func(themes.Look)
+	theme   themeState
 }
 
 // Info is what the frontend needs once at start.
@@ -78,6 +84,9 @@ func (a *App) SetSettings(s settings.Settings) (settings.Settings, error) {
 		a.OnSettings(saved)
 	}
 	a.Emit.Emit(SettingsEvent, saved)
+	if saved.SelectedThemeID != before.SelectedThemeID {
+		a.applyTheme(false)
+	}
 	return saved, err
 }
 

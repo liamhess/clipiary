@@ -15,6 +15,8 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+
+	"github.com/liamhess/clipiary/internal/themes"
 )
 
 // File is the settings file in the data directory.
@@ -85,6 +87,9 @@ type Settings struct {
 
 	IsRichTextCaptureEnabled bool `json:"isRichTextCaptureEnabled"`
 	RichTextPasteDefault     bool `json:"richTextPasteDefault"`
+
+	// SelectedThemeID is the theme's id (internal/themes); an unknown one shows the default.
+	SelectedThemeID string `json:"selectedThemeID"`
 }
 
 // DefaultThresholds is the text size bar's default.
@@ -121,6 +126,7 @@ func Defaults() Settings {
 		TerminalBundleIDs:                "com.apple.Terminal, com.googlecode.iterm2, com.mitchellh.ghostty, com.microsoft.VSCode, com.jetbrains.goland",
 		IsRichTextCaptureEnabled:         true,
 		RichTextPasteDefault:             true,
+		SelectedThemeID:                  themes.Default,
 	}
 }
 
@@ -149,6 +155,9 @@ func (s *Settings) Normalize() {
 	}
 	if s.CopyOnSelectBufferLimit <= 0 {
 		s.CopyOnSelectBufferLimit = d.CopyOnSelectBufferLimit
+	}
+	if s.SelectedThemeID == "" {
+		s.SelectedThemeID = d.SelectedThemeID
 	}
 	if s.PanelWidth <= 0 {
 		s.PanelWidth = d.PanelWidth

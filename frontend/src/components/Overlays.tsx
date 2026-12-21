@@ -48,7 +48,7 @@ function Menu({ o }: { o: Extract<Overlay, { kind: "menu" }> }) {
         role="menu"
         aria-label={o.label}
         tabIndex={-1}
-        className="absolute min-w-[200px] rounded-md bg-[#2c2c2e]/95 p-1 text-[13px] shadow-[0_6px_24px_rgb(0_0_0/0.5),inset_0_0_0_0.5px_rgb(255_255_255/0.15)] outline-none backdrop-blur"
+        className="absolute min-w-[200px] rounded-md bg-menu p-1 text-[13px] shadow-[0_6px_24px_rgb(0_0_0/0.5),inset_0_0_0_0.5px_rgb(255_255_255/0.15)] outline-none backdrop-blur"
         style={{ left: pos.x, top: pos.y }}
         onMouseDown={(e) => e.stopPropagation()}
         onKeyDown={(e) => {
@@ -68,7 +68,7 @@ function Menu({ o }: { o: Extract<Overlay, { kind: "menu" }> }) {
       >
         {o.items.map((it, i) =>
           it === "separator" ? (
-            <div key={i} role="separator" className="mx-2 my-1 h-px bg-white/12" />
+            <div key={i} role="separator" className="mx-2 my-1 h-px bg-ink/12" />
           ) : (
             <div
               key={i}
@@ -94,7 +94,7 @@ function Dialog({ title, message, children }: { title: string; message: string; 
       <div
         role="alertdialog"
         aria-label={title}
-        className="w-[280px] rounded-xl bg-[#2c2c2e] p-4 text-center shadow-[0_8px_30px_rgb(0_0_0/0.6),inset_0_0_0_0.5px_rgb(255_255_255/0.15)]"
+        className="w-[280px] rounded-xl bg-menu p-4 text-center shadow-[0_8px_30px_rgb(0_0_0/0.6),inset_0_0_0_0.5px_rgb(255_255_255/0.15)]"
         onMouseDown={(e) => e.stopPropagation()}
         onKeyDown={(e) => {
           e.stopPropagation();
@@ -112,7 +112,7 @@ function Dialog({ title, message, children }: { title: string; message: string; 
 function Buttons({ action, destructive, onAction, disabled }: { action: string; destructive?: boolean; onAction: () => void; disabled?: boolean }) {
   return (
     <div className="mt-3 flex gap-2 text-[12px]">
-      <button type="button" className="flex-1 rounded-md bg-white/12 py-1 hover:bg-white/18" onClick={close}>
+      <button type="button" className="flex-1 rounded-md bg-ink/12 py-1 hover:bg-ink/18" onClick={close}>
         Cancel
       </button>
       <button type="submit" disabled={disabled} className={`flex-1 rounded-md py-1 font-medium text-white disabled:opacity-50 ${destructive ? "bg-danger" : "bg-accent"}`} onClick={onAction}>
@@ -157,7 +157,7 @@ function Prompt({ o }: { o: Extract<Overlay, { kind: "prompt" }> }) {
           aria-label={o.title}
           value={value}
           onChange={(e) => (setValue(e.target.value), setError(undefined))}
-          className="mt-3 w-full rounded-md bg-black/40 px-2 py-1 text-[12px] text-fg outline-none focus:ring-2 focus:ring-accent/60"
+          className="mt-3 w-full rounded-md bg-well px-2 py-1 text-[12px] text-fg outline-none focus:ring-2 focus:ring-accent/60"
         />
         {error ? (
           <div role="alert" className="mt-1.5 text-[11px] text-danger">

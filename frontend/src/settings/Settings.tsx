@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { api, type Settings, type Shortcut } from "../api";
+import { api, type Settings, type Shortcut, type ThemeInfo } from "../api";
 import { schemes } from "../bars";
 import { display, shortcutOf } from "../keys/keys";
+import { Gear } from "../components/icons";
 import { useApp } from "../store/store";
 
 /**
@@ -56,8 +57,8 @@ export function SettingsWindow() {
   const skipTabs = s.moveToTopSkipFavoriteTabs ?? [];
 
   return (
-    <div className="cl-scroll h-full bg-panel p-4 text-[12px] text-fg">
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3">
+    <div className="cl-scroll cl-window h-full p-4 text-[12px] text-fg">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-3">
         <Card title="General">
           <Check label="Monitor clipboard" value={s.clipboardMonitoringEnabled} set={(v) => set({ clipboardMonitoringEnabled: v })} />
           <Check
@@ -158,6 +159,15 @@ export function SettingsWindow() {
 
       <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-3">
         <Card title="Appearance">
+          <Metric
+            label="Theme"
+            help={"Your own themes are JSON files in v1's theme format (THEMES.md), in the themes folder; v1's came along. Clipiary reads the theme again whenever the panel opens, or with Ctrl+R in the panel."}
+          >
+            <ThemeSelect value={s.selectedThemeID} set={(v) => set({ selectedThemeID: v })} />
+          </Metric>
+          <button className="mx-2 mb-1 self-start text-[11px] font-medium text-accent" onClick={() => void api.openThemesFolder()}>
+            Open Themes Folder
+          </button>
           <Check label="Show item details" value={s.showItemDetails} set={(v) => set({ showItemDetails: v })} />
           <Check label="Show character count badge" help='Shows a badge (e.g. "1.2k") on items with the length of their text.' value={s.showCharCountBadge} set={(v) => set({ showCharCountBadge: v })} />
           <Check label="Show app icons" value={s.showAppIcons} set={(v) => set({ showAppIcons: v })} />
@@ -252,7 +262,7 @@ function Help({ text, of }: { text: string; of: string }) {
       {open ? (
         <>
           <span className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <span role="tooltip" className="absolute top-5 left-0 z-20 w-60 rounded-md bg-[#2c2c2e] p-2 text-[11px] whitespace-pre-line text-fg shadow-[0_6px_20px_rgb(0_0_0/0.5),inset_0_0_0_0.5px_rgb(255_255_255/0.15)]">
+          <span role="tooltip" className="absolute top-5 left-0 z-20 w-60 rounded-md bg-menu p-2 text-[11px] whitespace-pre-line text-fg shadow-[0_6px_20px_rgb(0_0_0/0.5),inset_0_0_0_0.5px_rgb(255_255_255/0.15)]">
             {text}
           </span>
         </>
@@ -280,7 +290,7 @@ function Check({ label, help, value, set, children }: { label: string; help?: st
 function Dependent({ on, children }: { on: boolean; children: React.ReactNode }) {
   return (
     <div className="ml-[14px] flex gap-1.5">
-      <span aria-hidden className="mb-[11px] w-1.5 shrink-0 rounded-bl-[3px] border-b-[1.5px] border-l-[1.5px] border-white/22" />
+      <span aria-hidden className="mb-[11px] w-1.5 shrink-0 rounded-bl-[3px] border-b-[1.5px] border-l-[1.5px] border-ink/22" />
       <div aria-disabled={!on || undefined} className={`flex flex-1 flex-col ${on ? "" : "pointer-events-none opacity-60"}`}>
         {children}
       </div>
@@ -288,20 +298,22 @@ function Dependent({ on, children }: { on: boolean; children: React.ReactNode })
   );
 }
 
+/** A label (wrapping when the card is narrow), its help, and its control at the right, never past the card. */
 function Metric({ label, help, children }: { label: string; help?: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-2 px-2 py-[5px]">
-      <span className="whitespace-nowrap">{label}</span>
-      {help ? <Help text={help} of={label} /> : null}
-      <span className="flex-1" />
-      {children}
+      <span className="flex min-w-0 flex-1 items-center gap-2">
+        <span className="min-w-0">{label}</span>
+        {help ? <Help text={help} of={label} /> : null}
+      </span>
+      <span className="flex shrink-0 items-center gap-2">{children}</span>
     </div>
   );
 }
 
 function Select<T extends number>({ value, options, set, label }: { value: T; options: T[]; set: (v: T) => void; label?: (v: T) => string }) {
   return (
-    <select value={value} onChange={(e) => set(Number(e.target.value) as T)} className="rounded-md bg-white/12 px-1.5 py-0.5 text-[12px] outline-none">
+    <select value={value} onChange={(e) => set(Number(e.target.value) as T)} className="rounded-md bg-ink/12 px-1.5 py-0.5 text-[12px] outline-none">
       {options.map((o) => (
         <option key={o} value={o}>
           {label ? label(o) : o}
@@ -311,9 +323,37 @@ function Select<T extends number>({ value, options, set, label }: { value: T; op
   );
 }
 
+/** The themes: built in, then the user's own; read again when the window comes back (a file added meanwhile). */
+function ThemeSelect({ value, set }: { value: string; set: (v: string) => void }) {
+  const [themes, setThemes] = useState<ThemeInfo[]>([]);
+  useEffect(() => {
+    const load = () => void api.themes().then(setThemes);
+    load();
+    window.addEventListener("focus", load);
+    return () => window.removeEventListener("focus", load);
+  }, []);
+  const own = themes.filter((t) => t.custom);
+  const option = (t: ThemeInfo) => (
+    <option key={t.id} value={t.id}>
+      {t.name}
+    </option>
+  );
+  // an unknown one (deleted) shows as the default does, which the panel shows too
+  const shown = themes.some((t) => t.id === value) ? value : DEFAULT_THEME;
+  return (
+    <select aria-label="Theme" value={shown} onChange={(e) => set(e.target.value)} className="max-w-[180px] rounded-md bg-ink/12 px-1.5 py-0.5 text-[12px] outline-none">
+      {themes.filter((t) => !t.custom).map(option)}
+      {own.length ? <optgroup label="Your themes">{own.map(option)}</optgroup> : null}
+    </select>
+  );
+}
+
+/** internal/themes.Default: Mine */
+const DEFAULT_THEME = "5BD84CA3-0593-46F5-80DF-E444D413BAE5";
+
 function SchemeSelect({ value, set }: { value: string; set: (v: string) => void }) {
   return (
-    <select aria-label="Scheme" value={value} onChange={(e) => set(e.target.value)} className="rounded-md bg-white/12 px-1.5 py-0.5 text-[12px] outline-none">
+    <select aria-label="Scheme" value={value} onChange={(e) => set(e.target.value)} className="rounded-md bg-ink/12 px-1.5 py-0.5 text-[12px] outline-none">
       {schemes.map((s) => (
         <option key={s.id} value={s.id}>
           {s.label}
@@ -327,7 +367,7 @@ function Stepper({ value, min, max, set }: { value: number; min: number; max: nu
   return (
     <span className="flex items-center gap-1">
       <span className="w-5 text-center tabular-nums">{value}</span>
-      <span className="flex flex-col overflow-hidden rounded bg-white/12 text-[8px] leading-[9px]">
+      <span className="flex flex-col overflow-hidden rounded bg-ink/12 text-[8px] leading-[9px]">
         <button aria-label="More" disabled={value >= max} className="px-1 disabled:opacity-40" onClick={() => set(value + 1)}>
           ▲
         </button>
@@ -356,13 +396,13 @@ function ListField({ title, hint, placeholder, value, set }: { title: string; hi
   };
   return (
     <span className="relative">
-      <button aria-label={title} className="text-fg-dim hover:text-fg" onClick={() => (open ? close() : setOpen(true))}>
-        ⚙︎
+      <button aria-label={title} title={title} className="flex items-center p-0.5 text-fg-muted hover:text-fg" onClick={() => (open ? close() : setOpen(true))}>
+        <Gear size={14} />
       </button>
       {open ? (
         <>
           <span className="fixed inset-0 z-10" onClick={close} />
-          <span data-popover role="dialog" aria-label={title} className="absolute top-5 right-0 z-20 flex w-[300px] flex-col gap-1.5 rounded-md bg-[#2c2c2e] p-2.5 shadow-[0_6px_20px_rgb(0_0_0/0.5),inset_0_0_0_0.5px_rgb(255_255_255/0.15)]">
+          <span data-popover role="dialog" aria-label={title} className="absolute top-5 right-0 z-20 flex w-[300px] flex-col gap-1.5 rounded-md bg-menu p-2.5 shadow-[0_6px_20px_rgb(0_0_0/0.5),inset_0_0_0_0.5px_rgb(255_255_255/0.15)]">
             <span className="text-[11px] font-semibold text-fg-muted">{title}</span>
             <input
               ref={input}
@@ -377,7 +417,7 @@ function ListField({ title, hint, placeholder, value, set }: { title: string; hi
                   close();
                 }
               }}
-              className="rounded-md bg-black/40 px-2 py-1 font-mono text-[11px] outline-none focus:ring-2 focus:ring-accent/60"
+              className="rounded-md bg-well px-2 py-1 font-mono text-[11px] outline-none focus:ring-2 focus:ring-accent/60"
             />
             <span className="text-[10px] text-fg-dim">{hint}</span>
           </span>
@@ -393,7 +433,7 @@ function ListLine({ items }: { items: string[] }) {
 
 function Grant({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return (
-    <button className="mx-2 my-1 flex items-center gap-1.5 self-start rounded-md bg-white/12 px-2 py-0.5 hover:bg-white/18" onClick={onClick}>
+    <button className="mx-2 my-1 flex items-center gap-1.5 self-start rounded-md bg-ink/12 px-2 py-0.5 hover:bg-ink/18" onClick={onClick}>
       <span className="size-1.5 rounded-full bg-warning" />
       {children}
     </button>
@@ -408,7 +448,7 @@ function ShortcutRow({ label, help, value, recording, toggle }: { label: string;
         {help ? <Help text={help} of={label} /> : null}
       </div>
       <div className="flex items-center gap-2">
-        <span className={`flex-1 rounded-md px-2 py-1 text-center font-mono text-[11px] font-medium ${recording ? "bg-accent/12 text-accent" : "bg-black/30"}`}>{recording ? "Press keys..." : display(value)}</span>
+        <span className={`flex-1 rounded-[var(--radius-record)] px-2 py-1 text-center font-mono text-[11px] font-medium ${recording ? "bg-accent/12 text-accent" : "bg-well"}`}>{recording ? "Press keys..." : display(value)}</span>
         <button className="text-[11px] font-medium text-accent" onClick={toggle}>
           {recording ? "Cancel" : "Record"}
         </button>

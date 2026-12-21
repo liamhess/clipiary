@@ -53,7 +53,7 @@ export function UpdateOverlay() {
     <div
       role="dialog"
       aria-label="Updates"
-      className="cl-card flex max-h-[60%] min-h-0 flex-col gap-2 bg-[#2a2a2a]! p-3 shadow-[0_4px_18px_rgb(0_0_0/0.5)]"
+      className="cl-card flex max-h-[60%] min-h-0 flex-col gap-2 bg-sheet! p-3 shadow-[0_4px_18px_rgb(0_0_0/0.5)]"
       onKeyDown={(e) => {
         if (e.key === "Escape") {
           e.stopPropagation();
@@ -66,7 +66,7 @@ export function UpdateOverlay() {
         <div aria-live="polite" className="text-[12px] text-fg">
           {line}
           {st?.installing === "download" ? (
-            <div role="progressbar" aria-label="Download" aria-valuenow={Math.floor((st.progress ?? 0) * 100)} className="mt-1.5 h-1 w-full overflow-hidden rounded bg-white/15">
+            <div role="progressbar" aria-label="Download" aria-valuenow={Math.floor((st.progress ?? 0) * 100)} className="mt-1.5 h-1 w-full overflow-hidden rounded bg-ink/15">
               <div className="h-full bg-accent" style={{ width: `${Math.floor((st.progress ?? 0) * 100)}%` }} />
             </div>
           ) : null}
@@ -78,10 +78,10 @@ export function UpdateOverlay() {
         </div>
       ) : null}
       {offer ? (
-        <div aria-label="Release notes" className="cl-scroll min-h-0 flex-1 rounded-md bg-black/30 px-2.5 py-1.5 text-[12px] text-fg-muted select-text">
+        <div aria-label="Release notes" className="cl-scroll min-h-0 flex-1 rounded-md bg-well px-2.5 py-1.5 text-[12px] text-fg-muted select-text">
           {offer.notes.map((n) => (
             <section key={n.version} aria-label={`Clipiary ${n.version}`} className="mb-2">
-              <h3 className="border-b border-white/15 pb-0.5 text-fg">
+              <h3 className="border-b border-ink/15 pb-0.5 text-fg">
                 <span className="font-semibold">{n.version}</span>
                 {n.prerelease ? <span className="ml-2 text-warning">release candidate</span> : null}
                 {n.date ? <span className="ml-2 text-fg-muted">{n.date}</span> : null}
@@ -129,7 +129,7 @@ function Button({ primary, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement>
     <button
       type="button"
       {...p}
-      className={`rounded-md px-3 py-1 font-medium disabled:opacity-50 ${primary ? "bg-accent text-white" : "bg-white/12 text-fg hover:bg-white/18"}`}
+      className={`rounded-md px-3 py-1 font-medium disabled:opacity-50 ${primary ? "bg-accent text-white" : "bg-ink/12 text-fg hover:bg-ink/18"}`}
     />
   );
 }

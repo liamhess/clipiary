@@ -124,7 +124,8 @@ function ItemRow({ row }: { row: Row }) {
     >
       {selected ? (
         <svg className="cl-row-border" aria-hidden>
-          <rect x="0.5" y="0.5" rx="8" style={{ width: "calc(100% - 1px)", height: "calc(100% - 1px)" }} />
+          <rect className="cl-base" x="0.5" y="0.5" style={{ width: "calc(100% - 1px)", height: "calc(100% - 1px)" }} />
+          <rect className="cl-sweep" pathLength={100} x="0.5" y="0.5" style={{ width: "calc(100% - 1px)", height: "calc(100% - 1px)" }} />
         </svg>
       ) : null}
       <div className="flex items-start gap-2">
@@ -137,7 +138,8 @@ function ItemRow({ row }: { row: Row }) {
             </span>
           ) : (
             <div
-              className={`min-w-0 overflow-hidden break-words leading-[1.22] text-fg ${row.monospace ? "font-mono text-[12px]" : "text-[13px]"}`}
+              data-mono={row.monospace ? "" : undefined}
+              className="cl-row-text min-w-0 overflow-hidden leading-[1.22] break-words text-fg"
               style={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: lines }}
             >
               {row.text ? <Highlighted text={row.text} terms={ts} /> : "Untitled"}
@@ -231,7 +233,7 @@ function Highlighted({ text, terms }: { text: string; terms: string[] }) {
 }
 
 function Pill({ children, mono }: { children: React.ReactNode; mono?: boolean }) {
-  return <span className={`cl-pill rounded-[3px]! px-[5px] py-[2px] text-[9px] leading-none font-semibold whitespace-nowrap text-fg-muted ${mono ? "font-mono" : ""}`}>{children}</span>;
+  return <span className={`cl-pill px-[5px] py-[2px] text-[9px] leading-none font-semibold whitespace-nowrap text-fg-muted ${mono ? "font-mono" : ""}`}>{children}</span>;
 }
 
 function thresholds(text: string): number[] {
@@ -243,7 +245,7 @@ function Segments({ filled, colors, n }: { filled: number; colors: string[]; n: 
   return (
     <>
       {Array.from({ length: n }, (_, i) => (
-        <span key={i} className="h-[10px] w-[3px] rounded-[1px]" style={{ background: i < filled ? colors[i % Math.max(colors.length, 1)] : "rgb(255 255 255 / 0.15)" }} />
+        <span key={i} className="cl-gauge h-[10px] w-[3px]" style={i < filled ? { background: colors[i % Math.max(colors.length, 1)] } : undefined} />
       ))}
     </>
   );
@@ -280,11 +282,11 @@ function Separator({ row }: { row: Row }) {
   if (!row.text)
     return (
       <div className="flex h-[var(--separator-height)] items-center" aria-label="Separator" onContextMenu={menu} onDoubleClick={rename}>
-        <div className="cl-separator h-[var(--separator-thickness)]! flex-1" />
+        <div data-unnamed className="cl-separator flex-1" />
       </div>
     );
   return (
-    <div className="cl-separator flex items-center justify-center text-[10px] font-semibold text-fg-muted" aria-label={`Separator ${row.text}`} onContextMenu={menu} onDoubleClick={rename}>
+    <div className="cl-separator flex items-center justify-center text-[10px] font-semibold" aria-label={`Separator ${row.text}`} onContextMenu={menu} onDoubleClick={rename}>
       {row.text}
     </div>
   );

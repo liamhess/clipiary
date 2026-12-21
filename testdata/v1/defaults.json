@@ -4,5 +4,6 @@
  "showItemDetails": true,
  "itemLineLimit": 2,
  "globalHotKeyKeyCode": 9,
- "globalHotKeyModifiers": 262144
+ "globalHotKeyModifiers": 262144,
+ "selectedThemeID": "5BD84CA3-0593-46F5-80DF-E444D413BAE5"
 }

@@ -1,6 +1,8 @@
 # Clipiary Themes
 
-Themes are JSON files in `~/Library/Application Support/Clipiary/themes/`. Clipiary ships with built-in themes and watches the directory for changes. To create your own, copy any built-in `.json` file, give it a new filename, change the `id` and `name`, and start editing. Press **Ctrl+R** in the panel to reload without restarting.
+Themes are JSON files in `~/Library/Application Support/Clipiary/v2/themes/` (Settings > Appearance > Open Themes Folder). Clipiary ships with built-in themes (their files are in this repository's [`internal/themes/builtin/`](internal/themes/builtin/)); your own from v1's themes folder were copied over once. To create one, copy a built-in `.json` file into the folder, give it a new filename, change the `id` and `name`, and start editing. Clipiary reads the selected theme again whenever the panel opens; press **Ctrl+R** in the panel to reload it while it's open.
+
+v2 draws everything below except textures (`texture`, `textureOpacity`, `textureScale`, `textureBlendMode`) and custom mesh points (`meshPoints`: a mesh's colors sit on an even grid). Vibrancy materials are macOS' nearest window materials to v1's SwiftUI ones.
 
 Every section and field is optional. Omitted fields fall back to the default theme values.
 

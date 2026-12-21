@@ -2,6 +2,7 @@
 // Every exported function is safe to call from any thread: it runs on the main
 // thread, inline when already there.
 #import <Cocoa/Cocoa.h>
+#include <stdlib.h>
 #include "macos_darwin.h"
 
 static void onMain(dispatch_block_t b) {
@@ -241,5 +242,102 @@ void clHidePreview(void) {
 void clActivate(void) {
 	onMain(^{
 		[NSApp activateIgnoringOtherApps:YES];
+	});
+}
+
+// The theme's native look (internal/themes.Look): the panel's vibrancy below the page (v1's
+// SwiftUI materials as their nearest AppKit ones), in the panel's rounded shape, and every window's
+// appearance (the material's tint, the scroll bars, the settings window's title bar).
+static NSVisualEffectView *panelEffect;
+
+static NSImage *roundedMask(CGFloat r) {
+	CGFloat side = r * 2 + 1;
+	NSImage *img = [NSImage imageWithSize:NSMakeSize(side, side) flipped:NO drawingHandler:^BOOL(NSRect rect) {
+		[[NSColor blackColor] setFill];
+		[[NSBezierPath bezierPathWithRoundedRect:rect xRadius:r yRadius:r] fill];
+		return YES;
+	}];
+	img.capInsets = NSEdgeInsetsMake(r, r, r, r);
+	img.resizingMode = NSImageResizingModeStretch;
+	return img;
+}
+
+void clSetLook(void *settingsWindow, int material, int appearance, double radius) {
+	onMain(^{
+		NSAppearance *look = nil;
+		if (appearance == CL_APPEARANCE_DARK) {
+			look = [NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];
+		} else if (appearance == CL_APPEARANCE_LIGHT) {
+			look = [NSAppearance appearanceNamed:NSAppearanceNameAqua];
+		}
+		NSWindow *settings = (__bridge NSWindow *)settingsWindow;
+		for (NSWindow *w in @[ panel ?: (id)[NSNull null], preview ?: (id)[NSNull null], settings ?: (id)[NSNull null] ]) {
+			if ([w isKindOfClass:[NSWindow class]]) {
+				w.appearance = look;
+			}
+		}
+		if (panel == nil) {
+			return;
+		}
+		NSView *content = panel.contentView;
+		if (material == CL_MATERIAL_NONE) {
+			panelEffect.hidden = YES;
+		} else {
+			if (panelEffect == nil) {
+				panelEffect = [[NSVisualEffectView alloc] initWithFrame:content.bounds];
+				panelEffect.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+				panelEffect.blendingMode = NSVisualEffectBlendingModeBehindWindow;
+				panelEffect.state = NSVisualEffectStateActive;
+				[content addSubview:panelEffect positioned:NSWindowBelow relativeTo:nil];
+			}
+			// SwiftUI's materials (v1's) let the desktop through far more than AppKit's popover or menu: the
+			// sidebar's is the nearest to its regular one
+			NSVisualEffectMaterial m = NSVisualEffectMaterialSidebar;
+			switch (material) {
+			case CL_MATERIAL_ULTRA_THIN: m = NSVisualEffectMaterialFullScreenUI; break;
+			case CL_MATERIAL_THIN: m = NSVisualEffectMaterialSidebar; break;
+			case CL_MATERIAL_THICK: m = NSVisualEffectMaterialMenu; break;
+			case CL_MATERIAL_ULTRA_THICK: m = NSVisualEffectMaterialPopover; break;
+			}
+			// trying others: CLIPIARY_DEBUG_MATERIAL=<NSVisualEffectMaterial's number> for every material theme
+			const char *debug = getenv("CLIPIARY_DEBUG_MATERIAL");
+			if (debug != NULL && *debug != 0) {
+				m = (NSVisualEffectMaterial)atoi(debug);
+			}
+			panelEffect.material = m;
+			panelEffect.maskImage = roundedMask(radius);
+			panelEffect.frame = content.bounds;
+			panelEffect.hidden = NO;
+		}
+		[panel invalidateShadow];
+	});
+}
+
+// clPlaceOnPanelScreen moves window to the middle of the screen the panel is on (the status item's when
+// it's closed), unless it's on that screen already (where the user may have moved it).
+void clPlaceOnPanelScreen(void *window) {
+	onMain(^{
+		NSWindow *w = (__bridge NSWindow *)window;
+		NSScreen *screen = nil;
+		if (panel != nil && panel.visible) {
+			screen = panel.screen;
+		}
+		if (screen == nil) {
+			NSRect item = statusItemRect();
+			for (NSScreen *s in [NSScreen screens]) {
+				if (!NSIsEmptyRect(item) && NSPointInRect(NSMakePoint(NSMidX(item), NSMidY(item)), s.frame)) {
+					screen = s;
+				}
+			}
+		}
+		if (screen == nil || w == nil || (w.visible && w.screen == screen)) {
+			return;
+		}
+		if (w.screen == screen && NSIntersectsRect(w.frame, screen.visibleFrame)) {
+			return;
+		}
+		NSRect vis = screen.visibleFrame;
+		NSSize size = NSMakeSize(MIN(w.frame.size.width, vis.size.width), MIN(w.frame.size.height, vis.size.height));
+		[w setFrame:NSMakeRect(NSMidX(vis) - size.width / 2, NSMidY(vis) - size.height / 2, size.width, size.height) display:NO];
 	});
 }

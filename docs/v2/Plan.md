@@ -5,7 +5,7 @@ Vite + Tailwind 4 + zustand, vitest, Playwright against a headless Go backend ov
 inline cgo/Objective-C in Go files (`*_darwin.go` + `*_other.go` stubs). The feature target is `docs/v2/Spec.md`.
 
 Decisions: arm64 only · fix v1's obvious bugs (marked in the spec) · v2 uses its own files and imports v1 data once ·
-the theme system and Theme Builder are removed, "Mine" is the hard-coded skin.
+the Theme Builder is removed; v1's themes stay as files ("Mine" the default; Spec.md §14).
 
 ## Phases
 
@@ -44,7 +44,7 @@ v1 updates through Sparkle from `appcast.xml` on `main` (raw.githubusercontent.c
 
 - `go run ./internal/update/cmd/releasesign -keygen`: the secret `CLIPIARY_SIGNING_KEY`, `build/release-key.pub`.
 - The local handoff test.
-- Remove v1's Swift code and tooling (Sources/, Tests/, Package.*, tools/, Resources/, THEMES.md, the old DEVELOPMENT.md)
+- Remove v1's Swift code and tooling (Sources/, Tests/, Package.*, tools/, Resources/, the old DEVELOPMENT.md; THEMES.md stays: v2's theme format)
   and the Swift parts of CLAUDE.md; keep `appcast.xml`.
 - Merge v2 into main, `make release BUMP=major`.
 

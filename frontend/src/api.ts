@@ -2,6 +2,7 @@
  * The backend's API (internal/app.App) and its types, as the Go side
  * serializes them. Every call goes through the transport set by connect().
  */
+import type { Theme } from "./theme/theme";
 import type { Transport } from "./transport";
 
 export interface Shortcut {
@@ -45,6 +46,16 @@ export interface Settings {
   terminalBundleIDs: string;
   isRichTextCaptureEnabled: boolean;
   richTextPasteDefault: boolean;
+  /** the theme's id (Themes()); an unknown one shows the default */
+  selectedThemeID: string;
+}
+
+/** internal/themes.Info: a theme in Settings' picker. */
+export interface ThemeInfo {
+  id: string;
+  name: string;
+  /** a file in the themes folder (the user's own) */
+  custom?: boolean;
 }
 
 export interface Info {
@@ -179,6 +190,7 @@ export const Events = {
   panel: "cl:panel",
   update: "cl:update",
   command: "cl:command",
+  theme: "cl:theme",
 } as const;
 
 let t: Transport | undefined;
@@ -240,4 +252,9 @@ export const api = {
   announceUpdate: (v: string) => call<boolean>("AnnounceUpdate", v),
   installUpdate: () => call<void>("InstallUpdate"),
   openURL: (u: string) => call<void>("OpenURL", u),
+  themes: () => call<ThemeInfo[]>("Themes"),
+  theme: () => call<Theme>("Theme"),
+  /** reads the selected theme's file again: a changed one comes as the theme event */
+  reloadTheme: () => call<void>("ReloadTheme"),
+  openThemesFolder: () => call<void>("OpenThemesFolder"),
 };

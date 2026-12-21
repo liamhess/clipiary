@@ -101,6 +101,8 @@ export async function run(a: Action) {
     }
     case "settings":
       return void api.openSettings();
+    case "reloadTheme":
+      return void api.reloadTheme();
   }
 }
 

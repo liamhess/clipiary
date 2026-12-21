@@ -24,7 +24,7 @@ test("preview screenshot", async ({ page, context }, info) => {
 });
 
 test("picker and menu screenshots", async ({ page }, info) => {
-  await page.setViewportSize({ width: 600, height: 640 });
+  await page.setViewportSize({ width: 767, height: 640 });
   await page.goto("/");
   await page.getByRole("option").first().waitFor();
   await page.getByRole("option").nth(1).click();
@@ -39,7 +39,7 @@ test("picker and menu screenshots", async ({ page }, info) => {
 });
 
 test("settings screenshot", async ({ page }, info) => {
-  await page.setViewportSize({ width: 760, height: 720 });
+  await page.setViewportSize({ width: 840, height: 725 });
   await page.goto("/?window=settings");
   await page.getByRole("region", { name: "Shortcuts" }).waitFor();
   await page.screenshot({ path: info.outputPath("settings.png") });

@@ -87,18 +87,18 @@ function block(t: Token, key: number, c: Ctx): ReactNode {
     }
     case "code":
       return (
-        <pre key={key} className="my-1 overflow-x-auto rounded bg-black/40 px-2 py-1 text-fg select-text">
+        <pre key={key} className="my-1 overflow-x-auto rounded bg-well px-2 py-1 text-fg select-text">
           <code>{t.text}</code>
         </pre>
       );
     case "blockquote":
       return (
-        <blockquote key={key} className="my-1 border-l-2 border-white/15 pl-2 text-fg-muted">
+        <blockquote key={key} className="my-1 border-l-2 border-ink/15 pl-2 text-fg-muted">
           {blocks(t.tokens ?? [], c)}
         </blockquote>
       );
     case "hr":
-      return <hr key={key} className="my-2 border-white/15" />;
+      return <hr key={key} className="my-2 border-ink/15" />;
     case "space":
       return null;
     default:
@@ -141,7 +141,7 @@ function span(t: Token, key: number, c: Ctx): ReactNode {
       );
     case "codespan":
       return (
-        <code key={key} className="rounded bg-black/40 px-1 text-fg">
+        <code key={key} className="rounded bg-well px-1 text-fg">
           {unescape(t.text ?? "")}
         </code>
       );

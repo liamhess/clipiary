@@ -5,6 +5,7 @@
 import { create } from "zustand";
 import { api, Events, HistoryTab, setTransport, type Info, type PanelState, type Permissions, type Settings, type UpdateStatus, type View } from "../api";
 import type { Transport } from "../transport";
+import { applyTheme, type Theme } from "../theme/theme";
 
 /** A context menu's entry. */
 export type MenuItem =
@@ -65,6 +66,8 @@ export function panelOpened() {
     focusSearch: s.focusSearch + 1,
   }));
   void refresh();
+  // a theme file edited meanwhile shows now (v1 watched the folder)
+  void api.reloadTheme().catch(() => {});
 }
 
 let asked = 0;
@@ -111,6 +114,13 @@ export function setOverlay(overlay: Overlay | undefined) {
   if (was !== is) void api.keepPanelOpen("update", is);
 }
 
+/** Shows the theme, and every one chosen later (all windows: the panel, the settings, the preview). */
+export async function themed(t: Transport, native: boolean) {
+  t.on<Theme>(Events.theme, (th) => applyTheme(th.data, native));
+  const th = await api.theme();
+  applyTheme(th.data, native);
+}
+
 export async function connect(t: Transport) {
   setTransport(t);
   t.on<Settings>(Events.settings, (settings) => useApp.setState({ settings }));
@@ -129,6 +139,7 @@ export async function connect(t: Transport) {
     }
   });
   const [info, settings, panel, update, permissions] = await Promise.all([api.info(), api.getSettings(), api.panelState(), api.updateStatus(), api.permissions()]);
+  await themed(t, !info.headless);
   useApp.setState({ info, settings, panel, update, permissions });
   panelOpened();
 }

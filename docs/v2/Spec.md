@@ -356,18 +356,20 @@ Settings UI (sections; dependent options dimmed and indented; "?" help popovers)
   the status menu. Automatic checks on.
 - **Handoff from v1**: see `Plan.md`.
 
-## 14. Skin ("Mine")
-The only skin; no theme files, no builder. Dark appearance.
-- Panel: #5E5E5E opaque, radius 14, padding 10.
-- Content area: black 76%, radius 12, padding 8, inner shadow black 80% r3 (3,1).
-- Tab bar: #1E1E1E 85%, radius 10, inner shadow black 80% r1 (1,1); selected tab button white 27%, radius 8.
-- Search field: radius 8, inner shadow black 80% r3 (3,1).
-- Rows: radius 8, padding 6/8, spacing 1, details spacing 3; hovered: no fill, glow #C0C0C0 5% r8 (inner 37% r2);
-  selected: no fill, glow #0096FF 40% r10 (inner 85% r3), dashed border white 40% width 1 dash [6,1], "flash" animation.
-- Cards: black 15%, radius 10, stroke white 8%. Overlay (picker backdrop): black 45%, blur 1.
-- Separator: height 19, inset 10, thickness 4, radius 6, glow #EEEEFF 5% r2 (inner 10% r1).
-- Colours: accent system accent (fallback #007AFF); pill white 12%; key badge black 6%, radius 3; gauge unfilled white
-  15%, radius 1; image indicator #FF9500; status ready #34C759, warning #FF9500; search highlight #FFCC00, background
-  15%, glow #FFCC00 80% r5.
-- Section spacing 10. Fonts: system row font, system monospace for mono rows.
-- Verify against a screenshot of v1 with "Mine" (`docs/v2/mine-reference.png`).
+## 14. Themes
+v1's themes, without the Theme Builder (THEMES.md is the file format).
+- Built in (`internal/themes/builtin/`, v1's files as v1 wrote them): v1's twelve (Default, macOS Light, Rose, Nord,
+  Neon Noir, Sci-Fi, Space, Deep Space, Vapor, Metal, Future Color, Future Blue) and "Mine", the default for a new
+  install. The user's own: `*.json` in `v2/themes/`; a file with a built-in's id is skipped. Sorted by name (v1).
+- Settings > Appearance: Theme (built-in ones, then "Your themes"), Open Themes Folder. Setting `selectedThemeID`
+  (v1's key); an unknown id shows Mine.
+- Import, once (when `v2/themes/` doesn't exist, even after v2's first import): v1's own theme files (not its copies
+  of the built-ins) and v1's choice unless v2's settings chose one. v1 without a choice: "Default" (v1's).
+- Reloaded on each panel opening and with ⌃R (v1 watched the folder); a changed theme reaches every window.
+- Drawn as in v1 (`frontend/src/theme/theme.ts` ports its decoders' defaults and resolved* fallbacks): fills
+  (solid, linear gradient, mesh as a smooth grid image), material (an NSVisualEffectView under the panel's page,
+  the nearest AppKit material: SwiftUI's are far more see-through than popover's, sidebar's is closest to regular; the settings window and the browser get a stand-in color), appearance (the windows'
+  NSAppearance, label colors, color-scheme), borders, glows (a row's glow is its fill's shadow, so it's as strong as
+  the fill is opaque, plus the inner color as a faint tint: v1's screen-blended overlay), inner shadows, the flash and
+  sweep border animations, the animated panel, radii, spacing, row fonts. Not drawn: textures, custom mesh points.
+- Mine is what v2 looked like before themes came back; verify it against `docs/v2/mine-reference.png`.

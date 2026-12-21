@@ -1,0 +1,134 @@
+{
+  "borders" : {
+    "selectedRow" : {
+      "color" : "#FFFFFF",
+      "dash" : [
+        6,
+        1
+      ],
+      "opacity" : 0.4,
+      "width" : 1
+    }
+  },
+  "colors" : {
+    "searchHighlight" : "#FFFB00",
+    "searchHighlightBackground" : "#FFFFFF",
+    "searchHighlightBackgroundOpacity" : 0
+  },
+  "cornerRadii" : {
+    "card" : 10,
+    "contentArea" : 12,
+    "gauge" : 1,
+    "keyBadge" : 3,
+    "panel" : 14,
+    "pickerRow" : 6,
+    "row" : 8,
+    "searchField" : 8,
+    "separator" : 6,
+    "shortcutRecordField" : 6,
+    "tabBar" : 10,
+    "tabButton" : 8
+  },
+  "effects" : {
+    "hoveredRowGlow" : {
+      "color" : "#FF0000",
+      "opacity" : 1,
+      "radius" : 5
+    },
+    "searchHighlightTextGlow" : {
+      "color" : "#FFFB00",
+      "opacity" : 0.89,
+      "radius" : 4
+    },
+    "selectedRowGlow" : {
+      "color" : "#FF6A00",
+      "opacity" : 0.8,
+      "radius" : 6
+    }
+  },
+  "fills" : {
+    "card" : {
+      "color" : "#000000",
+      "opacity" : 0.15
+    },
+    "contentArea" : {
+      "mesh" : [
+        "#200010",
+        "#100030",
+        "#001020",
+        "#280020",
+        "#0C1840",
+        "#003030",
+        "#100010",
+        "#080C28",
+        "#041818"
+      ],
+      "meshColumns" : 3,
+      "meshRows" : 3,
+      "opacity" : 0.95
+    },
+    "overlay" : {
+      "color" : "#000000",
+      "opacity" : 0.15
+    },
+    "panel" : {
+      "mesh" : [
+        "#200010",
+        "#100030",
+        "#001020",
+        "#280020",
+        "#0C1840",
+        "#003030",
+        "#100010",
+        "#080C28",
+        "#041818"
+      ],
+      "meshColumns" : 3,
+      "meshRows" : 3,
+      "opacity" : 0.95
+    },
+    "rowHovered" : {
+      "opacity" : 0.09
+    },
+    "rowSelected" : {
+      "opacity" : 0.18
+    },
+    "tabBar" : {
+      "color" : "#000000",
+      "opacity" : 0.05
+    },
+    "tabButtonSelected" : {
+      "color" : "#FFFFFF",
+      "opacity" : 0.1
+    }
+  },
+  "fonts" : {
+    "row" : {
+
+    },
+    "rowMono" : {
+
+    }
+  },
+  "id" : "deep-space",
+  "name" : "Deep Space",
+  "options" : {
+    "animatedPanel" : false,
+    "appearance" : "dark",
+    "material" : "none",
+    "overlayBlurRadius" : 1,
+    "useSystemAccent" : true
+  },
+  "spacing" : {
+    "contentAreaPadding" : 8,
+    "panelPadding" : 10,
+    "rowDetailsSpacing" : 3,
+    "rowHorizontalPadding" : 8,
+    "rowSpacing" : 1,
+    "rowVerticalPadding" : 6,
+    "sectionSpacing" : 10,
+    "separatorHeight" : 22,
+    "separatorInset" : 12,
+    "separatorThickness" : 3
+  }
+}

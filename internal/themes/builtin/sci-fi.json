@@ -1,0 +1,147 @@
+{
+  "borders" : {
+    "card" : {
+      "color" : "#000000",
+      "opacity" : 0.12,
+      "width" : 1
+    },
+    "contentArea" : {
+      "color" : "#FF6A00",
+      "opacity" : 0.08,
+      "width" : 1
+    },
+    "panel" : {
+      "color" : "#000000",
+      "opacity" : 0.5,
+      "width" : 1
+    },
+    "selectedRow" : {
+      "animation" : "flash",
+      "color" : "#FF6A00",
+      "opacity" : 0.4,
+      "width" : 1
+    }
+  },
+  "colors" : {
+    "accent" : "#FF6A00",
+    "cardStroke" : "#FF6A00",
+    "cardStrokeOpacity" : 0.1,
+    "gaugeUnfilled" : "#FF6A00",
+    "gaugeUnfilledOpacity" : 0.08,
+    "imageIndicator" : "#4DEEEA",
+    "pillBackground" : "#FF6A00",
+    "pillBackgroundOpacity" : 0.1,
+    "shortcutKeyBackground" : "#FF6A00",
+    "shortcutKeyBackgroundOpacity" : 0.06,
+    "statusReady" : "#00FF00",
+    "statusWarning" : "#FF6A00"
+  },
+  "cornerRadii" : {
+    "card" : 4,
+    "contentArea" : 6,
+    "gauge" : 1,
+    "keyBadge" : 2,
+    "panel" : 8,
+    "pickerRow" : 2,
+    "row" : 3,
+    "searchField" : 3,
+    "separator" : 6,
+    "shortcutRecordField" : 2,
+    "tabBar" : 6,
+    "tabButton" : 4
+  },
+  "effects" : {
+    "hoveredRowGlow" : {
+      "color" : "#FF6A00",
+      "innerOpacity" : 0.4,
+      "innerRadius" : 2,
+      "opacity" : 0.12,
+      "radius" : 5
+    },
+    "panelGlow" : {
+      "color" : "#FF6A00",
+      "opacity" : 0.08,
+      "radius" : 10
+    },
+    "selectedRowGlow" : {
+      "color" : "#FF6A00",
+      "innerOpacity" : 0.75,
+      "innerRadius" : 3,
+      "opacity" : 0.25,
+      "radius" : 10
+    }
+  },
+  "fills" : {
+    "card" : {
+      "color" : "#AAAAAA",
+      "opacity" : 0.1
+    },
+    "contentArea" : {
+      "from" : "top",
+      "gradient" : [
+        "#2F2F2F",
+        "#12100A"
+      ],
+      "opacity" : 0.98,
+      "to" : "bottom"
+    },
+    "overlay" : {
+      "color" : "#000000",
+      "opacity" : 0.6
+    },
+    "panel" : {
+      "from" : "top",
+      "gradient" : [
+        "#2F2F2F",
+        "#12100A"
+      ],
+      "opacity" : 0.98,
+      "to" : "bottom"
+    },
+    "rowHovered" : {
+      "color" : "#FF6A00",
+      "opacity" : 0.06
+    },
+    "rowSelected" : {
+      "color" : "#FF6A00",
+      "opacity" : 0.14
+    },
+    "tabBar" : {
+      "color" : "#0A0800",
+      "opacity" : 0.45
+    },
+    "tabButtonSelected" : {
+      "color" : "#FF6A00",
+      "opacity" : 0.29
+    }
+  },
+  "fonts" : {
+    "row" : {
+
+    },
+    "rowMono" : {
+
+    }
+  },
+  "id" : "sci-fi",
+  "name" : "Sci-Fi",
+  "options" : {
+    "animatedPanel" : false,
+    "appearance" : "dark",
+    "material" : "none",
+    "overlayBlurRadius" : 1,
+    "useSystemAccent" : false
+  },
+  "spacing" : {
+    "contentAreaPadding" : 8,
+    "panelPadding" : 10,
+    "rowDetailsSpacing" : 3,
+    "rowHorizontalPadding" : 8,
+    "rowSpacing" : 1,
+    "rowVerticalPadding" : 6,
+    "sectionSpacing" : 10,
+    "separatorHeight" : 22,
+    "separatorInset" : 12,
+    "separatorThickness" : 3
+  }
+}

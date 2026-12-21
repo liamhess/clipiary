@@ -1,26 +1,36 @@
 @import "tailwindcss";
 
 /*
- * The "Mine" skin (docs/v2/Spec.md §14): v1's theme of that name, the only look v2 has.
- * Colors and sizes are tokens here; components use them through Tailwind classes or the
- * cl-* classes below (effects Tailwind can't say: inset shadows, glows, the selected row's border).
+ * The look comes from the selected theme (src/theme/theme.ts, docs/v2/Spec.md §14): it sets the
+ * variables below on the page's root. The values here are Mine's, the default theme's, for the
+ * moment before it arrives. Components use them through Tailwind classes (the --color-* tokens) or
+ * the cl-* classes (effects Tailwind can't say: layered fills, inner shadows, glows, the selected
+ * row's border).
  */
 @theme {
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
   --color-panel: #5e5e5e;
-  /* Mine sets no text colors: macOS' dark label colors (label, secondary, tertiary) */
+  /* macOS' label colors (label, secondary, tertiary) unless the theme has its own */
   --color-fg: rgb(255 255 255 / 0.85);
   --color-fg-muted: rgb(255 255 255 / 0.55);
   --color-fg-dim: rgb(255 255 255 / 0.25);
-  --color-accent: #007aff;
-  --color-star: #3b82f6;
+  --color-accent: var(--system-accent);
+  --color-star: var(--system-accent);
   --color-image: #ff9500;
   --color-ready: #34c759;
   --color-warning: #ff9500;
   --color-highlight: #ffcc00;
   --color-danger: #ff453a;
+  /* the appearance's: white on dark themes, black on light ones (tints, hairlines) */
+  --color-ink: #ffffff;
+  /* text fields and code blocks */
+  --color-well: rgb(0 0 0 / 0.4);
+  /* menus and dialogs over the panel */
+  --color-menu: rgb(44 44 46 / 0.95);
+  /* the picker, the preview, the update notes, the cheat sheet */
+  --color-sheet: #262626;
 
   --radius-panel: 14px;
   --radius-content: 12px;
@@ -35,9 +45,8 @@
 
 :root {
   color-scheme: dark;
-  /* system accent from the app when it has one (macOS setting), v1's useSystemAccent */
-  --accent: var(--color-accent);
-  /* Mine's numbers */
+  /* the system's accent color (macOS' setting) for themes using it, as v1's useSystemAccent */
+  --system-accent: #007aff;
   --panel-padding: 10px;
   --content-padding: 8px;
   --section-spacing: 10px;
@@ -48,6 +57,61 @@
   --separator-height: 19px;
   --separator-inset: 10px;
   --separator-thickness: 4px;
+  --radius-picker-row: 6px;
+  --radius-record: 6px;
+  --radius-separator: 6px;
+  --radius-gauge: 1px;
+
+  --panel-bg: linear-gradient(#5e5e5e, #5e5e5e);
+  --panel-shadow: 0 0 transparent;
+  --panel-anim: transparent;
+  --panel-anim-clear: transparent;
+  --panel-anim-period: 8s;
+  --content-bg: linear-gradient(rgb(0 0 0 / 0.76), rgb(0 0 0 / 0.76));
+  --content-shadow: inset 3px 1px 3px rgb(0 0 0 / 0.8);
+  --search-bg: var(--content-bg);
+  --search-shadow: inset 3px 1px 3px rgb(0 0 0 / 0.8);
+  --tabbar-bg: linear-gradient(rgb(30 30 30 / 0.85), rgb(30 30 30 / 0.85));
+  --tabbar-shadow: inset 1px 1px 1px rgb(0 0 0 / 0.8);
+  --tab-bg: linear-gradient(rgb(255 255 255 / 0.27), rgb(255 255 255 / 0.27));
+  --row-selected-bg: linear-gradient(rgb(0 150 255 / 0.19), rgb(0 150 255 / 0.19));
+  --row-selected-shadow: none;
+  --row-selected-text-shadow: none;
+  --row-hovered-bg: linear-gradient(rgb(192 192 192 / 0.08), rgb(192 192 192 / 0.08));
+  --row-hovered-shadow: none;
+  --row-hovered-text-shadow: none;
+  --row-border-color: rgb(255 255 255 / 0.4);
+  --row-border-width: 1px;
+  --row-border-dash: 6 1;
+  --row-border-duration: 0.6s;
+  --row-border-flash: rgb(255 255 255 / 1);
+  --row-border-sweep: rgb(255 255 255 / 1);
+  --card-bg: linear-gradient(rgb(0 0 0 / 0.15), rgb(0 0 0 / 0.15));
+  --card-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  --overlay-bg: linear-gradient(rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.45));
+  --overlay-blur: 1px;
+  --pill-bg: rgb(255 255 255 / 0.12);
+  --key-bg: rgb(0 0 0 / 0.06);
+  --gauge-off: rgb(255 255 255 / 0.15);
+  --highlight-bg: transparent;
+  --highlight-shadow: 0 0 5px rgb(255 204 0 / 0.8);
+  --separator-bg: linear-gradient(rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.11));
+  --separator-shadow: none;
+  --separator-fg: var(--color-fg-muted);
+  --window-bg: linear-gradient(#5e5e5e, #5e5e5e);
+  --font-row: var(--font-sans);
+  --font-row-size: 13px;
+  --font-row-weight: 400;
+  --font-row-mono: var(--font-mono);
+  --font-row-mono-size: 12px;
+  --font-row-mono-weight: 400;
+}
+
+/* WebKit knows the system's accent color (the app's page; not the browser's) */
+@supports (color: -apple-system-control-accent) {
+  :root {
+    --system-accent: -apple-system-control-accent;
+  }
 }
 
 html,
@@ -65,62 +129,94 @@ body,
   cursor: default;
 }
 
-/* the panel's shape: the window is transparent, this draws it */
+/* the panel's shape: the window is transparent (the theme's material behind it, if any), this draws it */
 .cl-panel {
-  background: var(--color-panel);
+  background: var(--panel-bg);
   border-radius: var(--radius-panel);
   padding: var(--panel-padding);
-  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.12);
+  /* the window's edge, as macOS draws it around v1's panel, and the theme's border and glow */
+  box-shadow:
+    inset 0 0 0 0.5px color-mix(in srgb, var(--color-ink) 12%, transparent),
+    var(--panel-shadow);
 }
 
-/* inner shadow black 80%, radius 3, offset (3, 1) */
+/* v1's animated panel: a soft band of light turning around the panel */
+@property --cl-turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 270deg;
+}
+
+@keyframes cl-turn {
+  from {
+    --cl-turn: 270deg;
+  }
+  to {
+    --cl-turn: -90deg;
+  }
+}
+
+[data-panel-anim="on"] .cl-panel {
+  background:
+    linear-gradient(var(--cl-turn), var(--panel-anim-clear), var(--panel-anim), var(--panel-anim-clear)),
+    var(--panel-bg);
+  animation: cl-turn var(--panel-anim-period) linear infinite;
+}
+
 .cl-content {
-  background: rgb(0 0 0 / 0.76);
+  background: var(--content-bg);
   border-radius: var(--radius-content);
-  box-shadow: inset 3px 1px 3px rgb(0 0 0 / 0.8);
+  box-shadow: var(--content-shadow);
 }
 
 .cl-tabbar {
-  background: rgb(30 30 30 / 0.85);
+  background: var(--tabbar-bg);
   border-radius: var(--radius-tabbar);
-  box-shadow: inset 1px 1px 1px rgb(0 0 0 / 0.8);
+  box-shadow: var(--tabbar-shadow);
+}
+
+.cl-tab {
+  border-radius: var(--radius-tab);
 }
 
 .cl-tab[data-selected] {
-  background: rgb(255 255 255 / 0.27);
-  border-radius: var(--radius-tab);
+  background: var(--tab-bg);
   color: var(--color-fg);
 }
 
-/* v1 filled the search field like the content area (black 76%), with the same inner shadow */
 .cl-search {
-  background: rgb(0 0 0 / 0.76);
+  background: var(--search-bg);
   border-radius: var(--radius-search);
-  box-shadow: inset 3px 1px 3px rgb(0 0 0 / 0.8);
+  box-shadow: var(--search-shadow);
 }
 
 .cl-card {
-  background: rgb(0 0 0 / 0.15);
+  background: var(--card-bg);
   border-radius: var(--radius-card);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  box-shadow: var(--card-shadow);
+}
+
+.cl-window {
+  background: var(--window-bg);
 }
 
 .cl-pill {
-  background: rgb(255 255 255 / 0.12);
-  border-radius: var(--radius-pill);
+  background: var(--pill-bg);
+  border-radius: var(--radius-key);
 }
 
 .cl-key {
-  background: rgb(0 0 0 / 0.06);
+  background: var(--key-bg);
   border-radius: var(--radius-key);
-  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.15);
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--color-ink) 15%, transparent);
 }
 
-/*
- * Rows. v1's glows were shadows of the row's fill, which Mine leaves transparent: they never showed.
- * What did is a blurred overlay of the inner glow color at a quarter of its opacity, screen-blended
- * onto the content area; over its black 76% these flat tints come out the same.
- */
+.cl-gauge {
+  border-radius: var(--radius-gauge);
+  background: var(--gauge-off);
+}
+
+/* rows: the theme's fills, its glows as their shadows, its text glows */
 .cl-row {
   position: relative;
   border-radius: var(--radius-row);
@@ -128,14 +224,36 @@ body,
 }
 
 .cl-row[data-hovered]:not([data-selected]) {
-  background: rgb(192 192 192 / 0.09);
+  background: var(--row-hovered-bg);
+  box-shadow: var(--row-hovered-shadow);
+}
+
+.cl-row[data-hovered]:not([data-selected]) .cl-row-text {
+  text-shadow: var(--row-hovered-text-shadow);
 }
 
 .cl-row[data-selected] {
-  background: rgb(0 150 255 / 0.19);
+  background: var(--row-selected-bg);
+  box-shadow: var(--row-selected-shadow);
 }
 
-/* the selected row's border: white 40%, dashed 6/1, flashing bright for 0.6s when selected */
+.cl-row[data-selected] .cl-row-text {
+  text-shadow: var(--row-selected-text-shadow);
+}
+
+.cl-row-text {
+  font-family: var(--font-row);
+  font-size: var(--font-row-size);
+  font-weight: var(--font-row-weight);
+}
+
+.cl-row-text[data-mono] {
+  font-family: var(--font-row-mono);
+  font-size: var(--font-row-mono-size);
+  font-weight: var(--font-row-mono-weight);
+}
+
+/* the selected row's border: plain, flashing bright when selected, or swept on from two corners */
 .cl-row-border {
   position: absolute;
   inset: 0;
@@ -145,21 +263,50 @@ body,
   pointer-events: none;
 }
 
+[data-row-border="none"] .cl-row-border {
+  display: none;
+}
+
 .cl-row-border rect {
+  rx: var(--radius-row);
   fill: none;
-  stroke: rgb(255 255 255);
-  stroke-width: 1;
-  stroke-dasharray: 6 1;
-  stroke-opacity: 0.4;
-  animation: cl-flash 0.6s ease-out 0.05s backwards;
+  stroke: var(--row-border-color);
+  stroke-width: var(--row-border-width);
+  stroke-dasharray: var(--row-border-dash);
+}
+
+[data-row-border="flash"] .cl-row-border rect.cl-base {
+  animation: cl-flash var(--row-border-duration) ease-out 0.05s backwards;
 }
 
 @keyframes cl-flash {
   from {
-    stroke-opacity: 1;
+    stroke: var(--row-border-flash);
+  }
+}
+
+.cl-row-border rect.cl-sweep {
+  display: none;
+}
+
+/* two bright pieces running from the top left and the bottom right corner, gone after 70% of the time */
+[data-row-border="sweep"] .cl-row-border rect.cl-sweep {
+  display: inline;
+  stroke: var(--row-border-sweep);
+  stroke-dasharray: 20 30;
+  animation: cl-sweep calc(var(--row-border-duration) * 0.7) linear forwards;
+}
+
+@keyframes cl-sweep {
+  from {
+    stroke-dashoffset: 20;
+  }
+  80% {
+    opacity: 1;
   }
   to {
-    stroke-opacity: 0.4;
+    stroke-dashoffset: -50;
+    opacity: 0;
   }
 }
 
@@ -167,28 +314,54 @@ body,
 .cl-separator {
   height: var(--separator-height);
   margin: 0 var(--separator-inset);
-  border-radius: 6px;
-  background: rgb(255 255 255 / 0.11);
-  box-shadow:
-    0 0 2px rgb(238 238 255 / 0.05),
-    inset 0 0 1px rgb(238 238 255 / 0.1);
+  border-radius: var(--radius-separator);
+  background: var(--separator-bg);
+  box-shadow: var(--separator-shadow);
+  color: var(--separator-fg);
+}
+
+.cl-separator[data-unnamed] {
+  height: var(--separator-thickness);
+  border-radius: 999px;
 }
 
 .cl-highlight {
   color: var(--color-highlight);
-  background: rgb(255 204 0 / 0.15);
+  background: var(--highlight-bg);
   border-radius: 2px;
-  text-shadow: 0 0 5px rgb(255 204 0 / 0.8);
+  text-shadow: var(--highlight-shadow);
 }
 
+/* v1 blurred the panel behind the picker by the theme's overlay blur radius */
 .cl-overlay-backdrop {
-  background: rgb(0 0 0 / 0.45);
-  backdrop-filter: blur(1px);
+  background: var(--overlay-bg);
+  backdrop-filter: blur(var(--overlay-blur));
 }
 
-/* scrolling areas: macOS' own overlay scrollbars (shown while scrolling, as v1's), light on the dark skin */
+/* scrolling areas: no native scrollbar; scrollbars.ts draws a thin overlay thumb while they scroll (v1's macOS ones) */
 .cl-scroll {
   overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.cl-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.cl-thumb {
+  position: fixed;
+  z-index: 35;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--color-ink) 42%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease-out;
+}
+
+.cl-thumb[data-shown] {
+  opacity: 1;
+  pointer-events: auto;
+  transition: none;
 }
 
 /* a row scrolled into view (first, last, the keys) keeps the list's padding around it, as in v1 */

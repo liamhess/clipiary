@@ -155,6 +155,11 @@ func FromDefaults(d map[string]any, base settings.Settings, tabs []string) setti
 	strs := map[string]*string{
 		"sizeBarScheme": &s.SizeBarScheme, "sizeBarThresholds": &s.SizeBarThresholds,
 		"pasteCountBarScheme": &s.PasteCountBarScheme, "terminalBundleIDs": &s.TerminalBundleIDs,
+		"selectedThemeID": &s.SelectedThemeID,
+	}
+	if len(d) > 0 {
+		// v1 ran: without a choice it showed its "Default" theme, not v2's
+		s.SelectedThemeID = "default"
 	}
 	for k, p := range strs {
 		if v, ok := d[k].(string); ok {

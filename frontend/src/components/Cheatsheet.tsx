@@ -28,7 +28,7 @@ export function Cheatsheet() {
       <div
         role="dialog"
         aria-label="Keyboard shortcuts"
-        className="absolute right-3 bottom-9 w-[260px] rounded-[10px] bg-[#262626] p-3 text-[11px] shadow-[0_8px_30px_rgb(0_0_0/0.6),inset_0_0_0_0.5px_rgb(255_255_255/0.15)]"
+        className="absolute right-3 bottom-9 w-[260px] rounded-[10px] bg-sheet p-3 text-[11px] shadow-[0_8px_30px_rgb(0_0_0/0.6),inset_0_0_0_0.5px_rgb(255_255_255/0.15)]"
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="mb-1.5 text-[12px] font-semibold">Keyboard Shortcuts</div>

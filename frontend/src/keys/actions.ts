@@ -3,7 +3,7 @@
  * as a pure function of the key and the panel's state.
  */
 import type { Settings } from "../api";
-import { COMMAND, matches, modifiers, OPTION, type KeyLike } from "./keys";
+import { COMMAND, CONTROL, matches, modifiers, OPTION, type KeyLike } from "./keys";
 
 export type Action =
   | { kind: "move"; delta: number }
@@ -18,6 +18,7 @@ export type Action =
   | { kind: "focusSearch" }
   | { kind: "favorite" }
   | { kind: "settings" }
+  | { kind: "reloadTheme" }
   | { kind: "contextMenu" };
 
 export interface KeyContext {
@@ -47,6 +48,8 @@ export function keyAction(e: KeyLike, ctx: KeyContext): Action | undefined {
     if (e.code === "KeyD") return { kind: "favorite" };
     if (e.code === "Comma") return { kind: "settings" };
   }
+  // v1's ⌃R: the theme's file again (one being edited)
+  if (mods === CONTROL && e.code === "KeyR") return { kind: "reloadTheme" };
   // anything else with ⌘, ⌥ or ⌃ is the system's (text editing, quitting)
   if (e.metaKey || e.altKey || e.ctrlKey) return undefined;
   if (e.shiftKey && e.code !== "Space") return undefined;

@@ -6,7 +6,7 @@ import { setOverlay, useApp } from "../store/store";
 const close = () => setOverlay(undefined);
 
 /**
- * v1's favorites picker beside the selected row: the tabs to toggle (it
+ * v1's favorites picker beside the selected row (v1: 320 wide; v2 grows with the panel, up to 560): the tabs to toggle (it
  * stays open), the item's text, description, reference URL, console font
  * and global shortcut. Letters jump to a field (E, D, U, M, S), as in v1.
  */
@@ -120,7 +120,7 @@ export function Picker({ id }: { id: string }) {
         tabIndex={-1}
         onKeyDown={onKeyDown}
         onMouseDown={(e) => e.stopPropagation()}
-        className="absolute flex w-[320px] flex-col gap-2.5 rounded-[10px] bg-[#262626] p-3 text-[11px] shadow-[0_8px_30px_rgb(0_0_0/0.6),inset_0_0_0_0.5px_rgb(255_255_255/0.15)] outline-none"
+        className="absolute flex w-[clamp(320px,55vw,560px)] flex-col gap-2.5 rounded-[10px] bg-sheet p-3 text-[11px] shadow-[0_8px_30px_rgb(0_0_0/0.6),inset_0_0_0_0.5px_rgb(255_255_255/0.15)] outline-none"
         style={pos ?? { visibility: "hidden" }}
       >
         <div className="text-[12px] font-semibold">Add to favorites</div>
@@ -135,7 +135,7 @@ export function Picker({ id }: { id: string }) {
                 aria-selected={on}
                 aria-disabled={locked || undefined}
                 title={locked ? "From the tab's configuration: it stays in this tab" : undefined}
-                className={`flex items-center justify-between rounded-md px-2 py-1 text-[12px] ${i === hot ? "bg-white/10" : ""} ${locked ? "text-fg-muted" : ""}`}
+                className={`flex items-center justify-between rounded-[var(--radius-picker-row)] px-2 py-1 text-[12px] ${i === hot ? "bg-ink/10" : ""} ${locked ? "text-fg-muted" : ""}`}
                 onMouseEnter={() => setHot(i)}
                 onClick={() => toggle(t)}
               >
@@ -153,7 +153,7 @@ export function Picker({ id }: { id: string }) {
               value={text ?? d.text}
               onChange={(e) => setText(e.target.value)}
               onBlur={commitText}
-              className={`h-[60px] w-full resize-none rounded-md bg-black/40 px-2 py-1 text-fg outline-none focus:ring-2 focus:ring-accent/60 ${d.monospace ? "font-mono" : ""}`}
+              className={`h-[clamp(60px,12vh,120px)] w-full resize-none rounded-md bg-well px-2 py-1 text-fg outline-none focus:ring-2 focus:ring-accent/60 ${d.monospace ? "font-mono" : ""}`}
             />
           </Field>
         ) : null}
@@ -239,7 +239,7 @@ function LiveInput({ value, save, label, placeholder, ref }: { value: string; sa
         setV(e.target.value);
         void save(e.target.value);
       }}
-      className="w-full rounded-md bg-black/40 px-2 py-1 text-fg outline-none placeholder:text-fg-dim focus:ring-2 focus:ring-accent/60"
+      className="w-full rounded-md bg-well px-2 py-1 text-fg outline-none placeholder:text-fg-dim focus:ring-2 focus:ring-accent/60"
     />
   );
 }

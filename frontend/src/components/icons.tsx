@@ -21,9 +21,12 @@ export const Magnifier = (p: P) => (
   </Svg>
 );
 export const Gear = (p: P) => (
-  <Svg {...p}>
-    <circle cx="8" cy="8" r="2.2" />
-    <path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4" />
+  <Svg {...p} strokeWidth={1.6}>
+    <circle cx="8" cy="8" r="4.3" />
+    <circle cx="8" cy="8" r="1.6" />
+    {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+      <rect key={a} x="6.7" y="0.9" width="2.6" height="2.8" rx="0.6" fill="currentColor" stroke="none" transform={`rotate(${a} 8 8)`} />
+    ))}
   </Svg>
 );
 export const Question = (p: P) => (

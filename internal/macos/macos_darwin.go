@@ -133,3 +133,36 @@ func HidePreview() { C.clHidePreview() }
 
 // Activate brings Clipiary to the front.
 func Activate() { C.clActivate() }
+
+// Look is a theme's native look (internal/themes.Look).
+type Look struct {
+	// Material: "ultraThin", "thin", "regular", "thick", "ultraThick"; "" none.
+	Material string
+	// Appearance: "dark", "light", "" the system's.
+	Appearance string
+	// Radius is the panel's corner radius.
+	Radius float64
+}
+
+// SetLook gives the panel the theme's vibrancy (behind the page, in the panel's shape) and the
+// panel, the preview and settingsWindow (an NSWindow, nil none) its appearance.
+func SetLook(settingsWindow unsafe.Pointer, l Look) {
+	m := map[string]C.int{"": C.CL_MATERIAL_NONE, "ultraThin": C.CL_MATERIAL_ULTRA_THIN, "thin": C.CL_MATERIAL_THIN,
+		"thick": C.CL_MATERIAL_THICK, "ultraThick": C.CL_MATERIAL_ULTRA_THICK}
+	material, ok := m[l.Material]
+	if !ok {
+		material = C.CL_MATERIAL_REGULAR
+	}
+	appearance := C.int(C.CL_APPEARANCE_SYSTEM)
+	switch l.Appearance {
+	case "dark":
+		appearance = C.CL_APPEARANCE_DARK
+	case "light":
+		appearance = C.CL_APPEARANCE_LIGHT
+	}
+	C.clSetLook(settingsWindow, material, appearance, C.double(l.Radius))
+}
+
+// PlaceOnPanelScreen centers window (an NSWindow) on the screen of the panel (or of the status item),
+// unless it's there already.
+func PlaceOnPanelScreen(window unsafe.Pointer) { C.clPlaceOnPanelScreen(window) }

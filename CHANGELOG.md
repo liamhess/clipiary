@@ -5,9 +5,10 @@
 - Clipiary 2 updates itself with its own updater, which checks every download before installing it
 - Clipiary 2 needs Apple silicon; Intel Macs stay on Clipiary 1.11
 - Settings show a change at once, and Esc closes the settings window
+- The settings window opens on the screen the panel is on
 
 ### Removed
-- Themes and the Theme Builder: Clipiary has one look, the dark one with glowing rows, more themes will follow
+- The Theme Builder: themes stay (all built-in ones, and yours from Clipiary 1), edited as their JSON files; textures aren't drawn anymore
 
 ### Fixed
 - The global alternate paste (⌃⌥⌘V) works again
