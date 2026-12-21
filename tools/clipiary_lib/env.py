@@ -10,6 +10,7 @@ LINE_RE = re.compile(r"^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)=(.*)$")
 
 
 def load_env(root: Path) -> dict[str, str]:
+    """Return os.environ plus the values from .env; variables already set in the environment win."""
     values = os.environ.copy()
     env_file = root / ".env"
     if not env_file.exists():
@@ -23,6 +24,8 @@ def load_env(root: Path) -> dict[str, str]:
         if not match:
             continue
         key, raw_value = match.groups()
+        if key in os.environ:
+            continue
         value = raw_value.strip()
         if value and value[0] in {"'", '"'}:
             parsed = shlex.split(value, posix=True)
