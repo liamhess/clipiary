@@ -1,7 +1,16 @@
-<?xml version="1.0" encoding="utf-8"?>
-<rss xmlns:ns0="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel><title>Clipiary</title><item><title>Version 1.11.0</title><ns0:version>1.11.0</ns0:version><ns0:shortVersionString>1.11.0</ns0:shortVersionString><description ns0:format="markdown">### Changed
-- Much faster search filtering on large histories, especially when entries contain very long text
-
-### Fixed
-- Clicking the menu bar icon while Clipiary is open now closes it instead of reopening it
-</description><pubDate>Sun, 20 Dec 2026 11:16:39 +0000</pubDate><enclosure url="https://github.com/liamhess/clipiary/releases/download/v1.11.0/Clipiary-1.11.0.zip" ns0:edSignature="siWHwpoImq3v+ScY8RIkj+TplqCjEBQiCdPFKk+TtlzOmqJWSpgomxUTfqKNBaxT959N65qjr2rBVbEDfkgpCw==" length="4032900" type="application/octet-stream" /></item></channel></rss>
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Clipiary</title>
+    <item>
+      <title>Version 2.0.0</title>
+      <sparkle:version>2.0.0</sparkle:version>
+      <sparkle:shortVersionString>2.0.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <description sparkle:format="markdown">### Added&#xA;- Four new themes from kubewing: Elegant, Cyberpunk Blue, Cyberpunk Orange and Space Deck&#xA;- Themes can set a look beyond their colors (a `style` section, see THEMES.md): condensed uppercase labels, chamfered corners, corner brackets, glow, a grid and scanlines, brushed metal, raised cards and LCD displays&#xA;&#xA;### Changed&#xA;- Clipiary 2, rebuilt from the ground up (much more faster as a result): your history, favorites, tabs and settings come along on its first start (Clipiary 1&#39;s data stays as it was)&#xA;- Clipiary 2 updates itself with its own updater, which checks every download before installing it&#xA;- Clipiary 2 needs Apple silicon; Intel Macs stay on Clipiary 1.11&#xA;- Settings show a change at once, and Esc closes the settings window&#xA;- The settings window opens on the screen the panel is on&#xA;&#xA;### Removed&#xA;- The Theme Builder: themes stay (all built-in ones, and yours from Clipiary 1), edited as their JSON files; textures aren&#39;t drawn anymore&#xA;&#xA;### Fixed&#xA;- The global alternate paste (⌃⌥⌘V) works again&#xA;- Quick paste and item shortcuts follow &#34;Paste rich text by default&#34;, and quick paste never picks a separator&#xA;- A history file that can&#39;t be read is kept aside instead of being overwritten, and the last changes before quitting are saved&#xA;- Recording a shortcut in Settings works while the panel is closed&#xA;- Page Down onto a tab that ends with a separator selects its last item&#xA;- Deleting a tab also removes its separators&#xA;- An item&#39;s shortcut can no longer take the global alternate paste&#39;s&#xA;- A selection that grows (copy-on-select) keeps its reference URL&#xA;- Paste as Markdown no longer turns blank formatted lines of rich text into stray markers&#xA;</description>
+      <pubDate>Mon, 21 Dec 2026 17:55:09 +0000</pubDate>
+      <enclosure url="https://github.com/liamhess/clipiary/releases/download/v2.0.0/Clipiary-2.0.0-macos-arm64.zip" sparkle:edSignature="xg7xkR6fmE/CYbgB5xqXLsOUZpVAubnBhmOeESLyZ7e5fQnNvHS7QfNLvrF/NroLa4CwrL9QzFhAgneBIhX0BQ==" length="11345673" type="application/octet-stream"></enclosure>
+    </item>
+  </channel>
+</rss>
