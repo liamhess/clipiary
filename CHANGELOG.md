@@ -1,5 +1,7 @@
 # Changelog
 ## [Unreleased]
+### Fixed
+- Rows no longer stay highlighted after the pointer has left them
 
 ## [2.0.0] - 2026-12-21
 ### Added

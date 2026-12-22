@@ -5,7 +5,7 @@ import { compact, highlight, terms, when } from "../format";
 import { display } from "../keys/keys";
 import { rowMenu, toggleFavorite } from "../menus";
 import { run } from "../store/actions";
-import { more, setOverlay, useApp } from "../store/store";
+import { hover, more, setOverlay, useApp } from "../store/store";
 import { CursorRays, Docs, Link, Photo, Star, XMark } from "./icons";
 
 /** The selected tab's rows, or its empty state. More rows load as it scrolls down. */
@@ -85,7 +85,7 @@ function ItemRow({ row }: { row: Row }) {
   const query = useApp((s) => s.view?.query ?? "");
   const historyTab = useApp((s) => s.tab === HistoryTab);
   const maxPastes = useApp((s) => s.view?.maxPasteCount ?? 0);
-  const [hovered, setHovered] = useState(false);
+  const hovered = useApp((s) => s.hovered === row.id);
   const el = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!selected || !el.current) return;
@@ -93,6 +93,8 @@ function ItemRow({ row }: { row: Row }) {
     el.current.scrollIntoView({ block: center ? "center" : "nearest" });
     if (center) useApp.setState({ center: false });
   }, [selected]);
+  // a row that goes away under the pointer (a search, another tab) gets no mouseleave
+  useEffect(() => () => hover(row.id, false), [row.id]);
   const ts = terms(query);
   const favorite = row.tabs.length > 0;
   const lines = settings?.itemLineLimit ?? 2;
@@ -105,8 +107,9 @@ function ItemRow({ row }: { row: Row }) {
       data-selected={selected ? "" : undefined}
       data-hovered={hovered ? "" : undefined}
       className="cl-row flex flex-col gap-[var(--row-details-spacing)]"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onMouseEnter={() => hover(row.id, true)}
+      onMouseMove={() => hover(row.id, true)}
+      onMouseLeave={() => hover(row.id, false)}
       onClick={(e) => {
         if (e.detail > 1) return;
         useApp.setState({ selected: row.id });

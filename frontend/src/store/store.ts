@@ -39,6 +39,8 @@ export interface AppState {
   /** How many rows to ask for: grows as the list scrolls down. */
   limit: number;
   selected?: string;
+  /** The row under the pointer. One id, not a flag per row: WebKit doesn't always say that the pointer left (the panel hiding). */
+  hovered?: string;
   /** The preview of the selected item shows (Space). */
   preview: boolean;
   /** The next selection scrolls to the middle (after switching tabs). */
@@ -63,6 +65,7 @@ export function panelClosed() {
     tab: HistoryTab,
     limit: PAGE,
     selected: undefined,
+    hovered: undefined,
     preview: false,
     editingSeparator: undefined,
     overlay: s.overlay?.kind === "update" ? s.overlay : undefined,
@@ -76,6 +79,7 @@ export function panelOpened() {
     query: "",
     tab: HistoryTab,
     limit: PAGE,
+    hovered: undefined,
     preview: false,
     center: true,
     editingSeparator: undefined,
@@ -85,6 +89,12 @@ export function panelOpened() {
   void refresh(true);
   // a theme file edited meanwhile shows now (v1 watched the folder)
   void api.reloadTheme().catch(() => {});
+}
+
+/** The pointer is on row id, or left it (on: false); a leave that comes after another row's enter changes nothing. */
+export function hover(id: string, on: boolean) {
+  const { hovered } = useApp.getState();
+  if (on ? hovered !== id : hovered === id) useApp.setState({ hovered: on ? id : undefined });
 }
 
 let asked = 0;

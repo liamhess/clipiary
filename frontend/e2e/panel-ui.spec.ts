@@ -186,3 +186,28 @@ test.describe("scrolling", () => {
     await expect.poll(async () => (await gap()).top).toBeGreaterThanOrEqual(7.5);
   });
 });
+
+test.describe("hover", () => {
+  test("only one row is highlighted, also when the browser doesn't say that the pointer left", async ({ page }) => {
+    await open(page);
+    const hovered = page.locator('[role="option"][data-hovered]');
+    // entering without a leave before it, as WebKit does it when the panel hides under the pointer
+    await items(page).nth(1).dispatchEvent("mouseover");
+    await expect(items(page).nth(1)).toHaveAttribute("data-hovered");
+    await items(page).nth(2).dispatchEvent("mouseover");
+    await expect(items(page).nth(2)).toHaveAttribute("data-hovered");
+    await expect(hovered).toHaveCount(1);
+  });
+
+  test("a row that a search hid under the pointer isn't highlighted when it's back", async ({ page }) => {
+    await open(page);
+    const hovered = page.locator('[role="option"][data-hovered]');
+    await items(page).nth(1).dispatchEvent("mouseover");
+    await expect(hovered).toHaveCount(1);
+    await page.keyboard.type("no such item");
+    await expect(items(page)).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(items(page).nth(1)).toBeVisible();
+    await expect(hovered).toHaveCount(0);
+  });
+});
