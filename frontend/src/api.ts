@@ -150,6 +150,8 @@ export interface Row {
   id: string;
   /** the first 300 characters, on one line */
   text: string;
+  /** the text around the search's matches (one or two pieces), when the row's lines don't show them */
+  match?: string[];
   source: "clipboard" | "copyOnSelect" | "restored";
   appName: string;
   bundleID?: string;
@@ -211,7 +213,8 @@ export const api = {
   getSettings: () => call<Settings>("GetSettings"),
   setSettings: (s: Settings) => call<Settings>("SetSettings", s),
   panelState: () => call<PanelState>("PanelState"),
-  view: (tab: string, query: string, limit: number) => call<View>("View", tab, query, limit),
+  /** width: about how many characters a row's line shows (lineChars) */
+  view: (tab: string, query: string, limit: number, width: number) => call<View>("View", tab, query, limit, width),
   copy: (id: string, plain: boolean) => call<void>("Copy", id, plain),
   paste: (id: string, format: string) => call<void>("Paste", id, format),
   itemPreview: (id: string) => call<Preview>("ItemPreview", id),

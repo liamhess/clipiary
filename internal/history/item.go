@@ -92,7 +92,12 @@ func (it *Item) rebuild() {
 	}
 	it.display = strings.TrimSpace(strings.ReplaceAll(d, "\n", " "))
 	it.count = utf8.RuneCountInString(it.Text)
-	it.corpus = []byte(strings.ToLower(it.Text + "\n" + it.AppName + "\n" + it.BundleID + "\n" + it.SnippetDescription))
+	it.corpus = []byte(strings.ToLower(it.Text + it.corpusTail()))
+}
+
+// corpusTail is what search matches besides the text.
+func (it *Item) corpusTail() string {
+	return "\n" + it.AppName + "\n" + it.BundleID + "\n" + it.SnippetDescription
 }
 
 // Display is the start of the text on one line.
@@ -110,10 +115,11 @@ func (it *Item) IsFavorite() bool { return len(it.FavoriteTabs) > 0 }
 // InTab: the item is in favorite tab name.
 func (it *Item) InTab(name string) bool { return slices.Contains(it.FavoriteTabs, name) }
 
-// Matches: every term (lowercased) is in the text, app name, bundle ID or description.
-func (it *Item) Matches(terms [][]byte) bool {
-	for _, t := range terms {
-		if !bytes.Contains(it.corpus, t) {
+// Find reports whether every term (lowercased) is in the text, app name, bundle
+// ID or description, and sets at[i] to where term i is first (for Excerpt).
+func (it *Item) Find(terms [][]byte, at []int) bool {
+	for i, t := range terms {
+		if at[i] = bytes.Index(it.corpus, t); at[i] < 0 {
 			return false
 		}
 	}

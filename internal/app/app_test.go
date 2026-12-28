@@ -165,7 +165,7 @@ func TestViewAndCopy(t *testing.T) {
 	if err := a.Favorites.Set([]favorites.Tab{{Name: "Snippets"}}); err != nil {
 		t.Fatal(err)
 	}
-	v := a.View(HistoryTab, "kube", 1)
+	v := a.View(HistoryTab, "kube", 1, 0)
 	if v.Total != 2 || len(v.Rows) != 1 || v.Rows[0].Text != "kubectl annotate" || !v.Rows[0].Monospace {
 		t.Fatalf("%+v", v)
 	}
@@ -183,8 +183,30 @@ func TestViewAndCopy(t *testing.T) {
 		t.Fatal("no history event")
 	}
 	a.ClearHistory()
-	if a.View(HistoryTab, "", 10).Total != 0 {
+	if a.View(HistoryTab, "", 10, 0).Total != 0 {
 		t.Fatal("not cleared")
+	}
+}
+
+func TestViewMatch(t *testing.T) {
+	a, _, _ := newTestApp()
+	copyIn(a, "short needle", strings.Repeat("a line\n", 100)+"  the Needle: 30\n")
+	if err := a.Favorites.Set([]favorites.Tab{{Name: "Snippets"}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.ToggleFavorite(a.View(HistoryTab, "", 1, 0).Rows[0].ID, "Snippets"); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"the Needle: 30"}
+	v := a.View(HistoryTab, "needle", 10, 24)
+	if len(v.Rows) != 2 || !slices.Equal(v.Rows[0].Match, want) || v.Rows[1].Match != nil {
+		t.Fatalf("%+v", v.Rows)
+	}
+	if v := a.View("Snippets", "needle", 10, 24); len(v.Rows) != 1 || !slices.Equal(v.Rows[0].Match, want) {
+		t.Fatalf("favorite tab: %+v", v.Rows)
+	}
+	if v := a.View(HistoryTab, "", 10, 24); v.Rows[0].Match != nil {
+		t.Fatalf("without a search: %+v", v.Rows)
 	}
 }
 
@@ -217,14 +239,14 @@ func TestPaste(t *testing.T) {
 	pb := a.Capture.Pasteboard.(*FakePasteboard)
 	copyIn(a, "older", "newer")
 	a.Panel.Show()
-	older := a.View(HistoryTab, "older", 1).Rows[0]
+	older := a.View(HistoryTab, "older", 1, 0).Rows[0]
 	if err := a.Paste(older.ID, "default"); err != nil {
 		t.Fatal(err)
 	}
 	if c := pb.Contents(); c.Text != "older" || c.RTF == nil {
 		t.Fatalf("rich by default: %+v", c)
 	}
-	v := a.View(HistoryTab, "", 10)
+	v := a.View(HistoryTab, "", 10, 0)
 	if v.Rows[0].ID != older.ID || v.Rows[0].PasteCount != 1 {
 		t.Fatalf("not moved to the top or not counted: %+v", v.Rows[0])
 	}
@@ -250,7 +272,7 @@ func TestPaste(t *testing.T) {
 func TestPasteKeepsExemptTabsInPlace(t *testing.T) {
 	a, _, _ := newTestApp()
 	copyIn(a, "fav", "other")
-	fav := a.View(HistoryTab, "fav", 1).Rows[0]
+	fav := a.View(HistoryTab, "fav", 1, 0).Rows[0]
 	a.History.Replace(func() []*history.Item {
 		items := a.History.Snapshot()
 		for _, it := range items {
@@ -264,7 +286,7 @@ func TestPasteKeepsExemptTabsInPlace(t *testing.T) {
 	s.MoveToTopSkipFavorites, s.MoveToTopSkipFavoriteTabs = true, []string{"Clips"}
 	a.SetSettings(s)
 	a.Paste(fav.ID, "plain")
-	if v := a.View(HistoryTab, "", 10); v.Rows[0].Text != "other" || v.Rows[1].PasteCount != 1 {
+	if v := a.View(HistoryTab, "", 10, 0); v.Rows[0].Text != "other" || v.Rows[1].PasteCount != 1 {
 		t.Fatalf("%+v", v.Rows)
 	}
 }
@@ -272,7 +294,7 @@ func TestPasteKeepsExemptTabsInPlace(t *testing.T) {
 func TestPreviewTruncates(t *testing.T) {
 	a, _, _ := newTestApp()
 	copyIn(a, strings.Repeat("ä", PreviewLimit+5))
-	p, err := a.ItemPreview(a.View(HistoryTab, "", 1).Rows[0].ID)
+	p, err := a.ItemPreview(a.View(HistoryTab, "", 1, 0).Rows[0].ID)
 	if err != nil || !p.Truncated || len([]rune(p.FullText)) != PreviewLimit || p.Chars != PreviewLimit+5 {
 		t.Fatal(err, p.Truncated, len([]rune(p.FullText)))
 	}
@@ -298,7 +320,7 @@ func TestPreviewWindow(t *testing.T) {
 func TestTabsAndFavorites(t *testing.T) {
 	a, _, _ := newTestApp()
 	copyIn(a, "x")
-	id := a.View(HistoryTab, "", 1).Rows[0].ID
+	id := a.View(HistoryTab, "", 1, 0).Rows[0].ID
 	if _, err := a.AddTab(" Snippets "); err != nil {
 		t.Fatal(err)
 	}
@@ -335,7 +357,7 @@ func TestSeededEntriesStay(t *testing.T) {
 	a.Favorites.Set([]favorites.Tab{{Name: "Shell", Entries: []favorites.Entry{{Text: "ls -la", Monospace: true}}}})
 	Seed(a)
 	Seed(a)
-	v := a.View("Shell", "", 10)
+	v := a.View("Shell", "", 10, 0)
 	if v.Total != 1 || !v.Rows[0].Monospace || v.Rows[0].AppName != "Config" {
 		t.Fatalf("%+v", v)
 	}
@@ -350,7 +372,7 @@ func TestSeededEntriesStay(t *testing.T) {
 func TestItemEditsAndShortcuts(t *testing.T) {
 	a, _, _ := newTestApp()
 	copyIn(a, "first", "second")
-	v := a.View(HistoryTab, "", 10)
+	v := a.View(HistoryTab, "", 10, 0)
 	second, first := v.Rows[0].ID, v.Rows[1].ID
 	if err := a.SetItemText(second, "  "); err == nil {
 		t.Fatal("empty text")
@@ -363,7 +385,7 @@ func TestItemEditsAndShortcuts(t *testing.T) {
 	if d.Text != "edited" || d.Description != "a note" || d.ReferenceURL != "https://example.com" || d.Monospace != false {
 		t.Fatalf("%+v", d) // Terminal items start monospaced: toggled off
 	}
-	if a.View(HistoryTab, "note", 1).Total != 1 {
+	if a.View(HistoryTab, "note", 1, 0).Total != 1 {
 		t.Fatal("description not searchable")
 	}
 	sc := settings.Shortcut{KeyCode: 0, Modifiers: settings.Command | settings.Option}
@@ -396,7 +418,7 @@ func TestHotKeys(t *testing.T) {
 	}
 	copyIn(a, "oldest", "previous", "newest")
 	ids := map[string]string{}
-	for _, r := range a.View(HistoryTab, "", 10).Rows {
+	for _, r := range a.View(HistoryTab, "", 10, 0).Rows {
 		ids[r.Text] = r.ID
 	}
 	sc := settings.Shortcut{KeyCode: 0, Modifiers: settings.Command | settings.Option}
@@ -422,7 +444,7 @@ func TestHotKeys(t *testing.T) {
 		t.Fatalf("%+v", c)
 	}
 	time.Sleep(globalPasteDelay + 50*time.Millisecond)
-	if sys.PasteCount() != 1 || a.View(HistoryTab, "", 1).Rows[0].Text != "previous" {
+	if sys.PasteCount() != 1 || a.View(HistoryTab, "", 1, 0).Rows[0].Text != "previous" {
 		t.Fatal("quick paste")
 	}
 	// the global alternate paste: the newest, plain (the default is rich); ⌘V once V is released
@@ -462,7 +484,7 @@ func TestQuickPasteSkipsSeparators(t *testing.T) {
 	a, _, _ := newTestApp()
 	pb := a.Capture.Pasteboard.(*FakePasteboard)
 	copyIn(a, "previous", "newest")
-	a.History.InsertSeparator(a.View(HistoryTab, "", 1).Rows[0].ID, "Favorites") // the newest item now
+	a.History.InsertSeparator(a.View(HistoryTab, "", 1, 0).Rows[0].ID, "Favorites") // the newest item now
 	a.HotKey(hotKeyQuick)
 	if c := pb.Contents(); c.Text != "previous" {
 		t.Fatalf("%+v", c)

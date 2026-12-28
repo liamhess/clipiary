@@ -4,6 +4,7 @@
  */
 import { create } from "zustand";
 import { api, Events, HistoryTab, setTransport, type Info, type PanelState, type Permissions, type Settings, type UpdateStatus, type View } from "../api";
+import { lineChars } from "../format";
 import type { Transport } from "../transport";
 import { applyTheme, type Theme } from "../theme/theme";
 
@@ -97,13 +98,19 @@ export function hover(id: string, on: boolean) {
   if (on ? hovered !== id : hovered === id) useApp.setState({ hovered: on ? id : undefined });
 }
 
+/** How many characters a row's line shows (0, no matching lines, without a page: unit tests). */
+function rowWidth(): number {
+  if (typeof window === "undefined") return 0;
+  return lineChars(window.innerWidth, parseFloat(document.documentElement.style.getPropertyValue("--font-row-size")));
+}
+
 let asked = 0;
 
 /** Fetches the view for the current tab, search and limit; a newer request wins. first: select the first row. */
 export async function refresh(first = false) {
   const { tab, query, limit } = useApp.getState();
   const n = ++asked;
-  const view = await api.view(tab, query, limit);
+  const view = await api.view(tab, query, limit, rowWidth());
   if (n !== asked) return;
   useApp.setState((s) => ({ view, selected: keepSelection(first ? undefined : s.selected, view) }));
 }

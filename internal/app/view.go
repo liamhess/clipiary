@@ -1,6 +1,7 @@
 package app
 
 import (
+	"slices"
 	"time"
 
 	"github.com/liamhess/clipiary/internal/capture"
@@ -18,7 +19,9 @@ const HistoryTab = ""
 type Row struct {
 	ID string `json:"id"`
 	// Text: the first 300 characters on one line.
-	Text      string    `json:"text"`
+	Text string `json:"text"`
+	// Match: the text around the search's matches, when the row's lines don't show them (history.Item.Excerpt).
+	Match     []string  `json:"match,omitempty"`
 	Source    string    `json:"source"`
 	AppName   string    `json:"appName"`
 	BundleID  string    `json:"bundleID,omitempty"`
@@ -78,8 +81,22 @@ func row(it *history.Item) Row {
 // View returns tab's items matching query (every space-separated term, in
 // text, app, bundle ID or description), the first limit of them. History is
 // newest first without separators; a favorite tab is in its custom order.
-func (a *App) View(tab, query string, limit int) View {
+// width is about how many characters a row's line shows, for Row.Match (0: none).
+func (a *App) View(tab, query string, limit, width int) View {
 	terms := history.Terms(query)
+	at := make([]int, len(terms))
+	// where the terms are in the items whose rows may hide them
+	deep := map[*history.Item][]int{}
+	lines := a.Settings.Get().ItemLineLimit
+	shown := min(width*lines, history.DisplayCap)
+	note := func(it *history.Item) {
+		for i, t := range terms {
+			if width > 0 && at[i]+len(t) > shown {
+				deep[it] = slices.Clone(at)
+				return
+			}
+		}
+	}
 	tabs := a.Favorites.Names()
 	v := View{Tab: tab, Query: query, Rows: []Row{}}
 	counts := make(map[string]int, len(tabs)+1)
@@ -88,7 +105,7 @@ func (a *App) View(tab, query string, limit int) View {
 		v.Generation = gen
 		var inTab []*history.Item
 		for _, it := range items {
-			if !it.Matches(terms) {
+			if !it.Find(terms, at) {
 				continue
 			}
 			if !it.IsSeparator {
@@ -99,8 +116,12 @@ func (a *App) View(tab, query string, limit int) View {
 			}
 			switch {
 			case tab == HistoryTab && !it.IsSeparator:
+				if len(matched) < limit {
+					note(it)
+				}
 				matched = append(matched, it)
 			case tab != HistoryTab && it.InTab(tab):
+				note(it)
 				inTab = append(inTab, it)
 			}
 		}
@@ -111,7 +132,11 @@ func (a *App) View(tab, query string, limit int) View {
 		for i, it := range matched {
 			v.MaxPasteCount = max(v.MaxPasteCount, it.PasteCount)
 			if i < limit {
-				v.Rows = append(v.Rows, row(it))
+				r := row(it)
+				if at, ok := deep[it]; ok {
+					r.Match = it.Excerpt(terms, at, width, lines)
+				}
+				v.Rows = append(v.Rows, r)
 			}
 		}
 	})

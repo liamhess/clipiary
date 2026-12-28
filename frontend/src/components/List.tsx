@@ -98,12 +98,14 @@ function ItemRow({ row }: { row: Row }) {
   const ts = terms(query);
   const favorite = row.tabs.length > 0;
   const lines = settings?.itemLineLimit ?? 2;
+  // a match the lines don't show takes the last one (a second one, if there's only one)
+  const match = row.match;
   return (
     <div
       ref={el}
       role="option"
       aria-selected={selected}
-      aria-label={row.text || "Untitled"}
+      aria-label={[row.text || "Untitled", ...(match ?? [])].join(" … ")}
       data-selected={selected ? "" : undefined}
       data-hovered={hovered ? "" : undefined}
       className="cl-row flex flex-col gap-[var(--row-details-spacing)]"
@@ -140,12 +142,20 @@ function ItemRow({ row }: { row: Row }) {
               {row.text}
             </span>
           ) : (
-            <div
-              data-mono={row.monospace ? "" : undefined}
-              className="cl-row-text min-w-0 overflow-hidden leading-[1.22] break-words text-fg"
-              style={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: lines }}
-            >
-              {row.text ? <Highlighted text={row.text} terms={ts} /> : "Untitled"}
+            <div data-mono={row.monospace ? "" : undefined} className="cl-row-text min-w-0 leading-[1.22] text-fg">
+              <div className="overflow-hidden break-words" style={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: match ? Math.max(1, lines - 1) : lines }}>
+                {row.text ? <Highlighted text={row.text} terms={ts} /> : "Untitled"}
+              </div>
+              {match ? (
+                <div data-match className="truncate text-fg-muted">
+                  {match.map((m, i) => (
+                    <Fragment key={i}>
+                      <span className="text-fg-dim">{i ? " ⋯ " : "⋯ "}</span>
+                      <Highlighted text={m} terms={ts} />
+                    </Fragment>
+                  ))}
+                </div>
+              ) : null}
             </div>
           )}
         </div>

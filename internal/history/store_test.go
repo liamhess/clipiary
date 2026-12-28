@@ -109,7 +109,7 @@ func TestSearch(t *testing.T) {
 	it.SnippetDescription = "Emergency brake"
 	it.rebuild()
 	for q, want := range map[string]bool{"": true, "ANN": true, "k ann": true, "ghostty": true, "brake seed": true, "nope": false, "ann nope": false} {
-		if got := it.Matches(Terms(q)); got != want {
+		if got := it.Find(Terms(q), make([]int, len(Terms(q)))); got != want {
 			t.Errorf("%q: %v", q, got)
 		}
 	}

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "./fixtures";
+import { backend } from "./helpers";
 import { BACKEND_PORT } from "./ports";
 
 /** The worker's backend, directly (the fake pasteboard isn't the frontend's API). */
@@ -58,5 +59,38 @@ test.describe("history", () => {
     await row.hover();
     await row.getByRole("button", { name: "Delete" }).click();
     await expect(row).toHaveCount(0);
+  });
+
+  test("a match the row's lines hide shows as its last line", async ({ page, request }, info) => {
+    await page.goto("/");
+    const text = `kind: Deployment ${info.testId}\nmetadata:\n  name: some-rather-long-name\n  namespace: default\nspec:\n    hiddenTimeout: 30\n`;
+    await request.post(`${backendURL(info.parallelIndex)}/fake-copy`, { data: { HasText: true, Text: text } });
+    const row = items(page).filter({ hasText: info.testId });
+    await expect(row).toBeVisible();
+    await expect(row.locator("[data-match]")).toHaveCount(0);
+    const height = async () => (await row.boundingBox())!.height;
+    const before = await height();
+    await page.keyboard.type("hiddentimeout");
+    await expect(row.locator("[data-match]")).toHaveText("⋯ hiddenTimeout: 30");
+    await expect(row.locator("[data-match] mark")).toHaveText("hiddenTimeout");
+    await expect(row).toContainText("kind: Deployment");
+    expect(await height()).toBeCloseTo(before, 0);
+    await page.screenshot({ path: "test-results/match-line.png" });
+    // with one line per item, it's a second one
+    const settings = (await backend(page, "GetSettings")) as Record<string, unknown>;
+    try {
+      await backend(page, "SetSettings", { ...settings, itemLineLimit: 1 });
+      await expect.poll(height).toBeCloseTo(before, 0);
+      await page.keyboard.press("Escape");
+      await expect(row.locator("[data-match]")).toHaveCount(0);
+      await expect.poll(height).toBeLessThan(before - 5);
+      await page.keyboard.type("hiddentimeout");
+      await expect(row.locator("[data-match]")).toBeVisible();
+      await expect.poll(height).toBeCloseTo(before, 0);
+    } finally {
+      await backend(page, "SetSettings", settings);
+      await row.hover();
+      await row.getByRole("button", { name: "Delete" }).click();
+    }
   });
 });

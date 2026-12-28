@@ -80,3 +80,14 @@ export function highlight(s: string, terms: string[]): Span[] {
 export function terms(query: string): string[] {
   return query.toLowerCase().split(/\s+/).filter(Boolean);
 }
+
+/**
+ * About how many characters a line of a row's text shows in a panel this wide:
+ * rather too few, so that a match is never taken for visible when it isn't.
+ * A guess, as measuring the rows would cost a layout on every keystroke.
+ */
+export function lineChars(panel: number, fontSize: number): number {
+  // the paddings, the icon and the row's usual badges and buttons
+  const text = panel - 190;
+  return Math.max(12, Math.floor(text / ((fontSize || 13) * 0.6)));
+}

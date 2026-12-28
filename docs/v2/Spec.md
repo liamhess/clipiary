@@ -162,7 +162,13 @@ referenceURL?, isSeparator, rtf?, html?`.
 - Search field: placeholder "Search clipboard history", magnifier, clear button. Hidden when `alwaysShowSearch` is off
   until text is typed. Space in an empty field toggles preview. Changing the query re-validates the selection.
 - Highlighting on every keystroke: all terms, case-insensitive, ≤10 highlights per string (≤3 for one-char terms); in
-  display text, description, and app name in the details line. Mine skin: yellow #FFCC00 text, 15% background, glow.
+  display text, matching line, description, and app name in the details line. Mine skin: yellow #FFCC00 text, 15% background, glow.
+
+- Matching line (new in v2): when a term is in the text but not in the row's visible lines, the row's last line shows the
+  text's line with the match instead (`⋯`, muted, highlighted; two pieces if no line has all hidden terms). With
+  `itemLineLimit` 1 it's a second line. What's visible is estimated from the panel's width, rather too little. The search
+  itself must not get slower: it's made from the positions the search found, for the returned rows only
+  (`BenchmarkView`).
 
 ## 5. Panel
 

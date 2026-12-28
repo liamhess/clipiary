@@ -1,5 +1,8 @@
 # Changelog
 ## [Unreleased]
+### Added
+- Search now also shows the matching line if content usually not displayed in the first x lines
+
 ### Fixed
 - Rows no longer stay highlighted after the pointer has left them
 

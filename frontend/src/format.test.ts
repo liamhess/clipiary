@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compact, count, highlight, terms, when } from "./format";
+import { compact, count, highlight, lineChars, terms, when } from "./format";
 
 const de = { id: "en-DE", grouping: ".", decimal: ",", hour24: true };
 
@@ -39,5 +39,15 @@ describe("highlight", () => {
   it("keeps the text whole", () => {
     expect(highlight("Hello World", ["o w"]).map((s) => s.text).join("")).toBe("Hello World");
     expect(highlight("Hello World", ["lo"]).map((s) => s.text)).toEqual(["Hel", "lo", " World"]);
+  });
+});
+
+describe("lineChars", () => {
+  it("grows with the panel, shrinks with the font, and never gets useless", () => {
+    expect(lineChars(376, 13)).toBe(23);
+    expect(lineChars(800, 13)).toBeGreaterThan(70);
+    expect(lineChars(376, 16)).toBeLessThan(23);
+    expect(lineChars(200, 13)).toBe(12);
+    expect(lineChars(376, NaN)).toBe(23);
   });
 });
