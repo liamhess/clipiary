@@ -27,7 +27,7 @@ Clipiary is a vibe coded macOS clipboard manager with powerful features and an o
 - **Configurable appearance** — toggle app icons, item details (source app, capture time), and item line limit
 - **In-app updates** — Clipiary tells you about new versions and updates itself, verified before it installs
 - **Keyboard-driven** — full keyboard navigation with arrow keys, Page Up/Down, Home/End, and configurable global shortcuts
-- **Menu bar app** — runs as a lightweight macOS accessory app with no Dock icon
+- **Menu bar app** — runs as a lightweight macOS accessory app with no Dock icon, optionally launched at login
 
 ## Copy On Select
 

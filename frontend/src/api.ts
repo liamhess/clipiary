@@ -73,6 +73,13 @@ export interface Permissions {
   hotKeysYielded?: boolean;
 }
 
+/** internal/app.LoginItem: whether macOS starts Clipiary at login */
+export interface LoginItem {
+  on: boolean;
+  /** turned off in System Settings, where only the user can turn it on again */
+  denied?: boolean;
+}
+
 /** internal/app.Preview */
 export interface Preview extends Row {
   fullText: string;
@@ -225,6 +232,9 @@ export const api = {
   permissions: () => call<Permissions>("Permissions"),
   openAccessibilitySettings: () => call<void>("OpenAccessibilitySettings"),
   requestInputMonitoring: () => call<void>("RequestInputMonitoring"),
+  loginItem: () => call<LoginItem>("LoginItem"),
+  /** turning it on while it's denied opens System Settings' Login Items */
+  setLoginItem: (on: boolean) => call<LoginItem>("SetLoginItem", on),
   addTab: (name: string) => call<string>("AddTab", name),
   renameTab: (old: string, name: string) => call<string>("RenameTab", old, name),
   moveTab: (name: string, delta: number) => call<void>("MoveTab", name, delta),

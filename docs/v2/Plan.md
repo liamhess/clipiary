@@ -51,4 +51,3 @@ v1 updates through Sparkle from `appcast.xml` on `main` (raw.githubusercontent.c
 ## Open
 
 - Visual reference: a screenshot of v1 with the "Mine" skin → `docs/v2/mine-reference.png`.
-- Launch at login (not in v1): optional, `SMAppService`.

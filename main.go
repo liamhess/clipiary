@@ -65,6 +65,9 @@ func (system) InputMonitoringTrusted() bool   { return macos.InputMonitoringTrus
 func (system) RequestInputMonitoring()        { macos.RequestInputMonitoring() }
 func (system) OpenURL(u string)               { macos.OpenURL(u) }
 func (system) OtherInstances() (int, int)     { return macos.OtherInstances() }
+func (system) LoginItem() (on, denied bool)   { return macos.LoginItem() }
+func (system) SetLoginItem(on bool) error     { return macos.SetLoginItem(on) }
+func (system) OpenLoginItems()                { macos.OpenLoginItems() }
 
 // hotKeys are the global hotkeys (package macos).
 type hotKeys struct{}

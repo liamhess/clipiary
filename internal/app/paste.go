@@ -34,6 +34,12 @@ type System interface {
 	// OtherInstances is how many other Clipiarys run (v1, another v2 build), and how many started before
 	// this one: they'd answer the same hotkeys.
 	OtherInstances() (all, older int)
+	// LoginItem is whether macOS starts Clipiary at login: on, or added but turned off in System Settings (denied).
+	LoginItem() (on, denied bool)
+	// SetLoginItem adds Clipiary to the login items or removes it.
+	SetLoginItem(on bool) error
+	// OpenLoginItems opens System Settings' Login Items.
+	OpenLoginItems()
 }
 
 // Locale is how the user's region writes numbers and times.

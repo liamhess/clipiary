@@ -1,6 +1,7 @@
 package app
 
 import (
+	"errors"
 	"log"
 	"os"
 	"path/filepath"
@@ -154,6 +155,11 @@ type FakeSystem struct {
 	Waited []int
 	// Others: other Clipiarys running; Older: of them, started before this one.
 	Others, Older int
+	// Login: Clipiary is a login item; LoginDenied: turned off in System Settings; LoginErr: changing it fails.
+	Login, LoginDenied bool
+	LoginErr           error
+	// LoginItemsOpened: how often System Settings' Login Items were opened.
+	LoginItemsOpened int
 }
 
 // AXTrusted implements System.
@@ -190,6 +196,30 @@ func (f *FakeSystem) OtherInstances() (all, older int) {
 	defer f.mu.Unlock()
 	return f.Others, f.Older
 }
+
+// LoginItem implements System.
+func (f *FakeSystem) LoginItem() (on, denied bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.Login && !f.LoginDenied, f.LoginDenied
+}
+
+// SetLoginItem implements System: as macOS, adding fails while it's denied.
+func (f *FakeSystem) SetLoginItem(on bool) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	switch {
+	case f.LoginErr != nil:
+		return f.LoginErr
+	case on && f.LoginDenied:
+		return errors.New("Operation not permitted")
+	}
+	f.Login, f.LoginDenied = on, false
+	return nil
+}
+
+// OpenLoginItems implements System.
+func (f *FakeSystem) OpenLoginItems() { f.mu.Lock(); f.LoginItemsOpened++; f.mu.Unlock() }
 
 // Locale implements System: a German region in English, as the developer's.
 func (f *FakeSystem) Locale() Locale {

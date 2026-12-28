@@ -9,7 +9,9 @@ The behaviour v2 must keep from v1 (Swift, ≤ 1.11.x). v1 source references are
 - Bundle ID `dev.liamhess.clipiary`, signed with the stable identity "Clipiary Release Signing" (never ad-hoc for
   releases: TCC grants for Accessibility / Input Monitoring and the Sparkle handoff depend on it).
 - Not sandboxed. Entitlement `com.apple.security.cs.disable-library-validation` only if still needed.
-- Launch at login: not in v1 (TODO.md). Optional in v2, not required for parity.
+- Launch at login (new in v2, off by default): `SMAppService.mainApp`. macOS keeps the state, not `settings.json`; the
+  settings window reads it again when it gets the focus. Turned off in System Settings, it shows "Allow in System
+  Settings", which opens Login Items.
 
 ## 1. Capture
 
@@ -328,7 +330,7 @@ v1 modifiers are raw `NSEvent.ModifierFlags` ints (⌘ 1<<20, ⌥ 1<<19, ⌃ 1<<
 `showSizeBar` (unused in v1).
 
 Settings UI (sections; dependent options dimmed and indented; "?" help popovers):
-- **General**: Monitor clipboard; Move to top on paste → Not for favorites (per-tab checkboxes); History limit (help shows
+- **General**: Launch at login; Monitor clipboard; Move to top on paste → Not for favorites (per-tab checkboxes); History limit (help shows
   history file size); Ignored apps (comma-separated, list shown).
 - **Copy on Select**: Enable globally (best effort) → Smart paste over selection, Grant Input Monitoring, Grant
   Accessibility Access, Minimum selection length, Cooldown, Keep unused items.

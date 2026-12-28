@@ -1,6 +1,7 @@
-// Accessibility trust, the synthetic ⌘V, app icons and the user's locale (see system_darwin.go).
+// Accessibility trust, the synthetic ⌘V, app icons, the user's locale and the login item (see system_darwin.go).
 #import <Cocoa/Cocoa.h>
 #import <ApplicationServices/ApplicationServices.h>
+#import <ServiceManagement/ServiceManagement.h>
 #include "system_darwin.h"
 
 int clAXTrusted(void) { return AXIsProcessTrusted() ? 1 : 0; }
@@ -111,3 +112,30 @@ int clOtherInstances(int *older) {
 	*older = o;
 	return n;
 }
+
+// clLoginItem: 0 Clipiary isn't a login item, 1 it is, 2 it is but turned off in System Settings.
+int clLoginItem(void) {
+	@autoreleasepool {
+		switch ([SMAppService mainAppService].status) {
+		case SMAppServiceStatusEnabled:
+			return 1;
+		case SMAppServiceStatusRequiresApproval:
+			return 2;
+		default: // also NotFound: what macOS says of an app that never registered
+			return 0;
+		}
+	}
+}
+
+// clSetLoginItem adds this bundle to the login items or removes it; NULL, or what went wrong (to be freed).
+char *clSetLoginItem(int on) {
+	@autoreleasepool {
+		SMAppService *app = [SMAppService mainAppService];
+		NSError *err = nil;
+		BOOL ok = on ? [app registerAndReturnError:&err] : [app unregisterAndReturnError:&err];
+		return ok ? NULL : strdup((err.localizedDescription ?: @"unknown error").UTF8String);
+	}
+}
+
+// clOpenLoginItems opens System Settings' Login Items.
+void clOpenLoginItems(void) { [SMAppService openSystemSettingsLoginItems]; }

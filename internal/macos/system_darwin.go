@@ -2,13 +2,14 @@ package macos
 
 /*
 #cgo CFLAGS: -x objective-c -fobjc-arc
-#cgo LDFLAGS: -framework Cocoa -framework ApplicationServices
+#cgo LDFLAGS: -framework Cocoa -framework ApplicationServices -framework ServiceManagement
 #include <stdlib.h>
 #include "system_darwin.h"
 */
 import "C"
 
 import (
+	"errors"
 	"strings"
 	"unsafe"
 )
@@ -62,3 +63,26 @@ func OtherInstances() (all, older int) {
 	n := C.clOtherInstances(&o)
 	return int(n), int(o)
 }
+
+// LoginItem is whether macOS starts Clipiary at login: on, or added but turned off in System Settings (denied).
+func LoginItem() (on, denied bool) {
+	st := C.clLoginItem()
+	return st == 1, st == 2
+}
+
+// SetLoginItem adds the running bundle to the login items, or removes it.
+func SetLoginItem(on bool) error {
+	var c C.int
+	if on {
+		c = 1
+	}
+	msg := C.clSetLoginItem(c)
+	if msg == nil {
+		return nil
+	}
+	defer C.free(unsafe.Pointer(msg))
+	return errors.New(C.GoString(msg))
+}
+
+// OpenLoginItems opens System Settings' Login Items.
+func OpenLoginItems() { C.clOpenLoginItems() }

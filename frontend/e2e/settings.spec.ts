@@ -46,6 +46,24 @@ test.describe("settings", () => {
     }
   });
 
+  test("launch at login turns on and off, and follows a change made in System Settings", async ({ page }) => {
+    await page.goto("/?window=settings");
+    const box = page.getByRole("region", { name: "General" }).getByRole("checkbox", { name: "Launch at login" });
+    await expect(box).not.toBeChecked();
+    try {
+      await box.check();
+      await expect.poll(() => backend(page, "LoginItem")).toEqual({ on: true });
+      await box.uncheck();
+      await expect.poll(() => backend(page, "LoginItem")).toEqual({ on: false });
+      // changed elsewhere: shown when the window comes back
+      await backend(page, "SetLoginItem", true);
+      await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+      await expect(box).toBeChecked();
+    } finally {
+      await backend(page, "SetLoginItem", false);
+    }
+  });
+
   test("the history limit's help says the file size", async ({ page }) => {
     await page.goto("/?window=settings");
     await page.getByRole("region", { name: "General" }).getByRole("button", { name: "Help: History limit" }).click();

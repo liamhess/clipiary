@@ -1,6 +1,7 @@
 # Changelog
 ## [Unreleased]
 ### Added
+- Launch at login: a new option in Settings (General), off by default
 - Search now also shows the matching line if content usually not displayed in the first x lines
 
 ### Fixed

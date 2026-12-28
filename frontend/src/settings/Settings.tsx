@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { api, type Settings, type Shortcut, type ThemeInfo } from "../api";
+import { api, type LoginItem, type Settings, type Shortcut, type ThemeInfo } from "../api";
 import { schemes } from "../bars";
 import { display, shortcutOf } from "../keys/keys";
 import { Gear } from "../components/icons";
@@ -60,6 +60,7 @@ export function SettingsWindow() {
     <div className="cl-scroll cl-window h-full p-4 text-[12px] text-fg">
       <div className="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-3">
         <Card title="General">
+          <LaunchAtLogin />
           <Check label="Monitor clipboard" value={s.clipboardMonitoringEnabled} set={(v) => set({ clipboardMonitoringEnabled: v })} />
           <Check
             label="Move to top on paste"
@@ -295,6 +296,36 @@ function Dependent({ on, children }: { on: boolean; children: React.ReactNode })
         {children}
       </div>
     </div>
+  );
+}
+
+/** Launch at login: macOS keeps it, so it's read again when the window comes back (changed in System Settings meanwhile). */
+function LaunchAtLogin() {
+  const [item, setItem] = useState<LoginItem>({ on: false });
+  const [error, setError] = useState("");
+  const load = () => void api.loginItem().then(setItem);
+  useEffect(() => {
+    load();
+    window.addEventListener("focus", load);
+    return () => window.removeEventListener("focus", load);
+  }, []);
+  const set = (on: boolean) => {
+    setItem({ ...item, on });
+    setError("");
+    api.setLoginItem(on).then(setItem, (e: unknown) => {
+      setError(e instanceof Error ? e.message : String(e));
+      load();
+    });
+  };
+  return (
+    <Check label="Launch at login" help="Start Clipiary in the menu bar when you log in to your Mac." value={item.on} set={set}>
+      {item.denied ? <Grant onClick={() => set(true)}>Allow in System Settings</Grant> : null}
+      {error ? (
+        <div role="alert" className="px-2 text-[10px] text-danger">
+          {error}
+        </div>
+      ) : null}
+    </Check>
   );
 }
 
