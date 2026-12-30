@@ -71,7 +71,8 @@ export function Picker({ id }: { id: string }) {
     const inField = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
     if (e.key === "Escape") {
       e.preventDefault();
-      if (e.target === fields.e.current) commitText();
+      // from a text field back to the picker, for its letters (leaving "Edit text" saves it); from there, close
+      if (Object.values(fields).some((f) => f.current === e.target)) return card.current?.focus();
       return close();
     }
     if (inField) {

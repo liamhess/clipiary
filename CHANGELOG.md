@@ -4,6 +4,9 @@
 - Launch at login: a new option in Settings (General), off by default
 - Search now also shows the matching line if content usually not displayed in the first x lines
 
+### Changed
+- Esc in a text field of the favorites picker (text, description, URL) now only leaves the field, so the picker's shortcuts work again; a second Esc closes the picker
+
 ### Fixed
 - Rows no longer stay highlighted after the pointer has left them
 

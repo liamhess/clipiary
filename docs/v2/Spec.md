@@ -142,7 +142,8 @@ referenceURL?, isSeparator, rtf?, html?`.
 - "Description (optional)" (D) and "Reference URL (optional)" (U): saved live, trimmed, empty → none.
 - "Console font" checkbox (M).
 - Global shortcut row: S records, Delete/Backspace removes, errors in red. (Registering the hotkeys: phase 6.)
-- ↑/↓ move within the picker; Esc closes the picker, not the panel.
+- ↑/↓ move within the picker; Esc in a text field goes back to the picker (the text is kept), otherwise it closes the
+  picker, not the panel.
 
 ### 3.4 Separators (favorites tabs only)
 - Row context menu "Insert Separator Below" (midpoint sortIndex), starts rename at once.

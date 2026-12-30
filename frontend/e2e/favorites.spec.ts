@@ -67,7 +67,9 @@ test.describe("picker", () => {
     await page.keyboard.press("d");
     await expect(picker.getByLabel("Description")).toBeFocused();
     await page.keyboard.type("my note");
-    await picker.focus();
+    // Esc leaves the field, not the picker: the letters work again
+    await page.keyboard.press("Escape");
+    await expect(picker).toBeFocused();
     await page.keyboard.press("m");
     await expect(picker.getByRole("checkbox")).toBeChecked();
     // S: record ⌘⌥K
@@ -94,7 +96,7 @@ test.describe("picker", () => {
     await page.keyboard.press("Backspace");
   });
 
-  test("E edits the text: Return keeps it", async ({ page, request }, info) => {
+  test("E edits the text: Return and Esc keep it", async ({ page, request }, info) => {
     await open(page);
     const text = `edit ${info.testId}`;
     await request.post(`${backendURL(info.parallelIndex)}/fake-copy`, { data: { HasText: true, Text: text } });
@@ -106,9 +108,18 @@ test.describe("picker", () => {
     await page.keyboard.press("Meta+a");
     await page.keyboard.type(`${text} edited`);
     await page.keyboard.press("Enter");
-    await page.keyboard.press("Escape");
+    const picker = page.getByRole("dialog", { name: "Favorites" });
+    await expect(picker).toBeFocused();
     await expect(items(page).filter({ hasText: `${text} edited` })).toBeVisible();
-    await items(page).filter({ hasText: `${text} edited` }).click();
+    await page.keyboard.press("e");
+    await page.keyboard.press("Meta+a");
+    await page.keyboard.type(`${text} edited twice`);
+    await page.keyboard.press("Escape");
+    await expect(picker).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(picker).toHaveCount(0);
+    await expect(items(page).filter({ hasText: `${text} edited twice` })).toBeVisible();
+    await items(page).filter({ hasText: `${text} edited twice` }).click();
     await page.keyboard.press("Backspace");
   });
 });
