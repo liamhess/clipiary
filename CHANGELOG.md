@@ -5,6 +5,7 @@
 - Search now also shows the matching line if content usually not displayed in the first x lines
 
 ### Changed
+- New app icon
 - Esc in a text field of the favorites picker (text, description, URL) now only leaves the field, so the picker's shortcuts work again; a second Esc closes the picker
 
 ### Fixed
