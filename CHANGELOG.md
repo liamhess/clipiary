@@ -1,5 +1,7 @@
 # Changelog
 ## [Unreleased]
+
+## [2.1.0] - 2026-12-31
 ### Added
 - Launch at login: a new option in Settings (General), off by default
 - Show in app switcher and Dock: a new option in Settings (General), off by default; switching to Clipiary with ⌘Tab or clicking its Dock icon opens the panel
