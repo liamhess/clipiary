@@ -61,6 +61,12 @@ export function SettingsWindow() {
       <div className="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-3">
         <Card title="General">
           <LaunchAtLogin />
+          <Check
+            label="Show in app switcher and Dock"
+            help="List Clipiary in the app switcher (Cmd+Tab); switching to it opens the panel. macOS shows every app in the switcher and in the Dock, too."
+            value={s.showInAppSwitcher}
+            set={(v) => set({ showInAppSwitcher: v })}
+          />
           <Check label="Monitor clipboard" value={s.clipboardMonitoringEnabled} set={(v) => set({ clipboardMonitoringEnabled: v })} />
           <Check
             label="Move to top on paste"

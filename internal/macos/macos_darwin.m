@@ -17,6 +17,7 @@ static NSStatusItem *statusItem;
 static NSWindow *panel;
 static NSWindow *preview;
 static NSRunningApplication *previousApp;
+static NSRunningApplication *lastOtherApp; // the app that was last in front, not counting Clipiary
 static BOOL placing; // our own setFrame: not a user resize
 
 // The status item's frame on screen (NSZeroRect without one).
@@ -55,6 +56,15 @@ static BOOL mouseOverStatusItem(void) {
 - (void)appResignedActive:(NSNotification *)n {
 	if (panel.isVisible && !mouseOverStatusItem()) {
 		goPanelLostFocus(2);
+	}
+}
+- (void)appBecameActive:(NSNotification *)n {
+	goAppActivated();
+}
+- (void)otherAppActivated:(NSNotification *)n {
+	NSRunningApplication *app = n.userInfo[NSWorkspaceApplicationKey];
+	if (app != nil && ![app isEqual:[NSRunningApplication currentApplication]]) {
+		lastOtherApp = app;
 	}
 }
 - (void)panelEndedResize:(NSNotification *)n {
@@ -139,7 +149,36 @@ void clSetupPanel(void *window, int minW, int minH, int maxW) {
 		[nc addObserver:target selector:@selector(panelResignedKey:) name:NSWindowDidResignKeyNotification object:panel];
 		[nc addObserver:target selector:@selector(panelEndedResize:) name:NSWindowDidEndLiveResizeNotification object:panel];
 		[nc addObserver:target selector:@selector(appResignedActive:) name:NSApplicationDidResignActiveNotification object:nil];
+		[nc addObserver:target selector:@selector(appBecameActive:) name:NSApplicationDidBecomeActiveNotification object:nil];
+		NSRunningApplication *front = [[NSWorkspace sharedWorkspace] frontmostApplication];
+		if (![front isEqual:[NSRunningApplication currentApplication]]) {
+			lastOtherApp = front;
+		}
+		[[[NSWorkspace sharedWorkspace] notificationCenter] addObserver:target selector:@selector(otherAppActivated:)
+			name:NSWorkspaceDidActivateApplicationNotification object:nil];
 	});
+}
+
+// windowOpen: the panel or another real window (the settings) is on screen; the status item's and the
+// preview's don't count.
+static BOOL windowOpen(void) {
+	if (panel.isVisible) {
+		return YES;
+	}
+	for (NSWindow *w in NSApp.windows) {
+		if (w != preview && w.isVisible && w.canBecomeMainWindow) {
+			return YES;
+		}
+	}
+	return NO;
+}
+
+int clWindowOpen(void) {
+	__block int v = 0;
+	onMain(^{
+		v = windowOpen() ? 1 : 0;
+	});
+	return v;
 }
 
 // clShowPanel remembers the app in front, activates Clipiary and shows the panel below the status item
@@ -149,6 +188,9 @@ void clShowPanel(int width, int height) {
 		NSRunningApplication *front = [[NSWorkspace sharedWorkspace] frontmostApplication];
 		if (![front isEqual:[NSRunningApplication currentApplication]]) {
 			previousApp = front;
+		} else if (previousApp == nil && !windowOpen()) {
+			// ⌘Tab or the Dock brought Clipiary to the front before the panel: pasting goes to the app before it
+			previousApp = lastOtherApp;
 		}
 		NSScreen *screen = [NSScreen mainScreen];
 		NSRect item = statusItemRect();
@@ -252,6 +294,25 @@ void clHidePreview(void) {
 void clActivate(void) {
 	onMain(^{
 		[NSApp activateIgnoringOtherApps:YES];
+	});
+}
+
+// clSetInAppSwitcher makes Clipiary a regular app (in ⌘Tab's switcher, and so in the Dock) or an accessory
+// one. Changing it can take the focus from the window it's changed in (the settings): that gets it back.
+void clSetInAppSwitcher(int on) {
+	onMain(^{
+		NSApplicationActivationPolicy policy = on ? NSApplicationActivationPolicyRegular : NSApplicationActivationPolicyAccessory;
+		if (NSApp.activationPolicy == policy) {
+			return;
+		}
+		NSWindow *key = NSApp.keyWindow;
+		[NSApp setActivationPolicy:policy];
+		if (key != nil) {
+			dispatch_async(dispatch_get_main_queue(), ^{
+				[NSApp activateIgnoringOtherApps:YES];
+				[key makeKeyAndOrderFront:nil];
+			});
+		}
 	});
 }
 

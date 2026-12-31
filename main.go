@@ -203,6 +203,7 @@ func main() {
 	st, panel := api.Settings, api.Panel
 	api.OnSettings = func(s settings.Settings) {
 		macos.SetStatusItemState(panel.State().Open, !s.ClipboardMonitoringEnabled && !s.CopyOnSelectEnabled)
+		macos.SetInAppSwitcher(s.ShowInAppSwitcher)
 	}
 	installer := &update.Installer{Bundle: update.RunningBundle(), PublicKey: update.PublicKey}
 	if *releases != "" {
@@ -218,6 +219,7 @@ func main() {
 		Services:    []application.Service{application.NewService(api)},
 		Assets:      application.AssetOptions{Handler: api.Assets(application.AssetFileServerFS(assets))},
 		Mac: application.MacOptions{
+			// also with ShowInAppSwitcher, which is set once started: Wails brings a regular app to the front at its start
 			ActivationPolicy: application.ActivationPolicyAccessory,
 			ApplicationShouldTerminateAfterLastWindowClosed: false,
 		},
@@ -334,6 +336,22 @@ func main() {
 			panel.LostFocus()
 		},
 		PanelResized: panel.Resized,
+		AppActivated: func() {
+			// not when Clipiary activated itself (the panel is open then) or its settings were clicked
+			if st.Get().ShowInAppSwitcher && !macos.WindowOpen() {
+				debugf("activated: showing the panel")
+				panel.Activated()
+			}
+		},
+	})
+	// a click on the Dock icon, or opening the running Clipiary again in the Finder: the panel, instead of
+	// Wails' default, which shows every hidden window (the preview and the settings too)
+	a.Event.RegisterApplicationEventHook(events.Mac.ApplicationShouldHandleReopen, func(e *application.ApplicationEvent) {
+		e.Cancel()
+		if !macos.WindowOpen() {
+			debugf("reopened: showing the panel")
+			panel.Activated()
+		}
 	})
 	a.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
 		macos.SetupPanel(win.NativeWindow(), settings.PanelMinWidth, settings.PanelMinHeight, settings.PanelMaxWidth)
@@ -342,6 +360,7 @@ func main() {
 		macos.CreateStatusItem()
 		s := st.Get()
 		macos.SetStatusItemState(false, !s.ClipboardMonitoringEnabled && !s.CopyOnSelectEnabled)
+		macos.SetInAppSwitcher(s.ShowInAppSwitcher)
 	})
 
 	ctx, stop := context.WithCancel(context.Background())
@@ -387,8 +406,8 @@ func instanceID(dataDir, defaultData string) string {
 	return BundleID + "." + hex.EncodeToString(sum[:8])
 }
 
-// mainMenu is never shown (Clipiary has no menu bar of its own), but its key
-// equivalents work in the panel: the Edit menu gives WKWebView's text fields
+// mainMenu is only seen with ShowInAppSwitcher (an accessory app has no menu bar of its own), but its key
+// equivalents always work in the panel: the Edit menu gives WKWebView's text fields
 // ⌘C/⌘V/⌘X/⌘A/⌘Z, the app menu ⌘Q.
 func mainMenu() *application.Menu {
 	m := application.NewMenu()

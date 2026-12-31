@@ -55,6 +55,8 @@ type Settings struct {
 	CopyOnSelectBufferLimit          int      `json:"copyOnSelectBufferLimit"`
 	IgnoredBundleIDs                 []string `json:"ignoredBundleIDs"`
 	HistoryLimit                     int      `json:"historyLimit"`
+	// ShowInAppSwitcher: Clipiary is in ⌘Tab's switcher and the Dock (macOS has no one without the other).
+	ShowInAppSwitcher bool `json:"showInAppSwitcher"`
 
 	GlobalHotKey              Shortcut `json:"globalHotKey"`
 	QuickPasteHotKey          Shortcut `json:"quickPasteHotKey"`

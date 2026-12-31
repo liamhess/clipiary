@@ -507,6 +507,21 @@ func TestOtherAppClosesPanel(t *testing.T) {
 	}
 }
 
+// ⌘Tab to Clipiary or a click on its Dock icon opens the panel, and never closes or resets an open one.
+func TestActivatedOpensPanelOnce(t *testing.T) {
+	a, win, _ := newTestApp()
+	a.Panel.Activated()
+	a.Panel.Activated()
+	if st := a.Panel.State(); !st.Open || st.Opened != 1 || !slices.Equal(win.calls, []string{"show 376x600"}) {
+		t.Fatalf("%+v %v", st, win.calls)
+	}
+	a.Panel.Hide()
+	a.Panel.Activated()
+	if st := a.Panel.State(); !st.Open || st.Opened != 2 {
+		t.Fatalf("%+v", st)
+	}
+}
+
 func TestNoHotKeysBesideAnotherClipiary(t *testing.T) {
 	a, _, _ := newTestApp()
 	hk := a.hotKeys.reg.(*FakeHotKeys)

@@ -129,9 +129,19 @@ func (p *Panel) Toggle() {
 }
 
 // Show opens the panel below the menu bar item, in its saved size.
-func (p *Panel) Show() {
+func (p *Panel) Show() { p.show(false) }
+
+// Activated: the user brought Clipiary itself to the front (⌘Tab, its Dock icon, opening it again in the
+// Finder). The panel opens unless it is open already: one click in the Dock can report this twice.
+func (p *Panel) Activated() { p.show(true) }
+
+func (p *Panel) show(onlyIfClosed bool) {
 	s := p.settings.Get()
 	p.mu.Lock()
+	if onlyIfClosed && p.open {
+		p.mu.Unlock()
+		return
+	}
 	p.open = true
 	p.opened++
 	st := PanelState{Open: true, Opened: p.opened}

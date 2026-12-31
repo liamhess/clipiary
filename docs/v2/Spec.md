@@ -5,13 +5,17 @@ The behaviour v2 must keep from v1 (Swift, ≤ 1.11.x). v1 source references are
 
 ## 0. App
 
-- macOS 14+, **arm64 only**, accessory app (`LSUIElement`, no Dock icon).
+- macOS 14+, **arm64 only**, accessory app (`LSUIElement`, no Dock icon) unless `showInAppSwitcher` is on.
 - Bundle ID `dev.liamhess.clipiary`, signed with the stable identity "Clipiary Release Signing" (never ad-hoc for
   releases: TCC grants for Accessibility / Input Monitoring and the Sparkle handoff depend on it).
 - Not sandboxed. Entitlement `com.apple.security.cs.disable-library-validation` only if still needed.
 - Launch at login (new in v2, off by default): `SMAppService.mainApp`. macOS keeps the state, not `settings.json`; the
   settings window reads it again when it gets the focus. Turned off in System Settings, it shows "Allow in System
   Settings", which opens Login Items.
+- Show in app switcher and Dock (new in v2, `showInAppSwitcher`, off by default): a regular app instead of an accessory
+  one, switched at once; macOS has no switcher entry without a Dock icon. Clipiary still starts in the background.
+  Coming to the front (⌘Tab, the Dock icon) with no window open opens the panel; pasting then goes to the app that was
+  in front before.
 
 ## 1. Capture
 
@@ -197,7 +201,7 @@ referenceURL?, isSeparator, rtf?, html?`.
 ### 5.5 Menu bar icon
 - Template icon like SF Symbol `doc.on.clipboard`; drawn disabled when monitoring and copy-on-select are both off.
 - Left click toggles. Right click: "Show Clipiary", "Check for Updates…", separator, "Quit Clipiary".
-- Re-launching the app toggles the panel.
+- Re-launching the app toggles the panel. Opening the running app again (Finder, Dock icon) opens it.
 
 ### 5.6 Header / footer
 - Header: "Clipiary" title (drag area) + tab bar.
@@ -326,12 +330,13 @@ All imported once from v1's UserDefaults (same names) on first launch.
 | showFavoriteTabBadges | true |
 | isRichTextCaptureEnabled | true |
 | richTextPasteDefault | true |
+| showInAppSwitcher (new in v2) | false |
 
 v1 modifiers are raw `NSEvent.ModifierFlags` ints (⌘ 1<<20, ⌥ 1<<19, ⌃ 1<<18, ⇧ 1<<17). Dropped: `selectedThemeID`,
 `showSizeBar` (unused in v1).
 
 Settings UI (sections; dependent options dimmed and indented; "?" help popovers):
-- **General**: Launch at login; Monitor clipboard; Move to top on paste → Not for favorites (per-tab checkboxes); History limit (help shows
+- **General**: Launch at login; Show in app switcher and Dock; Monitor clipboard; Move to top on paste → Not for favorites (per-tab checkboxes); History limit (help shows
   history file size); Ignored apps (comma-separated, list shown).
 - **Copy on Select**: Enable globally (best effort) → Smart paste over selection, Grant Input Monitoring, Grant
   Accessibility Access, Minimum selection length, Cooldown, Keep unused items.

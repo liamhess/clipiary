@@ -2,6 +2,7 @@
 ## [Unreleased]
 ### Added
 - Launch at login: a new option in Settings (General), off by default
+- Show in app switcher and Dock: a new option in Settings (General), off by default; switching to Clipiary with ⌘Tab or clicking its Dock icon opens the panel
 - Search now also shows the matching line if content usually not displayed in the first x lines
 
 ### Changed

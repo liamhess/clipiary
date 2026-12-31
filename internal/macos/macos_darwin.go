@@ -36,6 +36,8 @@ type Handlers struct {
 	PanelLostFocus func(why string)
 	// PanelResized: the user resized the panel to width×height.
 	PanelResized func(width, height int)
+	// AppActivated: Clipiary became the active app (⌘Tab, the Dock; also by its own doing).
+	AppActivated func()
 }
 
 var (
@@ -88,6 +90,13 @@ func goPanelResized(w, h C.int) {
 	}
 }
 
+//export goAppActivated
+func goAppActivated() {
+	if f := current().AppActivated; f != nil {
+		go f()
+	}
+}
+
 // CreateStatusItem adds the menu bar item.
 func CreateStatusItem() { C.clCreateStatusItem() }
 
@@ -133,6 +142,13 @@ func HidePreview() { C.clHidePreview() }
 
 // Activate brings Clipiary to the front.
 func Activate() { C.clActivate() }
+
+// SetInAppSwitcher puts Clipiary into ⌘Tab's app switcher and the Dock (a regular app), or takes it out
+// again (an accessory app).
+func SetInAppSwitcher(on bool) { C.clSetInAppSwitcher(cbool(on)) }
+
+// WindowOpen reports whether the panel or another window of Clipiary's (the settings) is on screen.
+func WindowOpen() bool { return C.clWindowOpen() != 0 }
 
 // Look is a theme's native look (internal/themes.Look).
 type Look struct {

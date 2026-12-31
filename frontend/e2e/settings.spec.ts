@@ -64,6 +64,19 @@ test.describe("settings", () => {
     }
   });
 
+  test("the app switcher option is off by default and saves", async ({ page }) => {
+    await page.goto("/?window=settings");
+    const before = (await backend(page, "GetSettings")) as S;
+    const box = page.getByRole("region", { name: "General" }).getByRole("checkbox", { name: "Show in app switcher and Dock" });
+    await expect(box).not.toBeChecked();
+    try {
+      await box.check();
+      await expect.poll(async () => ((await backend(page, "GetSettings")) as S).showInAppSwitcher).toBe(true);
+    } finally {
+      await backend(page, "SetSettings", before);
+    }
+  });
+
   test("the history limit's help says the file size", async ({ page }) => {
     await page.goto("/?window=settings");
     await page.getByRole("region", { name: "General" }).getByRole("button", { name: "Help: History limit" }).click();

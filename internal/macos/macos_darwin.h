@@ -14,6 +14,8 @@ void clSetupPreview(void *window);
 void clShowPreview(double rx, double ry, double rw, double rh, int width, int height);
 void clHidePreview(void);
 void clActivate(void);
+void clSetInAppSwitcher(int on);
+int clWindowOpen(void);
 
 enum { CL_MATERIAL_NONE, CL_MATERIAL_ULTRA_THIN, CL_MATERIAL_THIN, CL_MATERIAL_REGULAR, CL_MATERIAL_THICK, CL_MATERIAL_ULTRA_THICK };
 enum { CL_APPEARANCE_SYSTEM, CL_APPEARANCE_DARK, CL_APPEARANCE_LIGHT };
@@ -25,5 +27,6 @@ extern void goStatusItemClicked(int right);
 extern void goMenuItemChosen(int tag);
 extern void goPanelLostFocus(int why); // 1: resigned key, 2: the app resigned active
 extern void goPanelResized(int width, int height);
+extern void goAppActivated(void);
 
 #endif

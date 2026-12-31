@@ -21,6 +21,8 @@ export interface Settings {
   copyOnSelectBufferLimit: number;
   ignoredBundleIDs: string[];
   historyLimit: number;
+  /** in ⌘Tab's app switcher and the Dock */
+  showInAppSwitcher: boolean;
   globalHotKey: Shortcut;
   quickPasteHotKey: Shortcut;
   globalAltPasteHotKey: Shortcut;
